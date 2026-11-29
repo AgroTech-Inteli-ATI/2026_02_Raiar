@@ -529,6 +529,132 @@
   text-align: center;
 }
 
+.metricsSection {
+  margin-top: var(--dashboard-space-6);
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--dashboard-space-3);
+}
+
+.metricCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dashboard-space-1);
+  padding: var(--dashboard-space-3);
+  border: 1px solid var(--dashboard-border);
+  border-radius: var(--dashboard-radius-card);
+  background: var(--dashboard-white);
+  box-shadow: var(--dashboard-shadow-card);
+}
+
+.metricHeading {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dashboard-space-1);
+}
+
+.metricHeading h3 {
+  margin: 0;
+  color: var(--dashboard-muted);
+  font-size: 0.9rem;
+}
+
+.metricInfo {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.metricInfo summary {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 1px solid var(--dashboard-brand-blue);
+  border-radius: var(--dashboard-radius-pill);
+  color: var(--dashboard-brand-blue);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 800;
+  list-style: none;
+}
+
+.metricInfo summary::-webkit-details-marker {
+  display: none;
+}
+
+.metricInfo summary:focus-visible {
+  outline: 3px solid var(--dashboard-brand-blue);
+  outline-offset: 3px;
+}
+
+.metricInfo p {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  width: min(16rem, 70vw);
+  margin: var(--dashboard-space-1) 0 0;
+  padding: var(--dashboard-space-2);
+  border: 1px solid var(--dashboard-border);
+  border-radius: var(--dashboard-radius-small);
+  color: var(--dashboard-ink);
+  background: var(--dashboard-brand-cream);
+  box-shadow: var(--dashboard-shadow-card);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.metricValue {
+  margin: 0;
+  color: var(--dashboard-brand-blue);
+  font-size: 1.6rem;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.metricDetail,
+.metricTime,
+.metricReference {
+  margin: 0;
+  color: var(--dashboard-muted);
+  font-size: 0.82rem;
+}
+
+.metricLevel,
+.metricStale,
+.metricExample {
+  padding: var(--dashboard-space-badge) var(--dashboard-space-2);
+  border-radius: var(--dashboard-radius-pill);
+  color: var(--dashboard-brand-blue);
+  background: var(--dashboard-sky-tint);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.metricLevelAttention {
+  background: var(--dashboard-yellow-tint);
+}
+
+.metricLevelHigh {
+  background: var(--dashboard-brand-peach);
+}
+
+.metricStale {
+  background: var(--dashboard-yellow-tint-strong);
+}
+
+.metricExample {
+  border: 1px solid var(--dashboard-border);
+  background: var(--dashboard-brand-cream);
+}
+
 .stateCard .secondaryButton {
   margin-top: var(--dashboard-space-3);
 }

@@ -1,6 +1,7 @@
-import {useState, type ReactNode} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import type {AlertRecord} from '../services/alertsRepository';
 import type {AviaryRecord, CameraRecord} from '../services/dashboardRepository';
+import {loadMetrics, METRIC_STALE_AFTER_MS, type MetricsSnapshot} from '../services/metricsRepository';
 import styles from '../styles/dashboard.module.css';
 
 export function ConnectionStatus({
@@ -149,8 +150,26 @@ export function ConfigurationTab({
   onRetry: () => void;
 }) {
   const [savedSelection, setSavedSelection] = useState<number[] | null>(readCameraPreference);
+  const [metrics, setMetrics] = useState<MetricsSnapshot | null>(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
+  const [metricsError, setMetricsError] = useState<string | undefined>();
+  const [metricsReload, setMetricsReload] = useState(0);
   const selectedIds = new Set(savedSelection ?? cameras.map((camera) => camera.id));
   const aviaryLabels = new Map(aviaries.map((aviary) => [aviary.id, aviary.name || `Aviário ${aviary.number}`]));
+
+  useEffect(() => {
+    let mounted = true;
+    setMetricsLoading(true);
+    setMetricsError(undefined);
+    void loadMetrics().then((result) => {
+      if (mounted) setMetrics(result);
+    }).catch((error: unknown) => {
+      if (mounted) setMetricsError(error instanceof Error ? error.message : 'Não foi possível carregar as métricas.');
+    }).finally(() => {
+      if (mounted) setMetricsLoading(false);
+    });
+    return () => { mounted = false; };
+  }, [metricsReload]);
 
   function toggleCamera(cameraId: number) {
     const next = new Set(savedSelection ?? cameras.map((camera) => camera.id));
@@ -178,7 +197,53 @@ export function ConfigurationTab({
               <label className={styles.cameraSelect}><input type="checkbox" checked={selectedIds.has(camera.id)} onChange={() => toggleCamera(camera.id)} /><span>Incluir no meu acompanhamento</span></label>
               <div className={styles.cameraPreview} role="img" aria-label={`Prévia indisponível para ${camera.name?.trim() || `Câmera ${camera.id}`}`}>Prévia indisponível neste ambiente</div>
             </li>)}</ul>}
+      <section className={styles.metricsSection} aria-labelledby="metrics-title">
+        <div className={styles.panelHeading}><div><h2 id="metrics-title">Desempenho do equipamento e do modelo</h2><p>Informações para acompanhar o funcionamento.</p></div></div>
+        {!isApiConfigured && <p className={styles.dataHint}>Valores de exemplo. Os dados reais dependem de uma rota de métricas no monitoramento.</p>}
+        {metricsLoading ? <div className={styles.stateCard} role="status"><span className={styles.spinner} aria-hidden="true" /><p>Carregando as métricas…</p></div>
+          : metricsError ? <div className={styles.stateCard} role="alert"><h3>Não foi possível carregar as métricas</h3><p>{metricsError}</p><button className={styles.secondaryButton} type="button" onClick={() => setMetricsReload((value) => value + 1)}>Tentar novamente</button></div>
+            : metrics && <>
+              {(metrics.raspberry.source === 'example' || metrics.model.source === 'example') && isApiConfigured && <p className={styles.dataHint}>Valores de exemplo: as rotas de métricas ainda não responderam com dados.</p>}
+              <div className={styles.metricGrid}>
+                <MetricCard label="Temperatura do Raspberry" value={`${metrics.raspberry.value.temperature_c.toLocaleString('pt-BR')} °C`} collectedAt={metrics.raspberry.value.collected_at} source={metrics.raspberry.source} level={metrics.raspberry.value.temperature_c <= 69 ? 'normal' : metrics.raspberry.value.temperature_c < 80 ? 'attention' : 'high'} reference="Referência provisória: até 69 °C normal, de 70 °C a 79 °C atenção, 80 °C ou mais alta." explanation="Mostra o calor medido no Raspberry Pi. Uma coleta antiga aparece como desatualizada." />
+                <MetricCard label="Uso do processador" value={`${metrics.raspberry.value.cpu_usage_pct.toLocaleString('pt-BR')}%`} collectedAt={metrics.raspberry.value.collected_at} source={metrics.raspberry.source} level={metrics.raspberry.value.cpu_usage_pct < 80 ? 'normal' : metrics.raspberry.value.cpu_usage_pct < 90 ? 'attention' : 'high'} reference="Referência provisória: abaixo de 80% normal, de 80% a 89% atenção, 90% ou mais alta." explanation="Indica quanto do processador está ocupado no momento da coleta." />
+                <MetricCard label="Memória em uso" value={`${metrics.raspberry.value.memory_total_bytes > 0 ? (metrics.raspberry.value.memory_used_bytes / metrics.raspberry.value.memory_total_bytes * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) : '—'}%`} detail={`${(metrics.raspberry.value.memory_used_bytes / 1_000_000_000).toLocaleString('pt-BR', {maximumFractionDigits: 2})} GB de ${(metrics.raspberry.value.memory_total_bytes / 1_000_000_000).toLocaleString('pt-BR', {maximumFractionDigits: 2})} GB`} collectedAt={metrics.raspberry.value.collected_at} source={metrics.raspberry.source} level={metrics.raspberry.value.memory_total_bytes > 0 ? (metrics.raspberry.value.memory_used_bytes / metrics.raspberry.value.memory_total_bytes * 100 < 80 ? 'normal' : metrics.raspberry.value.memory_used_bytes / metrics.raspberry.value.memory_total_bytes * 100 < 90 ? 'attention' : 'high') : undefined} reference="Referência provisória: abaixo de 80% normal, de 80% a 89% atenção, 90% ou mais alta." explanation="Compara a memória usada com o total disponível no Raspberry Pi." />
+                <MetricCard label="Tempo para analisar" value={`${metrics.model.value.inference_latency_p95_ms.toLocaleString('pt-BR')} ms`} collectedAt={metrics.model.value.measured_at} source={metrics.model.source} detail={`Modelo ${metrics.model.value.model_version}`} explanation="Mostra o tempo de análise no percentil 95. Não há faixa de referência aprovada para este protótipo." />
+                <MetricCard label="Imagens analisadas por segundo" value={`${metrics.model.value.processed_fps.toLocaleString('pt-BR')} fps`} collectedAt={metrics.model.value.measured_at} source={metrics.model.source} detail={`Meta informada: ${metrics.model.value.target_fps.toLocaleString('pt-BR')} fps`} explanation="Compara a velocidade observada com a meta enviada pelo serviço. Não há faixa de referência aprovada." />
+              </div>
+            </>}
+      </section>
     </section>
+  );
+}
+
+function MetricCard({
+  label, value, detail, collectedAt, source, level, reference, explanation,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  collectedAt: string;
+  source: 'example' | 'api';
+  level?: 'normal' | 'attention' | 'high';
+  reference?: string;
+  explanation: string;
+}) {
+  const collectedTime = new Date(collectedAt);
+  const stale = Number.isNaN(collectedTime.getTime()) || Date.now() - collectedTime.getTime() > METRIC_STALE_AFTER_MS;
+  const timeText = Number.isNaN(collectedTime.getTime()) ? 'Horário indisponível' : new Intl.DateTimeFormat('pt-BR', {dateStyle: 'short', timeStyle: 'short'}).format(collectedTime);
+  const levelText = level === 'normal' ? 'Normal' : level === 'attention' ? 'Atenção' : level === 'high' ? 'Alta' : undefined;
+  return (
+    <article className={styles.metricCard}>
+      <div className={styles.metricHeading}><h3>{label}</h3><details className={styles.metricInfo}><summary aria-label={`Sobre ${label}`}>i</summary><p>{explanation}</p></details></div>
+      <p className={styles.metricValue}>{value}</p>
+      {detail && <p className={styles.metricDetail}>{detail}</p>}
+      <p className={styles.metricTime}>Coletado em {timeText}</p>
+      {stale && <span className={styles.metricStale} role="status">Desatualizado</span>}
+      {levelText && <span className={`${styles.metricLevel} ${level === 'high' ? styles.metricLevelHigh : level === 'attention' ? styles.metricLevelAttention : ''}`}>{levelText}</span>}
+      {reference && <p className={styles.metricReference}>{reference}</p>}
+      {source === 'example' && <span className={styles.metricExample}>Valor de exemplo</span>}
+    </article>
   );
 }
 
