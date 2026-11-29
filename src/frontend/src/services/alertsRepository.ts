@@ -26,6 +26,41 @@ export type AlertsResult = {
   notice?: string;
 };
 
+type AlertPage = {alerts: AlertRecord[]; hasMore: boolean; offset?: number};
+const alertsPageSize = 100;
+
+function isAlertRecord(value: unknown): value is AlertRecord {
+  if (!value || typeof value !== 'object') return false;
+  const alert = value as Record<string, unknown>;
+  return Number.isInteger(alert.id)
+    && Number.isInteger(alert.camera_id)
+    && Number.isInteger(alert.aviary_id)
+    && typeof alert.datetime === 'string'
+    && typeof alert.alarm_type === 'string';
+}
+
+function parseAlertPage(payload: unknown): AlertPage {
+  if (!payload || typeof payload !== 'object') {
+    throw new ApiRequestError('O serviço enviou uma lista de avisos em formato inesperado.', 'request');
+  }
+  const page = payload as Record<string, unknown>;
+  const records = Array.isArray(page.alerts) ? page.alerts : page.data;
+  if (!Array.isArray(records) || !records.every(isAlertRecord)) {
+    throw new ApiRequestError('O serviço enviou uma lista de avisos em formato inesperado.', 'request');
+  }
+  if (page.pagination === undefined) return {alerts: records, hasMore: false};
+  if (!page.pagination || typeof page.pagination !== 'object'
+    || typeof (page.pagination as Record<string, unknown>).has_more !== 'boolean') {
+    throw new ApiRequestError('O serviço enviou dados de paginação em formato inesperado.', 'request');
+  }
+  const pagination = page.pagination as Record<string, unknown>;
+  return {
+    alerts: records,
+    hasMore: pagination.has_more as boolean,
+    offset: typeof pagination.offset === 'number' ? pagination.offset : undefined,
+  };
+}
+
 const demoAlerts: AlertRecord[] = [
   {
     id: 1,
@@ -62,11 +97,19 @@ export async function listAlerts(): Promise<AlertsResult> {
   }
 
   try {
-    const payload = await getJson<{alerts?: unknown}>('/alerts');
-    if (!payload || !Array.isArray(payload.alerts)) {
-      throw new ApiRequestError('O serviço enviou uma lista de avisos em formato inesperado.', 'request');
+    const rows: AlertRecord[] = [];
+    let offset = 0;
+    while (true) {
+      const payload = await getJson<unknown>(`/alerts?limit=${alertsPageSize}&offset=${offset}`);
+      const page = parseAlertPage(payload);
+      rows.push(...page.alerts);
+      if (!page.hasMore) break;
+      if (page.alerts.length === 0 || offset + page.alerts.length > 1_000_000) {
+        throw new ApiRequestError('Não foi possível carregar a lista completa de avisos.', 'request');
+      }
+      offset = (page.offset ?? offset) + page.alerts.length;
     }
-    return {alerts: payload.alerts as AlertRecord[], source: 'api'};
+    return {alerts: rows, source: 'api'};
   } catch (error) {
     if (error instanceof ApiRequestError && error.kind === 'not-found') {
       return {
