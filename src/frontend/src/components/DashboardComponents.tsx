@@ -273,6 +273,11 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
     let mounted = true;
     setLoading(true);
     setError(undefined);
+    if (cameraError) {
+      setError('Não foi possível carregar as câmeras para compor o mapa.');
+      setLoading(false);
+      return () => { mounted = false; };
+    }
     void loadCameraMap(cameras).then((result) => {
       if (mounted) setMap(result);
     }).catch((reason: unknown) => {
@@ -281,7 +286,7 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
       if (mounted) setLoading(false);
     });
     return () => { mounted = false; };
-  }, [cameras, reload]);
+  }, [cameraError, cameras, reload]);
 
   function retry() {
     onRetry();
@@ -294,7 +299,6 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
       <div className={styles.demoNotice} role="note"><span className={styles.noticeDot} aria-hidden="true" /><span>Visualização esquemática. Não representa a planta física nem a posição real das câmeras. Os níveis são provisórios.</span></div>
       {map?.source === 'example' && <p className={styles.dataHint}>Níveis de exemplo. A consulta real depende da rota de distribuição no monitoramento.</p>}
       {map?.source === 'api' && <p className={styles.dataHint}>Níveis calculados pelo serviço com limites provisórios.</p>}
-      {cameraError && <p className={styles.dataHint} role="status">Não foi possível atualizar o cadastro das câmeras. Os dados de exemplo continuam disponíveis.</p>}
       {loading ? <div className={styles.stateCard} role="status"><span className={styles.spinner} aria-hidden="true" /><p>Carregando a distribuição…</p></div>
         : error ? <div className={styles.stateCard} role="alert"><h3>Não foi possível carregar o mapa</h3><p>{error}</p><button className={styles.secondaryButton} type="button" onClick={retry}>Tentar novamente</button></div>
           : !map || map.items.length === 0 ? <div className={styles.stateCard}><h3>Nenhuma câmera disponível</h3><p>As câmeras cadastradas aparecerão aqui.</p><button className={styles.secondaryButton} type="button" onClick={retry}>Tentar novamente</button></div>
