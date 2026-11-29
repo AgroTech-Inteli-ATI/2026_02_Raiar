@@ -1,0 +1,29 @@
+# YOLOPIO no nó de borda para a CAM 7, com inferência em fatias (SAHI). Pesos sem alteração.
+# Sem zonas: os níveis N0, N1 e N2 foram calibrados só para a C1 e não valem para esta câmera.
+model: coco # exigido pela configuração; os pesos abaixo têm precedência
+weights: /opt/raiar/models/pio/best.pt
+allowed_classes: [galinha]
+confidence: 0.25
+iou: 0.6
+imgsz: 640
+max_det: 1000
+device: cpu
+sample_seconds: 1.0
+zones: null
+output_dir: outputs
+database: outputs/results.sqlite3
+save_annotated: false
+quality:
+  min_width: 64
+  min_height: 64
+  min_brightness: 5.0
+  max_brightness: 250.0
+  min_blur_score: null
+slicing:
+  # Em 1920x888 são 8 fatias, cerca de 13 s por quadro no Raspberry Pi 4.
+  enabled: true
+  height: 640
+  width: 640
+  overlap: 0.2
+  merge_iou: 0.5
+  standard_prediction: false

@@ -1,0 +1,16 @@
+# Complemento do compose.yaml para um nó que envia a um backend na rede local, com HTTPS
+# assinado pela autoridade do gateway (src/backend/gateway). Com um backend publicado com
+# certificado público, não use este arquivo: basta RAIAR_SYNC_URL.
+#
+# No .env do nó:
+#   COMPOSE_FILE=compose.yaml:src/edge/compose.backend.yaml
+#   RAIAR_SYNC_URL=https://raiar-backend:8443/ingest-analyses
+#   RAIAR_BACKEND_IP=<IP da máquina do backend na rede local>
+services:
+  sync:
+    extra_hosts:
+      - "raiar-backend:${RAIAR_BACKEND_IP:?Defina RAIAR_BACKEND_IP no arquivo .env}"
+    environment:
+      REQUESTS_CA_BUNDLE: /certs/backend-ca.crt
+    volumes:
+      - ${RAIAR_CA_FILE:-/opt/raiar/certs/backend-ca.crt}:/certs/backend-ca.crt:ro

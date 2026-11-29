@@ -1,0 +1,30 @@
+# Porta HTTPS do backend para os nós de borda na rede local.
+# O certificado é emitido por uma autoridade própria do Caddy; o nó precisa confiar nela.
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+{$RAIAR_GATEWAY_HOST:raiar-backend}:{$RAIAR_GATEWAY_PORT:8443} {
+	tls internal
+
+	# Só o que o nó usa. Cadastros e consultas continuam acessíveis apenas em loopback.
+	@no_borda path /ingest-analyses /health
+	handle @no_borda {
+		reverse_proxy 127.0.0.1:{$RAIAR_BACKEND_PORT:3000}
+	}
+	handle {
+		respond 404
+	}
+
+	log {
+		output stdout
+		format filter {
+			wrap console
+			fields {
+				request>headers delete
+			}
+		}
+	}
+}

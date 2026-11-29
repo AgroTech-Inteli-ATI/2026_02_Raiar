@@ -11,7 +11,7 @@ const sidebars: SidebarsConfig = {
       link: {type: 'generated-index', slug: '/guia/referencia', description: 'Procedimentos, contratos e reprodução dos experimentos para a equipe técnica.'},
       items: [
         'tecnico/dispositivo', 'tecnico/captura-operacao', 'tecnico/servicos',
-        'tecnico/backend', 'tecnico/dados', 'tecnico/requisitos',
+        'tecnico/backend', 'tecnico/integracao-pi-backend', 'tecnico/dados', 'tecnico/requisitos',
         'tecnico/raiarnet', 'tecnico/yolo', 'tecnico/pio', 'tecnico/yannet',
       ],
     },

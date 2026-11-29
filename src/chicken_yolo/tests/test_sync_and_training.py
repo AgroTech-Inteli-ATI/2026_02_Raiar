@@ -12,7 +12,7 @@ from chicken_yolo.config import InferenceConfig, file_hash
 from chicken_yolo.detector import YOLODetector, resolve_weights
 from chicken_yolo.pipeline import Pipeline
 from chicken_yolo.storage import ResultStore
-from chicken_yolo.sync import sync_pending
+from chicken_yolo.sync import drain_pending, sync_pending
 from chicken_yolo.training import export_model, train_model
 
 
@@ -71,6 +71,66 @@ def test_server_rejections_are_reported_and_stay_pending(tmp_path, frame):
     result = sync_pending(database, "http://127.0.0.1/results", post=post)
     assert result["pending"] == 1 and result["rejected_count"] == 1
     assert result["rejected"][0]["reason"] == "camera_nao_cadastrada"
+
+
+def reply(accepted, rejected=()):
+    return SimpleNamespace(
+        status_code=200,
+        raise_for_status=lambda: None,
+        json=lambda: {"accepted_analysis_ids": accepted, "rejected": list(rejected)},
+    )
+
+
+def accept_all(sizes):
+    def post(url, **kwargs):
+        sizes.append(len(kwargs["json"]["analyses"]))
+        return reply([item["analise_id"] for item in kwargs["json"]["analyses"]])
+
+    return post
+
+
+def test_batch_is_limited_by_size_and_oversized_item_goes_alone(tmp_path, frame):
+    database, rows = store_frames(tmp_path, frame)
+    one = len(json.dumps(rows[0]))
+    sizes = []
+
+    result = sync_pending(
+        database, "https://example.test/results", post=accept_all(sizes), max_batch_bytes=one + 50
+    )
+    assert sizes == [1] and result["pending"] == 1
+
+    sync_pending(
+        database, "https://example.test/results", post=accept_all(sizes), max_batch_bytes=1
+    )
+    assert sizes == [1, 1]
+
+
+def test_drain_sends_every_batch_in_one_cycle(tmp_path, frame):
+    database, _ = store_frames(tmp_path, frame)
+    sizes = []
+    result = drain_pending(
+        database, "https://example.test/results", batch_size=1, post=accept_all(sizes)
+    )
+    assert sizes == [1, 1]
+    assert result == {"sent": 2, "accepted": 2, "pending": 0, "batches": 2}
+
+
+def test_drain_tries_each_record_once_so_rejections_do_not_block_newer_ones(tmp_path, frame):
+    database, _ = store_frames(tmp_path, frame)
+    seen = []
+
+    def reject_first(url, **kwargs):
+        item = kwargs["json"]["analyses"][0]["analise_id"]
+        seen.append(item)
+        if len(seen) == 1:
+            return reply([], [{"id": item, "reason": "camera_inativa"}])
+        return reply([item])
+
+    result = drain_pending(
+        database, "https://example.test/results", batch_size=1, post=reject_first
+    )
+    assert len(seen) == len(set(seen)) == 2
+    assert result["accepted"] == 1 and result["pending"] == 1 and result["rejected_count"] == 1
 
 
 def test_offline_failure_preserves_pending_records(tmp_path, frame):

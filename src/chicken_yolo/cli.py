@@ -19,7 +19,7 @@ from .evaluation import evaluate_dataset
 from .live import cameras_from_env, load_cameras, run_cameras
 from .pipeline import Pipeline, annotate
 from .storage import ResultStore
-from .sync import sync_pending
+from .sync import drain_pending, sync_pending
 from .training import export_model, train_model
 from .zones import load_zones
 
@@ -96,6 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--url", required=True)
     sync.add_argument("--token-env", default="RAIAR_SYNC_TOKEN")
     sync.add_argument("--batch-size", type=int, default=100)
+    sync.add_argument(
+        "--drain",
+        action="store_true",
+        help="Enviar lotes em sequência até esvaziar a fila (recupera atraso após quedas).",
+    )
     extract = commands.add_parser(
         "extract", help="Extrair quadros e preservar metadados de origem."
     )
@@ -144,7 +149,8 @@ def run(args) -> tuple[dict, int]:
         )
         return {"manifest": str(path)}, 0
     if args.command == "sync":
-        return sync_pending(
+        send = drain_pending if args.drain else sync_pending
+        return send(
             resolve_path(root, args.database),
             args.url,
             os.environ.get(args.token_env),

@@ -1,0 +1,8 @@
+# Complemento do compose.yaml para o nó contar com o YOLOPIO em vez do modelo genérico.
+# Requer no nó:
+#   /opt/raiar/models/pio/best.pt          (de src/modelos_PIO/.../weights/best.pt)
+#   /opt/raiar/config/yolopio-cam7.yaml    (de src/edge/yolopio/cam7.yaml)
+# No .env: acrescente este arquivo ao COMPOSE_FILE e use RAIAR_INTERVAL_SECONDS=30.
+services:
+  vision:
+    command: ["run", "--config", "/app/config/yolopio-cam7.yaml"]

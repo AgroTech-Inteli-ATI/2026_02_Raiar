@@ -1,0 +1,21 @@
+# HTTPS na rede local para o nó de borda enviar análises ao backend que roda nesta máquina.
+# Uso, em src/backend/gateway:  RAIAR_BACKEND_PORT=3333 docker compose up -d
+# Usa a rede do host (Linux), para alcançar a API que escuta somente em 127.0.0.1.
+name: raiar-gateway
+
+services:
+  gateway:
+    image: caddy:2.10-alpine
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      RAIAR_GATEWAY_HOST: ${RAIAR_GATEWAY_HOST:-raiar-backend}
+      RAIAR_GATEWAY_PORT: ${RAIAR_GATEWAY_PORT:-8443}
+      RAIAR_BACKEND_PORT: ${RAIAR_BACKEND_PORT:-3000}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Guarda a autoridade certificadora: apagar este volume obriga a recopiar o .crt aos nós.
+      - caddy-data:/data
+
+volumes:
+  caddy-data:

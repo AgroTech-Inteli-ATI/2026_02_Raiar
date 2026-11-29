@@ -1,0 +1,243 @@
+---
+title: Integração do Raspberry Pi com o backend
+sidebar_label: Integração Pi e backend
+description: "Como o nó de borda passou a entregar análises ao backend real: caminho, configuração, falhas corrigidas, testes e limites."
+---
+
+# Integração do Raspberry Pi com o backend
+
+Esta página registra a ligação entre o **Raspberry Pi** (o computador que fica junto às câmeras, chamado de nó de borda) e o **backend** (o programa que recebe os resultados e os grava no banco de dados). Ela dá continuidade à [integração da Sprint 3](backend.mdx#integracao-no-banco-integração-do-nó-de-borda-com-o-banco-de-dados) e ao [backend da Sprint 4](backend.mdx#backend-backend-e-integração-com-o-banco-de-dados). Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+
+## Escopo
+
+| Trecho | Situação | Nesta página |
+| --- | --- | --- |
+| Raspberry Pi → backend → banco | Integrado e testado em bancada | Sim |
+| Backend → frontend (dashboard) | Outra tarefa da sprint (front e back) | Não |
+| YOLOPIO em execução no nó | Aplicado e medido em bancada, sem alterar pesos | Sim |
+| Treino de modelos, mapa de calor, aglomeração | Outras tarefas da sprint | Não |
+
+A **bancada** usada nos testes é formada por um Raspberry Pi 4 (4 GB) com o DVR simulado da Sprint 3 (um vídeo repetido como se fosse uma câmera; ao final, uma gravação de 15 minutos da CAM 7) e um notebook Linux que executa o backend na mesma rede Wi-Fi. Nenhuma câmera real da Raiar participou.
+
+## Ponto de partida
+
+O nó já capturava quadros e guardava cada análise em um histórico local (SQLite). O envio, porém, apontava para um **backend falso** (`mock_sync.py`), usado para testar o nó sozinho: ele respondia que tinha aceitado tudo e não gravava nada.
+
+:::caution Recibos antigos não representam entregas
+O histórico do nó tem mais de 32 mil análises marcadas como entregues pelo backend falso. Elas **não estão em nenhum banco**. São quadros do DVR simulado, por isso não foram reenviadas, e também não foram apagadas.
+:::
+
+## Caminho dos dados
+
+**Figura 1: do quadro da câmera ao registro no banco**
+
+```mermaid
+flowchart LR
+  subgraph PI["Raspberry Pi"]
+    C["DVR simulado<br/>RTSP"] --> V["vision com YOLOPIO<br/>um quadro a cada 30 s"]
+    V --> H[("SQLite local")]
+    H --> S["sync<br/>a cada 5 min"]
+  end
+  subgraph NB["Máquina do backend"]
+    G["gateway HTTPS<br/>porta 8443"] --> A["API Fastify<br/>somente local"]
+    A --> P[("PostgreSQL")]
+  end
+  S -->|"HTTPS + token"| G
+```
+
+Fonte: elaborado pelos autores (2026).
+
+Em linguagem simples: o Pi **anota primeiro e envia depois**. Cada análise é salva no próprio Pi. A cada cinco minutos, o `sync` envia o que está pendente e só marca como entregue o que o servidor confirma. Se a rede ou o backend caírem, nada é descartado e a fila espera.
+
+### Por que um gateway HTTPS
+
+O `sync` recusa enviar sem HTTPS para outra máquina, para o token não trafegar aberto. A API, por sua vez, escuta somente na própria máquina. Entre os dois foi colocado um **gateway** (o servidor Caddy, em contêiner), que:
+
+- cifra a conexão com um certificado emitido por uma autoridade própria, que o Pi passa a reconhecer;
+- libera na rede **apenas** `/ingest-analyses` e `/health`. Cadastros e consultas respondem 404 pela rede.
+
+Com um backend publicado em um endereço com certificado público, o gateway e o arquivo `compose.backend.yaml` não são necessários: basta alterar `RAIAR_SYNC_URL`. Essa publicação **não** foi feita nem testada.
+
+## O que foi alterado
+
+A API, o banco, o frontend e os pesos dos modelos **não** foram modificados.
+
+| Arquivo | Alteração |
+| --- | --- |
+| `src/chicken_yolo/sync.py` | Limite de tamanho por lote e envio em sequência (`drain`) |
+| `src/chicken_yolo/cli.py` | Opção `raiar-vision sync --drain` |
+| `src/chicken_yolo/tests/test_sync_and_training.py` | Três testes novos |
+| `compose.yaml` e `.env.exemplo` | `sync` com `--drain`, imagem `0.2.0` e variáveis do backend local |
+| `src/edge/compose.backend.yaml` | Novo: nome do backend e autoridade certificadora no `sync` |
+| `src/backend/gateway/` | Novo: `Caddyfile` e `compose.yaml` do gateway |
+| `src/edge/integracao/` | Novos: `subir_backend.sh`, `cadastrar_no.mjs`, `conectar_no.sh` e `usar_yolopio.sh` |
+| `src/edge/compose.yolopio.yaml` e `src/edge/yolopio/cam7.yaml` | Novos: execução do YOLOPIO em fatias no nó |
+
+### Dois problemas corrigidos no envio
+
+**1. A fila podia travar para sempre.** O backend recusa envios com mais de 5 MB, e o `sync` mandava sempre 100 análises. Com o modelo genérico usado até então, cada análise tinha cerca de 2,3 KB, porque quase não havia detecções, e o limite nunca era atingido. Com o YOLOPIO na CAM 7, uma análise chegou a 122 KB: 100 análises desse tamanho passariam do dobro do limite. Em um teste com análises sintéticas no mesmo formato, 100 quadros com 300 aves cada somaram 5,93 MiB e receberam **HTTP 413** (conteúdo grande demais). Como o `sync` repetiria o mesmo lote, nenhuma análise seguinte sairia. Agora cada lote é limitado a 4 MiB.
+
+| Aves por quadro (sintético) | Tamanho de 100 análises | Antes da correção |
+| ---: | ---: | --- |
+| 100 | 2,11 MiB | Dentro do limite |
+| 200 | 4,02 MiB | Dentro do limite |
+| 300 | 5,93 MiB | Recusado (413) |
+
+**2. A recuperação depois de uma queda era lenta.** Com um lote de 100 a cada cinco minutos, e o nó produzindo cerca de 60 análises no mesmo intervalo, a fila diminuía só cerca de 40 por ciclo. Pela mesma conta, uma hora sem rede levaria cerca de uma hora e meia para ser recuperada (estimativa, não medida). Com `--drain`, o `sync` envia lotes em sequência até a fila acabar. Cada análise é tentada uma vez por ciclo, para que um lote recusado não segure as análises mais novas. Após cinco lotes seguidos sem nenhum aceite, o ciclo para.
+
+## Modelo no nó: YOLOPIO na CAM 7
+
+O nó usava o modelo genérico `coco`. A pedido da equipe, passou a usar o **YOLOPIO** (YOLO11n treinado na base PIO, [documentado aqui](pio.mdx)), com os mesmos pesos versionados no repositório. Como as aves distantes ocupam poucos pixels, a imagem é dividida em **fatias** (recortes com 20% de sobreposição, analisados um a um e depois unidos), recurso que o pipeline do nó já oferecia com a biblioteca SAHI.
+
+### Comparação no próprio Raspberry Pi
+
+Seis quadros da gravação (aos 30, 180, 330, 480, 660 e 840 s), confiança mínima de 0,25, com a captura pausada.
+
+| Opção | Detecções por quadro | Tempo por quadro | Decisão |
+| --- | ---: | ---: | --- |
+| `coco`, imagem inteira | 0 | 1,6 s | Descartada |
+| YOLOPIO, imagem inteira | 147 a 252 | 1,6 s | Quase só o primeiro plano |
+| **YOLOPIO, 8 fatias de 640 px** | 373 a 593 | 13 s | **Adotada** |
+| YOLOPIO, 18 fatias de 384 px | 500 a 617 | 28 s | Alcança um pouco mais ao fundo, com o dobro do tempo |
+
+:::caution Mais detecções não são prova de maior acerto
+**Não há contagem manual da CAM 7**, então não existe medida de erro, precisão ou cobertura. A escolha se baseia na inspeção visual: a maioria das caixas cai sobre pintinhos. Há caixas indevidas na grade inferior e na janela, e muitas aves ao fundo ficam sem caixa. O número exibido é uma **contagem de detecções**, não o total de aves do aviário.
+:::
+
+**Figura 2: o mesmo quadro com a imagem inteira (acima) e com fatias de 640 px (abaixo)**
+
+![Dois quadros da CAM 7 com caixas verdes. Na imagem inteira, as caixas ficam quase só no primeiro plano. Com fatias, avançam em direção ao fundo do galpão, e há algumas caixas indevidas na grade e na janela.](/img/integracao/yolopio-cam7.jpg)
+
+Fonte: elaborado pelos autores (2026).
+
+### O que não é feito nesta câmera
+
+- **Sem níveis.** N0, N1, N2 e os limiares do [pós-processamento](pio.mdx#pos-processamento-yolopio-pós-processamento-do-yolopio-para-contagem-por-nível) foram calibrados para a C1. Aplicá-los à CAM 7 produziria números sem significado. O nó envia apenas o total.
+- **Sem filtro de Kalman, máscara de região e perfil dia/noite.** Esses passos do pós-processamento não foram levados ao pipeline do nó.
+
+### DVR simulado
+
+A gravação (15 min, 1920×888, 60 fps, cerca de 1,2 GB) foi convertida para H.264 a 10 fps, sem áudio e na resolução original (cerca de 500 MB). Uma tarja cobre o contador que o aplicativo do celular gravou sobre a imagem. O vídeo **não** vai para o repositório. Os resultados ficam em uma câmera separada no cadastro (`DVR simulado - CAM 7 (video)`).
+
+## Como reproduzir
+
+Pré-requisitos: backend com `src/backend/.env` preenchido ([README do backend](https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/blob/develop/src/backend/README.md)), Docker, Node.js 22 ou superior, nó [provisionado](dispositivo.mdx#provisionamento-raspberry-pi-provisionamento-do-nó-de-borda-com-arch-linux-arm-no-raspberry-pi-4) e acesso por chave SSH. Na bancada, a API usa `PORT=3333`.
+
+Todos os comandos partem da raiz do repositório, em Linux.
+
+```bash
+# 1. Banco, migrações, gateway e API (fica em primeiro plano)
+src/edge/integracao/subir_backend.sh
+
+# 2. Em outro terminal: cadastra dispositivo, lote, aviário e câmera
+node --env-file=src/backend/.env src/edge/integracao/cadastrar_no.mjs
+
+# 3. Liga o nó, usando o ID de câmera mostrado no passo 2
+NO=raiar@IP_DO_PI CAMERA_ID=1 src/edge/integracao/conectar_no.sh
+```
+
+Para usar o YOLOPIO com uma gravação no DVR simulado, cadastre uma câmera para essa fonte e execute:
+
+```bash
+RAIAR_CAMERA_NOME='DVR simulado - CAM 7 (video)' \
+  node --env-file=src/backend/.env src/edge/integracao/cadastrar_no.mjs
+NO=raiar@IP_DO_PI CAMERA_ID=2 VIDEO="/caminho/gravacao.mp4" \
+  src/edge/integracao/usar_yolopio.sh
+```
+
+Sem `VIDEO`, o script troca apenas o modelo. Para voltar ao modelo genérico, retire `compose.yolopio.yaml` do `COMPOSE_FILE` no `.env` do nó e recrie os serviços; cópias anteriores do `.env` ficam em `/opt/raiar/`.
+
+O `cadastrar_no.mjs` pode ser executado mais de uma vez sem duplicar registros. Seus nomes padrão dizem **simulado**; para uma instalação real, informe os dados confirmados pela Raiar nas variáveis descritas no início do arquivo.
+
+O `conectar_no.sh` faz, nesta ordem: copia a autoridade certificadora, guarda um backup da configuração do nó, envia os arquivos, reconstrói a imagem no Pi, atualiza o `.env` e recria os serviços. O token segue pela entrada padrão do SSH, sem aparecer no terminal, e o `.env` do nó fica com permissão `600`.
+
+| Variável no `.env` do nó | Função |
+| --- | --- |
+| `RAIAR_SYNC_URL` | `https://raiar-backend:8443/ingest-analyses` |
+| `RAIAR_SYNC_TOKEN` | Mesmo segredo configurado no backend |
+| `RAIAR_BACKEND_IP` | IP da máquina do backend na rede local |
+| `RAIAR_CAMERA_ID` | ID numérico da câmera cadastrada |
+| `COMPOSE_FILE` | `compose.yaml:src/edge/compose.backend.yaml`, mais `:src/edge/compose.yolopio.yaml` com o YOLOPIO |
+| `RAIAR_INTERVAL_SECONDS` | `30` com o YOLOPIO, porque cada quadro leva cerca de 13 s |
+
+### Operação no dia a dia
+
+```bash
+# No Pi: acompanhar os envios
+cd /opt/raiar/src && docker compose logs -f sync
+
+# No Pi: forçar um envio sem esperar o ciclo
+docker compose exec -T sync sh -c 'raiar-vision --root /app sync \
+  --database /app/outputs/results.sqlite3 --url "$RAIAR_SYNC_URL" \
+  --token-env RAIAR_SYNC_TOKEN --drain'
+```
+
+Uma resposta saudável tem `pending: 0`.
+
+| Mensagem no `sync` | Causa provável | O que fazer |
+| --- | --- | --- |
+| `NewConnectionError` ou `ConnectTimeoutError` | Backend desligado, outra rede ou IP trocado | Conferir o backend e o `RAIAR_BACKEND_IP`; a fila é reenviada sozinha |
+| `CERTIFICATE_VERIFY_FAILED` | O volume do gateway foi recriado | Rodar `conectar_no.sh` outra vez |
+| `401` | Tokens diferentes | Igualar `RAIAR_SYNC_TOKEN` |
+| `camera_nao_cadastrada` | `RAIAR_CAMERA_ID` sem cadastro | Rodar `cadastrar_no.mjs` e conferir o ID |
+
+### Como desfazer
+
+O script guarda os arquivos anteriores em `/opt/raiar/backup-DATA-HORA/`, e a imagem anterior da bancada foi marcada como `raiar/vision:0.1.0-pre-integracao`. Para voltar, restaure `.env`, `compose.yaml`, `sync.py` e `cli.py` do backup e recrie os serviços com `docker compose -f compose.yaml -f compose.mock.yaml --profile captura --profile simulacao up -d`; depois, `docker start raiar-mock-sync`. Esse retorno **não** foi ensaiado. Voltar ao backend falso faz o nó marcar como entregue o que não será gravado.
+
+## Testes
+
+**Tabela de resultados da bancada, em 29/11/2026**
+
+| Teste | Resultado |
+| --- | --- |
+| Testes do backend (`npm test`), sem alteração no código | 48 passaram, 1 pulado (exige PostgreSQL externo dedicado) |
+| Testes do nó (`pytest src/chicken_yolo/tests`) | 91 passaram, incluindo os 3 novos |
+| 100 análises reais copiadas do Pi, enviadas duas vezes à API | 100 aceitas nas duas vezes, sem duplicação |
+| Primeiro envio do Pi ao backend real | 109 enviadas, 109 aceitas, em 2 lotes |
+| Ciclo automático seguinte | 26 enviadas, 26 aceitas |
+| Gateway parado por cerca de 8 minutos | 2 ciclos falharam; 143 pendentes na última leitura durante a queda |
+| Primeiro ciclo após a volta | 177 enviadas, 177 aceitas, em 3 lotes; fila zerada |
+| Conferência por ID das entregas ao backend real até o teste de queda | 312 no nó e 312 no banco: nenhuma faltando ou sobrando |
+| Maior intervalo entre capturas consecutivas no mesmo período | 6,3 s: a queda não interrompeu a captura |
+| Token errado pela rede | HTTP 401 |
+| Câmera inexistente | Recusada com `camera_nao_cadastrada` |
+| `/analyses`, `/cameras` e `/me` pela rede | HTTP 404 |
+| Porta da API pela rede | Sem resposta |
+| API fora do ar sem planejamento (sessão do notebook encerrada) | Envio recebeu HTTP 502; na volta, 118 de 118 entregues em 2 lotes |
+| YOLOPIO ao vivo no nó, primeiros 7 quadros | 359 a 529 detecções; cerca de 376 MB de memória e 34 °C, sem reinícios |
+| Frontend da `develop`, sem alteração, ligado ao backend | `/health`, `/cameras` e `/aviaries` com dados reais; `/alerts` com HTTP 404 |
+
+Na conferência por ID, 41 recibos criados às 19:21:41 UTC ficaram fora da conta: são do último ciclo do backend falso, anterior à troca, confirmado no registro dele.
+
+### Lote de cada análise
+
+As análises capturadas depois do cadastro foram ligadas ao lote simulado (`matched`). Análises anteriores ao cadastro, vindas do teste com cópias do Pi, ficaram como `no_occupancy` (sem ocupação conhecida no instante da captura). É o comportamento previsto na [Sprint 4](backend.mdx#backend-lote-no-momento-da-captura).
+
+## Ligação com o frontend
+
+Com o `.env.local` apontando `RAIAR_BACKEND_URL=http://127.0.0.1:3333`, o proxy do frontend entregou os cadastros reais, inclusive a câmera da CAM 7. As análises do Pi podem ser consultadas em `GET /analyses`, mas **o dashboard ainda não as mostra**: ele consulta `/health`, `/cameras` e `/aviaries`, e a rota `/alerts` que espera não existe. A tela não foi conferida visualmente neste teste. O proxy só aceita um backend na própria máquina.
+
+## Limites
+
+- **Bancada, não aviário.** Não houve câmera real, DVR da Raiar nem a rede da granja.
+- **Contagem sem referência.** O YOLOPIO na CAM 7 não tem erro medido nem contagem por nível. Variações entre quadros misturam movimento das aves e instabilidade do modelo.
+- **Intervalo maior.** Passou de 5 s para 30 s. A análise usa um quadro a cada 30 s, não o vídeo todo.
+- **Falhas de rede sem causa confirmada.** Os dois primeiros ciclos após a troca falharam por tempo esgotado e por rota inexistente. Depois, 72 sondagens seguidas não falharam e os ciclos funcionaram. A suspeita é o Wi-Fi, sem comprovação. A fila cobre esse tipo de falha.
+- **Backend em um notebook.** Precisa estar ligado e na mesma rede. Se o IP mudar, atualize `RAIAR_BACKEND_IP` e recrie o `sync`. O `subir_backend.sh` fica em primeiro plano: se o terminal fechar, a API para. Para mantê-la como serviço do usuário até o fim do login, use `systemd-run --user --unit=raiar-backend --working-directory="$PWD" --setenv=PATH="$PATH" "$PWD/src/edge/integracao/subir_backend.sh"`.
+- **Reinício do Pi não testado.** Os serviços usam `restart: unless-stopped` e o Docker está habilitado, mas o Pi não foi reiniciado.
+- **Token compartilhado.** Todos os nós usam o mesmo `RAIAR_SYNC_TOKEN`, sem permissão por câmera.
+- **Espaço em disco.** Não há rotina de retenção. O nó grava cada análise no SQLite e em `results.jsonl`. Com até cerca de 125 KB por análise e uma a cada 30 s, a estimativa é de até 0,7 GB por dia no cartão, que tinha cerca de 20 GB livres. O banco do servidor também cresce.
+- **Recusas permanentes.** Elas continuam na fila. Com mais de 500 recusas permanentes antes das análises novas, o limite de cinco lotes sem aceite voltaria a segurar a fila.
+- **Duração.** Não houve ensaio de várias horas com o backend real.
+
+## Anexo: monitor ligado ao Pi
+
+O nó roda sem interface gráfica; a tela mostra somente o console de login. Em um teste, a TV aparecia como desconectada nas duas saídas HDMI. Comandos **HDMI-CEC** (controle da TV pelo próprio cabo), disponíveis ao usuário do grupo `video`, foram confirmados na saída `HDMI-A-2`, e a TV passou a ser detectada:
+
+```bash
+cec-ctl -d /dev/cec1 --playback --osd-name raiar-edge
+cec-ctl -d /dev/cec1 --to 0 --image-view-on
+```
+
+Os comandos nem sempre são confirmados na primeira tentativa. A troca de entrada depende da TV, e o endereço que ela informa pode não coincidir com o número impresso no conector.

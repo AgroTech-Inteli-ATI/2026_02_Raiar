@@ -1,7 +1,7 @@
 services:
   vision:
     profiles: ["captura"]
-    image: raiar/vision:${RAIAR_TAG:-0.1.0}
+    image: raiar/vision:${RAIAR_TAG:-0.2.0}
     build:
       context: .
       dockerfile: sprint-3/docker/chicken-yolo/Dockerfile
@@ -50,7 +50,7 @@ services:
 
   dvr-sim-feed:
     profiles: ["simulacao"]
-    image: raiar/vision:${RAIAR_TAG:-0.1.0}
+    image: raiar/vision:${RAIAR_TAG:-0.2.0}
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]
@@ -68,7 +68,7 @@ services:
       - ${RAIAR_SIM_DIR:-./src/raiarnet/img}:/sim:ro
 
   sync:
-    image: raiar/vision:${RAIAR_TAG:-0.1.0}
+    image: raiar/vision:${RAIAR_TAG:-0.2.0}
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]
@@ -88,7 +88,7 @@ services:
             --database /app/outputs/results.sqlite3 \
             --url "$${RAIAR_SYNC_URL}" \
             --token-env RAIAR_SYNC_TOKEN \
-            --batch-size 100 || true
+            --batch-size 100 --drain || true
           sleep 300
         done
     volumes:
