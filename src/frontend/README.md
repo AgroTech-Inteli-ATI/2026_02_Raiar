@@ -40,6 +40,18 @@ npm install
 npm run dev
 ```
 
+## Modo demonstrativo
+
+Para abrir o painel sem consultar uma API, deixe `VITE_API_BASE_URL` em branco no arquivo `src/frontend/.env.local`:
+
+```dotenv
+VITE_API_BASE_URL=
+```
+
+Salve o arquivo e reinicie o Vite. Espaços em branco também são tratados como valor vazio. Nesse modo, a interface usa os registros de alerta e as câmeras de exemplo e não faz chamadas de rede para a API. O proxy local também não é criado, mesmo que `RAIAR_BACKEND_URL` esteja preenchida.
+
+Para voltar ao modo integrado, configure `VITE_API_BASE_URL=/api` e `RAIAR_BACKEND_URL=http://127.0.0.1:3000`, depois reinicie o Vite.
+
 Em `.env.local`, mantenha `VITE_API_BASE_URL=/api`, use `RAIAR_BACKEND_URL=http://127.0.0.1:3000` e copie o mesmo valor local de `RAIAR_API_TOKEN` para `RAIAR_DEV_API_TOKEN`. A aplicação fica em `http://localhost:5173/`. Não registre os valores dos tokens em terminal, documentação, logs ou capturas de tela.
 
 Se o Docker não estiver disponível, o frontend ainda abre em modo demonstrativo. O backend precisa de um PostgreSQL local com as migrações aplicadas; sem o banco, não será possível validar consultas reais.
