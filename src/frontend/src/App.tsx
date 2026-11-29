@@ -98,7 +98,7 @@ export default function DashboardPage() {
         </div>
         {activeTab === 'alerts' && <AlertsTab alerts={visibleAlerts} cameras={cameras} aviaries={aviaries} isDemoData={isDemoData} demoNotice={demoNotice} loading={loading} errorMessage={errorMessage} cameraLoadError={cameraLoadError} cameraFilter={cameraFilter} dateFilter={dateFilter} onCameraFilter={setCameraFilter} onDateFilter={setDateFilter} onClearFilters={() => {setCameraFilter('all'); setDateFilter('');}} onRetry={() => setReloadKey((current) => current + 1)} />}
         {activeTab === 'configuration' && <ConfigurationTab cameras={cameras} aviaries={aviaries} loading={loading} errorMessage={cameraLoadError} isApiConfigured={isApiConfigured} onRetry={() => setReloadKey((current) => current + 1)} />}
-        {activeTab === 'map' && <AviaryMapTab />}
+        {activeTab === 'map' && <AviaryMapTab cameras={cameras} aviaries={aviaries} cameraError={cameraLoadError} onRetry={() => setReloadKey((current) => current + 1)} />}
         <footer className={styles.pageFooter}><span>Raiar Orgânicos</span><span>Informação para acompanhar o cuidado com as aves.</span></footer>
       </section>
     </main>

@@ -1,6 +1,7 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useState} from 'react';
 import type {AlertRecord} from '../services/alertsRepository';
 import type {AviaryRecord, CameraRecord} from '../services/dashboardRepository';
+import {loadCameraMap, type ConcentrationBand, type MapSnapshot} from '../services/distributionMapRepository';
 import {loadMetrics, METRIC_STALE_AFTER_MS, type MetricsSnapshot} from '../services/metricsRepository';
 import styles from '../styles/dashboard.module.css';
 
@@ -247,6 +248,67 @@ function MetricCard({
   );
 }
 
-export function AviaryMapTab({children}: {children?: ReactNode}) {
-  return <section className={styles.reservedPanel} role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabIndex={0}>{children ?? <><h2>Mapa do aviário</h2><p>Esta área será preenchida em uma próxima etapa.</p></>}</section>;
+export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
+  cameras: CameraRecord[];
+  aviaries: AviaryRecord[];
+  cameraError?: string;
+  onRetry: () => void;
+}) {
+  const [map, setMap] = useState<MapSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | undefined>();
+  const [reload, setReload] = useState(0);
+  const aviaryLabels = new Map(aviaries.map((aviary) => [aviary.id, aviary.name || `Aviário ${aviary.number}`]));
+
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    setError(undefined);
+    void loadCameraMap(cameras).then((result) => {
+      if (mounted) setMap(result);
+    }).catch((reason: unknown) => {
+      if (mounted) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar a distribuição.');
+    }).finally(() => {
+      if (mounted) setLoading(false);
+    });
+    return () => { mounted = false; };
+  }, [cameras, reload]);
+
+  function retry() {
+    onRetry();
+    setReload((value) => value + 1);
+  }
+
+  return (
+    <section className={styles.panel} role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabIndex={0}>
+      <div className={styles.panelHeading}><div><h2>Mapa do aviário</h2><p>Veja os níveis informados para cada câmera.</p></div></div>
+      <div className={styles.demoNotice} role="note"><span className={styles.noticeDot} aria-hidden="true" /><span>Visualização esquemática. Não representa a planta física nem a posição real das câmeras. Os níveis são provisórios.</span></div>
+      {map?.source === 'example' && <p className={styles.dataHint}>Níveis de exemplo. A consulta real depende da rota de distribuição no monitoramento.</p>}
+      {map?.source === 'api' && <p className={styles.dataHint}>Níveis calculados pelo serviço com limites provisórios.</p>}
+      {cameraError && <p className={styles.dataHint} role="status">Não foi possível atualizar o cadastro das câmeras. Os dados de exemplo continuam disponíveis.</p>}
+      {loading ? <div className={styles.stateCard} role="status"><span className={styles.spinner} aria-hidden="true" /><p>Carregando a distribuição…</p></div>
+        : error ? <div className={styles.stateCard} role="alert"><h3>Não foi possível carregar o mapa</h3><p>{error}</p><button className={styles.secondaryButton} type="button" onClick={retry}>Tentar novamente</button></div>
+          : !map || map.items.length === 0 ? <div className={styles.stateCard}><h3>Nenhuma câmera disponível</h3><p>As câmeras cadastradas aparecerão aqui.</p><button className={styles.secondaryButton} type="button" onClick={retry}>Tentar novamente</button></div>
+            : <>
+              <ul className={styles.mapGrid} aria-label="Distribuição esquemática por câmera">{map.items.map((item) => <li className={styles.mapCard} key={item.camera.id}>
+                <h3>{item.camera.name?.trim() || `Câmera ${item.camera.id}`}</h3>
+                <p>{aviaryLabels.get(item.camera.aviary_id) || `Aviário ${item.camera.aviary_id}`}</p>
+                {item.concentration ? <span className={`${styles.mapLevel} ${levelClass(item.concentration)}`}>Nível {item.concentration}</span> : <span className={styles.mapNoData}>Sem análise recente</span>}
+                {item.validAnalysisCount !== undefined && <p className={styles.mapDetail}>{item.validAnalysisCount} análises válidas</p>}
+                {item.lastAnalysisAt && <p className={styles.mapDetail}>Atualizado em {formatMetricTime(item.lastAnalysisAt)}</p>}
+                {map.source === 'example' && <span className={styles.metricExample}>Valor de exemplo</span>}
+              </li>)}</ul>
+              <div className={styles.mapLegend} aria-label="Legenda dos níveis"><strong>Legenda</strong><span className={`${styles.mapLevel} ${styles.mapLevelLow}`}>Baixa</span><span className={`${styles.mapLevel} ${styles.mapLevelMedium}`}>Média</span><span className={`${styles.mapLevel} ${styles.mapLevelHigh}`}>Alta</span></div>
+            </>}
+    </section>
+  );
+}
+
+function levelClass(level: ConcentrationBand) {
+  return level === 'baixa' ? styles.mapLevelLow : level === 'média' ? styles.mapLevelMedium : styles.mapLevelHigh;
+}
+
+function formatMetricTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('pt-BR', {dateStyle: 'short', timeStyle: 'short'}).format(date);
 }
