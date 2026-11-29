@@ -1,34 +1,56 @@
 # Painel Raiar Orgânicos
 
-Frontend em React, TypeScript e Vite para acompanhar os registros de alerta do aviário. O build gera arquivos estáticos. A API é acessada pelo proxy do servidor de desenvolvimento, que mantém o token fora do navegador.
+Aplicação web em React, TypeScript e Vite para acompanhar alertas, câmeras, métricas do equipamento e a distribuição esquemática por câmera. O build gera arquivos estáticos. Em desenvolvimento, o Vite pode encaminhar chamadas à API local sem colocar o token no código do navegador.
 
 ## Requisitos
 
-Node.js 20.19 ou superior e npm para o frontend. O backend requer Node.js 22 ou superior. Para executar o banco local pelo Compose, também é necessário Docker Desktop com o plugin Docker Compose.
+- Node.js 20.19 ou superior para o frontend.
+- Node.js 22 ou superior para o backend.
+- npm.
+- Docker Desktop com Docker Compose para iniciar o banco local.
 
-## Executar frontend e backend localmente
+## Abrir sem backend
 
-O banco local definido em `src/backend/compose.yaml` publica somente em `127.0.0.1:5432`. Abra um terminal para iniciar o PostgreSQL:
+O modo demonstrativo usa alertas, câmeras, métricas e níveis de distribuição de exemplo. Nenhum dado de exemplo representa uma leitura real.
+
+No PowerShell, entre na pasta do frontend e crie o arquivo de configuração local se ele ainda não existir:
+
+```powershell
+cd src/frontend
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+notepad .env.local
+```
+
+No `.env.local`, deixe `VITE_API_BASE_URL` sem valor:
+
+```dotenv
+VITE_API_BASE_URL=
+```
+
+Salve o arquivo e inicie ou reinicie o Vite:
+
+```powershell
+npm install
+npm run dev
+```
+
+Abra `http://localhost:5173/`. A ausência da variável, uma linha vazia ou uma linha com espaços ativa o modo demonstrativo. O Vite não cria o proxy da API nesse modo. Se `RAIAR_BACKEND_URL` estiver preenchida, isso não muda o comportamento enquanto `VITE_API_BASE_URL` estiver vazia. Depois de mudar o `.env.local`, reinicie o Vite.
+
+## Abrir com backend local
+
+Inicie o banco e o backend em um terminal:
 
 ```powershell
 cd src/backend
 docker compose up -d database
-```
-
-No mesmo terminal, crie a configuração local do backend e edite os valores. O arquivo `.env` é ignorado pelo Git:
-
-```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.exemplo .env }
 notepad .env
 npm install
-```
-
-Para esse ambiente local, configure `DATABASE_URL` para `postgres://raiar:raiar_local@127.0.0.1:5432/raiar`, `DATABASE_SSL=false`, `HOST=127.0.0.1` e `PORT=3000`. Gere valores aleatórios diferentes para `RAIAR_API_TOKEN` e `RAIAR_SYNC_TOKEN`, cada um com ao menos 32 caracteres. Não reutilize credenciais reais. Depois, aplique as migrações e inicie o backend:
-
-```powershell
 npm run migrate
 npm run dev
 ```
+
+No `.env` do backend, configure a conexão local indicada no README do backend. Crie valores locais aleatórios para `RAIAR_API_TOKEN` e `RAIAR_SYNC_TOKEN`, com pelo menos 32 caracteres. Não reutilize credenciais reais.
 
 Em outro terminal, configure e inicie o frontend:
 
@@ -40,60 +62,84 @@ npm install
 npm run dev
 ```
 
-## Modo demonstrativo
+No `.env.local`, configure `VITE_API_BASE_URL=/api`, `RAIAR_BACKEND_URL=http://127.0.0.1:3000` e `RAIAR_DEV_API_TOKEN` com o mesmo valor local de `RAIAR_API_TOKEN` do backend. O token é lido pelo processo Node do Vite e enviado pelo proxy local. Não use `VITE_` para tokens, chaves ou senhas. Não registre credenciais em terminal, documentação, logs ou capturas de tela.
 
-Para abrir o painel sem consultar uma API, deixe `VITE_API_BASE_URL` em branco no arquivo `src/frontend/.env.local`:
+O proxy está disponível somente no servidor de desenvolvimento. O build estático não inclui esse proxy. Em produção, é necessário um proxy reverso HTTPS de mesma origem e autenticação adequada.
 
-```dotenv
-VITE_API_BASE_URL=
-```
+## O que cada aba mostra
 
-Salve o arquivo e reinicie o Vite. Espaços em branco também são tratados como valor vazio. Nesse modo, a interface usa os registros de alerta e as câmeras de exemplo e não faz chamadas de rede para a API. O proxy local também não é criado, mesmo que `RAIAR_BACKEND_URL` esteja preenchida.
+### Alertas
 
-Para voltar ao modo integrado, configure `VITE_API_BASE_URL=/api` e `RAIAR_BACKEND_URL=http://127.0.0.1:3000`, depois reinicie o Vite.
+O painel tenta consultar `GET /alerts?limit=100&offset=0`. O backend atual ainda não registra essa rota, então os três registros locais aparecem como exemplos. O aviso de demonstração permanece visível sempre que esses exemplos são exibidos. Uma resposta 404 mantém os exemplos e explica que os avisos não estão disponíveis naquele ambiente. Outros erros aparecem com a opção de tentar novamente.
 
-Em `.env.local`, mantenha `VITE_API_BASE_URL=/api`, use `RAIAR_BACKEND_URL=http://127.0.0.1:3000` e copie o mesmo valor local de `RAIAR_API_TOKEN` para `RAIAR_DEV_API_TOKEN`. A aplicação fica em `http://localhost:5173/`. Não registre os valores dos tokens em terminal, documentação, logs ou capturas de tela.
+O adaptador aceita respostas no formato `{ "alerts": [...] }` e no formato paginado `{ "data": [...], "pagination": { "limit": 100, "offset": 0, "has_more": false } }`. Quando `has_more` é verdadeiro, novas páginas são consultadas. Cada registro precisa ter `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`. A imagem é opcional. Enquanto não houver uma rota de imagem, a interface usa somente uma ilustração marcada como exemplo. Ela nunca é apresentada como captura real.
 
-Se o Docker não estiver disponível, o frontend ainda abre em modo demonstrativo. O backend precisa de um PostgreSQL local com as migrações aplicadas; sem o banco, não será possível validar consultas reais.
+Os filtros por câmera e data funcionam sobre os registros carregados. Câmeras e nomes de aviários vêm da API quando ela está configurada e as consultas são autorizadas. Sem API, os filtros usam câmeras de exemplo.
 
-## Como o proxy protege o token
+### Configuração
 
-`VITE_API_BASE_URL` contém somente o caminho relativo `/api`. O `vite.config.ts` lê `RAIAR_BACKEND_URL` e `RAIAR_DEV_API_TOKEN` no processo Node, valida que o destino é HTTP em loopback e encaminha as requisições ao backend local. O proxy remove o prefixo `/api` e inclui o bearer token no cabeçalho. Nenhum segredo é lido pelo código React ou incluído no bundle.
+Com a API configurada, a lista consulta `GET /cameras` e `GET /aviaries`, incluindo a paginação. Sem API, mostra câmeras de exemplo. Cada cartão apresenta o nome, o aviário, o estado ativo ou inativo e uma caixa para incluir a câmera no acompanhamento visual.
 
-O proxy existe somente no servidor de desenvolvimento Vite. Em produção, o frontend estático precisa de proxy reverso HTTPS de mesma origem para o backend e autenticação de usuário. O backend atual aceita token de serviço ou, se configurado, JWT de usuário do Supabase. O dashboard ainda não implementa login; não publique o token de serviço no navegador.
+A seleção é guardada em `localStorage` dentro de `try/catch`. Ela afeta somente a interface deste navegador. Não altera o cadastro no backend e não envia `PATCH /cameras`. Se o armazenamento local estiver indisponível, a seleção continua funcionando até a página ser fechada.
 
-## Integração disponível
+Não há rota para obter o quadro atual da câmera. O cartão mostra “Prévia indisponível neste ambiente”.
 
-Quando `VITE_API_BASE_URL=/api`, o dashboard busca todas as páginas de `GET /cameras` e `GET /aviaries`, respeitando `limit`, `offset` e `pagination.has_more`. Os nomes disponíveis são usados nos filtros e rótulos. O cabeçalho consulta `GET /health`, que não exige autenticação.
+As métricas aparecem como exemplos até que as rotas propostas estejam disponíveis. O rótulo “Valor de exemplo” acompanha cada cartão demonstrativo. Os dados esperados são:
 
-O backend não oferece `GET /alerts`. Portanto, os alertas continuam sendo três registros demonstrativos. Se `/alerts` responder 404, o painel informa que os avisos não estão disponíveis nesse ambiente e mantém os exemplos com o aviso demonstrativo. Erros de rede, autenticação ou indisponibilidade do serviço são mostrados em português e podem ser tentados novamente. `GET /analyses` não é convertido em alerta.
+- Raspberry: `collected_at`, `temperature_c`, `cpu_usage_pct`, `memory_used_bytes` e `memory_total_bytes`.
+- Modelo: `measured_at`, `model_version`, `inference_latency_p95_ms`, `processed_fps` e `target_fps`.
 
-O módulo de distribuição por câmera ainda não está registrado no backend. A integração precisa adicionar esse registro no `app.ts` e definir os limites operacionais antes de usar o resultado como mapa.
+Os caminhos propostos são `GET /raspberry/metrics` e `GET /model/metrics`. Resposta 404 mantém valores de exemplo. Outros erros são mostrados para não confundir uma falha de consulta com dado real.
 
-## Verificar tipos e gerar o site
+Cada métrica apresenta unidade e horário da coleta. Uma coleta com mais de cinco minutos aparece como desatualizada. Esse prazo é uma referência provisória de interface, não um limite operacional aprovado.
+
+As faixas mostradas para temperatura, processador e memória também são referências provisórias:
+
+- Temperatura: até 69 °C normal, de 70 °C a 79 °C atenção e 80 °C ou mais alta.
+- Processador e memória: abaixo de 80% normal, de 80% a 89% atenção e 90% ou mais alta.
+
+Latência, imagens analisadas por segundo e meta aparecem sem faixa numérica de normalidade. O botão “i” de cada métrica abre uma explicação em português simples e pode ser acionado por teclado.
+
+### Mapa do aviário
+
+A aba mostra uma grade de cartões esquemática, um por câmera, com legenda de níveis baixa, média e alta. Ela não contém planta física nem coordenadas. Enquanto a consulta do mapa não estiver disponível, os níveis são exemplos e ficam identificados como tal.
+
+O cliente está preparado para `GET /distribution/cameras`, com `data` e `pagination`. O módulo de cálculo existente no backend ainda não está registrado em `app.ts`. Quando a rota for habilitada, cada item pode trazer `camera_id`, `average_visible_birds`, `valid_analysis_count`, `last_analysis_at` e `concentration`. Os limites que definem cada nível precisam ser aprovados antes de interpretar o resultado como referência operacional. Câmeras sem análise aparecem sem nível.
+
+## Estado das integrações
+
+`GET /health` é usado somente para informar se o serviço responde. A interface informa separadamente se as consultas protegidas de câmeras e aviários foram concluídas. O navegador não chama `GET /ready`.
+
+As consultas de câmeras e aviários dependem de autenticação válida no proxy local. O banco de dados local precisa estar inicializado e com as migrações aplicadas. A aplicação não implementa tela de login.
+
+## Verificações locais
+
+Com as dependências instaladas na pasta `src/frontend`, execute:
 
 ```powershell
-cd src/frontend
 npm run typecheck
+npm test
 npm run build
+```
+
+O build gera os arquivos estáticos em `src/frontend/dist/`. Para servir o build localmente:
+
+```powershell
 npm run preview
 ```
 
-`npm run build` gera arquivos em `src/frontend/dist/`. O preview fica disponível em `http://localhost:4173/`. O proxy de desenvolvimento não é incluído no build estático.
+O preview abre em `http://localhost:4173/`. Ele não inclui o proxy de desenvolvimento.
 
-## Estrutura
+## Acessibilidade e layout
 
-```text
-src/frontend/
-├── public/                 # Arquivos estáticos públicos, como o logo
-├── src/
-│   ├── services/           # Cliente da API e repositórios de dados
-│   ├── styles/             # Estilos da tela e tokens visuais
-│   ├── App.tsx             # Tela principal do painel
-│   └── main.tsx            # Inicialização React
-├── index.html              # Entrada do Vite
-├── package.json            # Dependências e comandos independentes
-└── vite.config.ts          # Servidor de desenvolvimento, proxy e build
-```
+As abas aceitam as setas esquerda e direita, Home e End. O foco do teclado permanece visível nos controles. As explicações das métricas usam o elemento nativo de detalhes para permitir abertura pelo teclado. A interface se adapta a telas estreitas com cartões em uma coluna.
 
-Os tokens de cores, tipografia, bordas e espaçamentos ficam em `src/styles/dashboard-tokens.css`.
+## Variáveis locais
+
+O arquivo `.env.example` contém os nomes das variáveis usadas pelo Vite:
+
+- `VITE_API_BASE_URL` define o caminho da API usado pelo navegador. Deixe vazio para o modo demonstrativo.
+- `RAIAR_BACKEND_URL` define o endereço local do backend lido pelo processo Node do Vite.
+- `RAIAR_DEV_API_TOKEN` contém somente um token local de desenvolvimento, lido pelo proxy Node. Não o publique.
+
+O arquivo `.env.local` é local e não deve ser versionado.
