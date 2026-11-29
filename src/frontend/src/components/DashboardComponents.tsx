@@ -57,7 +57,7 @@ export function AlertCard({
         {alert.image && <figure className={styles.alertImage}>
           <div className={styles.imageFrame}>
             {alert.image.illustration ? <ExampleFrame alt={alert.image.alt} /> : <img src={alert.image.url} alt={alert.image.alt} />}
-            <span className={styles.boundingBox} aria-label="Região identificada pelo modelo" style={{left: `${alert.image.box.x * 100}%`, top: `${alert.image.box.y * 100}%`, width: `${alert.image.box.width * 100}%`, height: `${alert.image.box.height * 100}%`}} />
+            <span className={styles.boundingBox} role="img" aria-label={`Região destacada na imagem: ${alert.alarm_type}`} style={{left: `${alert.image.box.x * 100}%`, top: `${alert.image.box.y * 100}%`, width: `${alert.image.box.width * 100}%`, height: `${alert.image.box.height * 100}%`}} />
           </div>
           <figcaption>{alert.image.illustration ? 'Ilustração de exemplo, sem imagem real.' : 'Imagem associada ao alerta'}</figcaption>
         </figure>}

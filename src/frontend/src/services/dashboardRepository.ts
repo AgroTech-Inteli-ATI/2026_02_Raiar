@@ -3,7 +3,9 @@ import {getAllPages, getJson} from './apiClient';
 export type CameraRecord = {
   id: number;
   name: string | null;
+  raspberry_id: number;
   aviary_id: number;
+  active: boolean;
 };
 
 export type AviaryRecord = {

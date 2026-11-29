@@ -11,7 +11,7 @@ const tabs: {id: TabName; label: string}[] = [
   {id: 'configuration', label: 'Configuração'},
   {id: 'map', label: 'Mapa do aviário'},
 ];
-const exampleCameras: CameraRecord[] = [1, 2, 3].map((id) => ({id, name: null, aviary_id: 1}));
+const exampleCameras: CameraRecord[] = [1, 2, 3].map((id) => ({id, name: null, raspberry_id: id, aviary_id: 1, active: true}));
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<TabName>('alerts');
@@ -94,7 +94,7 @@ export default function DashboardPage() {
       <section className={styles.content} id="inicio">
         <div className={styles.pageIntro}><div><p className={styles.eyebrow}>Acompanhamento diário</p><h1>Olá, vamos acompanhar o aviário?</h1><p className={styles.introCopy}>Aqui você encontra os avisos registrados pelas câmeras.</p></div></div>
         <div className={styles.tabs} role="tablist" aria-label="Seções do painel">
-          {tabs.map((tab, index) => <button key={tab.id} ref={(element) => {tabRefs.current[index] = element;}} id={`tab-${tab.id}`} className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={`panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => moveTab(event, index)}>{tab.label}</button>)}
+          {tabs.map((tab, index) => <button key={tab.id} ref={(element) => {tabRefs.current[index] = element;}} id={`tab-${tab.id}`} className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={activeTab === tab.id ? `panel-${tab.id}` : undefined} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => moveTab(event, index)}>{tab.label}</button>)}
         </div>
         {activeTab === 'alerts' && <AlertsTab alerts={visibleAlerts} cameras={cameras} aviaries={aviaries} isDemoData={isDemoData} demoNotice={demoNotice} loading={loading} errorMessage={errorMessage} cameraLoadError={cameraLoadError} cameraFilter={cameraFilter} dateFilter={dateFilter} onCameraFilter={setCameraFilter} onDateFilter={setDateFilter} onClearFilters={() => {setCameraFilter('all'); setDateFilter('');}} onRetry={() => setReloadKey((current) => current + 1)} />}
         {activeTab === 'configuration' && <ConfigurationTab />}
