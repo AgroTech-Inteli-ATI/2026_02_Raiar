@@ -22,6 +22,7 @@ export default function DashboardPage() {
   const [aviaries, setAviaries] = useState<AviaryRecord[]>([]);
   const [cameraLoadError, setCameraLoadError] = useState<string | undefined>();
   const [connectionStatus, setConnectionStatus] = useState<'checking' | 'connected' | 'offline' | 'unconfigured'>(isApiConfigured ? 'checking' : 'unconfigured');
+  const [protectedStatus, setProtectedStatus] = useState<'checking' | 'available' | 'unavailable' | 'unconfigured'>(isApiConfigured ? 'checking' : 'unconfigured');
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [cameraFilter, setCameraFilter] = useState('all');
@@ -56,6 +57,8 @@ export default function DashboardPage() {
         setCameraLoadError(camerasResult.reason instanceof Error ? camerasResult.reason.message : 'Não foi possível carregar as câmeras.');
       }
       setAviaries(aviariesResult.status === 'fulfilled' ? aviariesResult.value : []);
+      setProtectedStatus(!isApiConfigured ? 'unconfigured'
+        : camerasResult.status === 'fulfilled' && aviariesResult.status === 'fulfilled' ? 'available' : 'unavailable');
       setConnectionStatus(!isApiConfigured ? 'unconfigured' : healthResult.status === 'fulfilled' && healthResult.value ? 'connected' : 'offline');
       setLoading(false);
     }
@@ -88,7 +91,7 @@ export default function DashboardPage() {
         <a className={styles.wordmark} href="#inicio" aria-label="Raiar Orgânicos, início"><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Raiar" /></a>
         <div className={styles.topbarMeta}>
           <span className={styles.topbarLabel}>Monitoramento do aviário</span>
-          <ConnectionStatus status={connectionStatus} />
+          <ConnectionStatus status={connectionStatus} protectedStatus={protectedStatus} />
         </div>
       </header>
       <section className={styles.content} id="inicio">

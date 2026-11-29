@@ -63,6 +63,18 @@
   font-weight: 600;
 }
 
+.connectionGroup {
+  display: grid;
+  justify-items: end;
+  gap: var(--dashboard-space-tight);
+}
+
+.protectedStatus {
+  color: var(--dashboard-brand-cream);
+  font-size: 0.65rem;
+  text-align: right;
+}
+
 .statusDot {
   width: 0.5rem;
   height: 0.5rem;

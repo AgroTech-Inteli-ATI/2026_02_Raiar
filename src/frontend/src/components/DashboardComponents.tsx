@@ -7,17 +7,26 @@ import styles from '../styles/dashboard.module.css';
 
 export function ConnectionStatus({
   status,
+  protectedStatus,
 }: {
   status: 'checking' | 'connected' | 'offline' | 'unconfigured';
+  protectedStatus: 'checking' | 'available' | 'unavailable' | 'unconfigured';
 }) {
   return (
-    <span className={styles.connectionStatus} role="status" aria-live="polite">
-      <span className={`${styles.statusDot} ${status === 'connected' ? styles.statusConnected : ''}`} aria-hidden="true" />
-      {status === 'checking' ? 'Verificando monitoramento'
-        : status === 'connected' ? 'Conectado ao monitoramento'
-          : status === 'offline' ? 'Sem conexão com o monitoramento'
-            : 'Demonstração sem API configurada'}
-    </span>
+    <div className={styles.connectionGroup} role="status" aria-live="polite">
+      <span className={styles.connectionStatus}>
+        <span className={`${styles.statusDot} ${status === 'connected' ? styles.statusConnected : ''}`} aria-hidden="true" />
+        {status === 'checking' ? 'Verificando serviço'
+          : status === 'connected' ? 'Serviço respondendo'
+            : status === 'offline' ? 'Sem conexão com o monitoramento'
+              : 'Modo demonstrativo'}
+      </span>
+      {protectedStatus !== 'unconfigured' && <span className={styles.protectedStatus}>
+        {protectedStatus === 'checking' ? 'Consultando câmeras e aviários'
+          : protectedStatus === 'available' ? 'Câmeras e aviários disponíveis'
+            : 'Não foi possível consultar câmeras e aviários'}
+      </span>}
+    </div>
   );
 }
 
