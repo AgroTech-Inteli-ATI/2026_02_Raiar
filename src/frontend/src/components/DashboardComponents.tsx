@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import {useState, type ReactNode} from 'react';
 import type {AlertRecord} from '../services/alertsRepository';
 import type {AviaryRecord, CameraRecord} from '../services/dashboardRepository';
 import styles from '../styles/dashboard.module.css';
@@ -119,8 +119,67 @@ export function AlertsTab({
   );
 }
 
-export function ConfigurationTab({children}: {children?: ReactNode}) {
-  return <section className={styles.reservedPanel} role="tabpanel" id="panel-configuration" aria-labelledby="tab-configuration" tabIndex={0}>{children ?? <><h2>Configuração</h2><p>Esta área será preenchida em uma próxima etapa.</p></>}</section>;
+const cameraPreferenceKey = 'raiar.dashboard.selectedCameras';
+
+function readCameraPreference(): number[] | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const value = window.localStorage.getItem(cameraPreferenceKey);
+    if (value === null) return null;
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((id): id is number => Number.isInteger(id) && id > 0) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function ConfigurationTab({
+  cameras,
+  aviaries,
+  loading,
+  errorMessage,
+  isApiConfigured,
+  onRetry,
+}: {
+  cameras: CameraRecord[];
+  aviaries: AviaryRecord[];
+  loading: boolean;
+  errorMessage?: string;
+  isApiConfigured: boolean;
+  onRetry: () => void;
+}) {
+  const [savedSelection, setSavedSelection] = useState<number[] | null>(readCameraPreference);
+  const selectedIds = new Set(savedSelection ?? cameras.map((camera) => camera.id));
+  const aviaryLabels = new Map(aviaries.map((aviary) => [aviary.id, aviary.name || `Aviário ${aviary.number}`]));
+
+  function toggleCamera(cameraId: number) {
+    const next = new Set(savedSelection ?? cameras.map((camera) => camera.id));
+    if (next.has(cameraId)) next.delete(cameraId);
+    else next.add(cameraId);
+    const values = [...next];
+    setSavedSelection(values);
+    try {
+      window.localStorage.setItem(cameraPreferenceKey, JSON.stringify(values));
+    } catch {
+      // A preferência continua ativa nesta tela quando o armazenamento local não está disponível.
+    }
+  }
+
+  return (
+    <section className={styles.panel} role="tabpanel" id="panel-configuration" aria-labelledby="tab-configuration" tabIndex={0}>
+      <div className={styles.panelHeading}><div><h2>Configuração</h2><p>Escolha quais câmeras quer acompanhar neste painel.</p></div></div>
+      <p className={styles.dataHint}>A seleção é uma preferência visual guardada neste navegador. Ela não altera o cadastro das câmeras.</p>
+      {!isApiConfigured && <div className={styles.demoNotice} role="note"><span className={styles.noticeDot} aria-hidden="true" /><span>Câmeras de exemplo. Os dados reais dependem da conexão com o monitoramento.</span></div>}
+      {loading ? <div className={styles.stateCard} role="status"><span className={styles.spinner} aria-hidden="true" /><p>Carregando as câmeras…</p></div>
+        : errorMessage && isApiConfigured ? <div className={styles.stateCard} role="alert"><h3>Não foi possível carregar as câmeras</h3><p>{errorMessage}</p><button className={styles.secondaryButton} type="button" onClick={onRetry}>Tentar novamente</button></div>
+          : cameras.length === 0 ? <div className={styles.stateCard}><h3>Nenhuma câmera encontrada</h3><p>As câmeras cadastradas aparecerão aqui.</p></div>
+            : <ul className={styles.cameraList} aria-label="Câmeras disponíveis">{cameras.map((camera) => <li className={styles.cameraCard} key={camera.id}>
+              <div className={styles.cameraHeading}><div><h3>{camera.name?.trim() || `Câmera ${camera.id}`}</h3><p>{aviaryLabels.get(camera.aviary_id) || `Aviário ${camera.aviary_id}`}</p></div><span className={camera.active ? styles.cameraActive : styles.cameraInactive}>{camera.active ? 'Ativa' : 'Inativa'}</span></div>
+              <label className={styles.cameraSelect}><input type="checkbox" checked={selectedIds.has(camera.id)} onChange={() => toggleCamera(camera.id)} /><span>Incluir no meu acompanhamento</span></label>
+              <div className={styles.cameraPreview} role="img" aria-label={`Prévia indisponível para ${camera.name?.trim() || `Câmera ${camera.id}`}`}>Prévia indisponível neste ambiente</div>
+            </li>)}</ul>}
+    </section>
+  );
 }
 
 export function AviaryMapTab({children}: {children?: ReactNode}) {

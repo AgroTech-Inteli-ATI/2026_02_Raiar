@@ -439,6 +439,96 @@
   margin: var(--dashboard-space-1) 0 0;
 }
 
+.cameraList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--dashboard-space-3);
+  margin: var(--dashboard-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cameraCard {
+  min-width: 0;
+  padding: var(--dashboard-space-3);
+  border: 1px solid var(--dashboard-border);
+  border-radius: var(--dashboard-radius-card);
+  background: var(--dashboard-white);
+  box-shadow: var(--dashboard-shadow-card);
+}
+
+.cameraHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dashboard-space-2);
+}
+
+.cameraHeading h3,
+.cameraHeading p {
+  margin: 0;
+}
+
+.cameraHeading h3 {
+  color: var(--dashboard-brand-blue);
+  font-size: 1rem;
+}
+
+.cameraHeading p {
+  margin-top: var(--dashboard-space-caption);
+  color: var(--dashboard-muted);
+}
+
+.cameraActive,
+.cameraInactive {
+  flex: 0 0 auto;
+  padding: var(--dashboard-space-badge) var(--dashboard-space-2);
+  border-radius: var(--dashboard-radius-pill);
+  color: var(--dashboard-brand-blue);
+  background: var(--dashboard-sky-tint);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.cameraInactive {
+  background: var(--dashboard-yellow-tint);
+}
+
+.cameraSelect {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dashboard-space-1);
+  margin: var(--dashboard-space-3) 0;
+  color: var(--dashboard-ink);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.cameraSelect input {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  accent-color: var(--dashboard-brand-blue);
+}
+
+.cameraSelect input:focus-visible {
+  outline: 3px solid var(--dashboard-brand-blue);
+  outline-offset: 3px;
+}
+
+.cameraPreview {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+  padding: var(--dashboard-space-2);
+  border: 1px dashed var(--dashboard-border);
+  border-radius: var(--dashboard-radius-small);
+  color: var(--dashboard-muted);
+  background: var(--dashboard-soft-blue);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .stateCard .secondaryButton {
   margin-top: var(--dashboard-space-3);
 }
