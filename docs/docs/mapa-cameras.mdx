@@ -1,0 +1,106 @@
+---
+title: "Mapa e câmeras"
+description: "Como organizar as câmeras, consultar o mapa e acompanhar sua comunicação."
+---
+
+# Mapa e câmeras
+
+O mapa reúne as áreas dos aviários e as imagens das câmeras em um mesmo quadro. A tela de configuração reúne as informações de cada câmera e seu estado de comunicação.
+
+As capturas desta página foram feitas na plataforma executada localmente. As duas vistas iniciais do mapa são recortes de um mesmo quadro da visita, e o posicionamento foi montado para o ensaio. As demais fontes incluem imagens da visita e imagens artificiais. Os estados de comunicação mostrados nos exemplos são simulados.
+
+## Consultar o mapa
+
+Abra **Mapa do aviário**. Use a roda do mouse para ampliar ou reduzir e arraste o fundo para percorrer o quadro. Em uma tela sensível ao toque, use a pinça para mudar o zoom e dois dedos para mover o mapa durante a edição.
+
+<p className="figure-title">Figura 1: Distribuição sobre as imagens das câmeras</p>
+
+![Mapa do aviário com imagens sobrepostas, manchas de distribuição e uma lista lateral de câmeras disponíveis.](/img/mapa-cameras/mapa-distribuicao.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+As manchas indicam a distribuição das detecções no mapa. A imagem facilita relacionar uma região do quadro ao que aparece nas câmeras. O alinhamento da demonstração não confirma as posições físicas no aviário.
+
+No ícone de visualizações, ative **Distribuição das aves** e **Cobertura das câmeras** conforme a consulta. As duas camadas são independentes. No ícone de camadas, é possível mostrar ou ocultar as imagens e ajustar a intensidade de cada camada.
+
+<p className="figure-title">Figura 2: Cobertura das câmeras no mesmo mapa</p>
+
+![Mapa com as coberturas de duas câmeras sobre suas imagens e o menu de visualizações aberto.](/img/mapa-cameras/mapa-cobertura.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+A cobertura depende do posicionamento das imagens. Uma sobreposição desenhada na tela precisa ser conferida com pontos reconhecíveis nas duas vistas antes de servir como referência para a operação.
+
+## Organizar aviários e câmeras
+
+Selecione o ícone de edição no próprio mapa. Para criar um aviário, desenhe um retângulo em uma área vazia e confirme o cadastro. A lista **Câmeras** mostra as fontes disponíveis. Clique em uma delas para consultar a origem e os detalhes ou arraste-a para o aviário ao qual pertence. Também é possível arrastar uma fonte para uma área vazia e confirmar a criação de um novo aviário.
+
+<p className="figure-title">Figura 3: Informações de uma câmera disponível</p>
+
+![Lista lateral de câmeras com uma fonte expandida, sua imagem e informações de origem.](/img/mapa-cameras/camera-disponivel.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+A lista mostra as fontes que estão disponíveis para posicionamento. Na bancada local, elas são exemplos; a identificação e a disponibilidade de câmeras reais dependem do serviço de captura e registro no Raspberry Pi.
+
+Para ajustar uma câmera, clique na imagem e arraste-a. O controle circular altera o tamanho mantendo a proporção; os cantos permitem ajustar a perspectiva. Use esses recursos para aproximar as vistas e alinhar pontos comuns. As bordas do aviário podem ser ajustadas pelos cantos. Quando houver mudanças de posição, selecione **Aplicar no mapa**.
+
+<p className="figure-title">Figura 4: Ajuste de uma imagem no mapa</p>
+
+![Modo de edição com uma câmera selecionada e controles para mover, redimensionar e deformar a imagem.](/img/mapa-cameras/ajuste-camera.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+O alinhamento é manual. Antes de aplicar, confira se a área comum das imagens corresponde à mesma região do aviário. Arrastar uma câmera para fora da área abre uma confirmação para retirá-la. As setas do mapa desfazem ou refazem ajustes; no computador, também é possível usar Ctrl+Z e Ctrl+Shift+Z.
+
+O botão no canto do quadro abre o mapa em tela cheia. A lista de câmeras continua acessível nessa visualização.
+
+<p className="figure-title">Figura 5: Mapa em tela cheia com a lista de câmeras</p>
+
+![Mapa em tela cheia mostrando a sobreposição de duas câmeras e a lista lateral de fontes.](/img/mapa-cameras/mapa-tela-cheia.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+## Consultar e editar câmeras
+
+Na aba **Configuração**, as câmeras posicionadas aparecem com imagem, nome, aviário e estado de comunicação. As câmeras fora do mapa ficam em cartões menores e também podem ter seus dados editados.
+
+<p className="figure-title">Figura 6: Câmeras posicionadas e fora do mapa</p>
+
+![Tela de configuração com duas câmeras posicionadas e cartões menores para as fontes fora do mapa.](/img/mapa-cameras/configuracao.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+As etiquetas da captura são estados simulados para mostrar como a tela responde. Para uma câmera real, o nome e o modelo ficam associados à fonte cadastrada; ao posicioná-la, os dados passam para a câmera no aviário.
+
+Clique no nome ou modelo, altere o texto e pressione Enter para salvar. No computador, Esc cancela a edição. O menu **Informações da câmera** mostra a identificação da fonte e do dispositivo.
+
+<p className="figure-title">Figura 7: Edição direta do nome de uma câmera</p>
+
+![Campo de nome aberto no próprio cartão da câmera, com orientação para salvar com Enter.](/img/mapa-cameras/editar-camera.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+Para ver uma imagem com mais detalhes, clique ou toque nela. A imagem abre ampliada; use o X, toque fora dela ou pressione Esc para voltar.
+
+<p className="figure-title">Figura 8: Imagem de uma câmera ampliada</p>
+
+![Imagem da câmera ampliada sobre a tela de configuração, com controle para fechá-la.](/img/mapa-cameras/ampliar-imagem.jpg)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+## Estado de comunicação
+
+Para fontes reais registradas pelo Raspberry, **Recebendo imagens** indica que o serviço informou uma leitura recente de quadro. **Sem imagens** indica que o serviço está comunicando, mas não recebeu um quadro recente. **Sem comunicação** indica que o backend não recebeu atualizações recentes do dispositivo. **Não verificada** aparece quando não há informação suficiente para determinar o estado. Se a plataforma perder a conexão com o backend, a tela informa que não consegue verificar o estado atual.
+
+O serviço do Raspberry verifica se o quadro tem menos de 15 segundos e envia atualizações a cada 5 segundos. O backend considera a comunicação ausente após 2 minutos sem atualização, e a tela consulta o estado a cada 10 segundos. Esses intervalos descrevem a configuração atual do código.
+
+Na bancada, a Câmera 2 alterna entre recebendo imagens e sem imagens para demonstrar a mudança na interface. Essa alternância é uma simulação visual e não testa a conexão de uma câmera física.
+
+## O que falta conferir na instalação
+
+O registro automático implementado identifica fontes que já foram configuradas no serviço do Raspberry. Ele ainda não descobre câmeras de um DVR desconhecido por conta própria. É preciso identificar o equipamento, configurar o acesso às fontes e testar a reconexão na rede da Raiar.
+
+As imagens exibidas nesta bancada são servidas localmente como exemplos. A entrega de quadros de câmeras físicas para o painel ainda precisa ser integrada. As posições também precisam de conferência no aviário, e a distribuição das detecções precisa ser comparada com referências manuais antes do uso como medida de concentração. O mapa não apresenta uma contagem individual validada de aves.
+
+Para detalhes do processamento e da calibração, consulte [Captura e operação](tecnico/captura-operacao.mdx). Para os contratos da API, consulte [Backend e banco de dados](tecnico/backend.mdx).

@@ -1,6 +1,6 @@
 # Painel Raiar Orgânicos
 
-Frontend em React, TypeScript e Vite para acompanhar os registros de alerta do aviário. O build gera arquivos estáticos. A API é acessada pelo proxy do servidor de desenvolvimento, que mantém o token fora do navegador.
+Frontend em React, TypeScript e Vite para consultar o mapa de distribuição das aves e os registros de alerta do aviário. O build gera arquivos estáticos. A API é acessada pelo proxy do servidor de desenvolvimento, que mantém o token fora do navegador.
 
 ## Requisitos
 
@@ -56,7 +56,11 @@ Quando `VITE_API_BASE_URL=/api`, o dashboard busca todas as páginas de `GET /ca
 
 O backend não oferece `GET /alerts`. Portanto, os alertas continuam sendo três registros demonstrativos. Se `/alerts` responder 404, o painel informa que os avisos não estão disponíveis nesse ambiente e mantém os exemplos com o aviso demonstrativo. Erros de rede, autenticação ou indisponibilidade do serviço são mostrados em português e podem ser tentados novamente. `GET /analyses` não é convertido em alerta.
 
-O módulo de distribuição por câmera ainda não está registrado no backend. A integração precisa adicionar esse registro no `app.ts` e definir os limites operacionais antes de usar o resultado como mapa.
+Na aba **Mapa do aviário**, o painel consulta `GET /aviaries/:id/spatial-map`. O horário escolhido vale para todo o aviário. Cada célula usa as posições de uma câmera calibrada e a camada de cobertura informa quantas câmeras válidas observaram a região. Os estados de cada câmera aparecem abaixo da planta. A configuração da projeção está no [README do backend](../backend/README.md).
+
+Para testar o fluxo local com dados sintéticos, instale as dependências dos dois pacotes Node e as dependências Python de captura (`numpy`, `opencv-python`, `PyYAML` e `requests`). Da raiz do repositório, execute `npm run map:bench --prefix src/backend -- --serve` e abra `http://127.0.0.1:4180/#mapa`. Pode indicar o executável Python da sua venv em `PYTHON`. A bancada usa o pipeline Python, fila SQLite, backend HTTP e banco PostgreSQL embarcado em memória com as migrações do produto. Ctrl+C encerra a sessão. O mesmo comando sem `-- --serve` executa somente a verificação.
+
+Sem API configurada, a aba abre uma demonstração com três capturas fictícias em uma planta estimada de 64 × 12 m. O horário escolhido vale para todas as câmeras. É possível consultar a distribuição das aves, a cobertura de cada ponto e ampliar a planta. No exemplo das 09:30, a câmera C4 está sem imagem e a C3 continua cobrindo a área compartilhada. Para revisar, abra `http://127.0.0.1:4173/#mapa`.
 
 ## Verificar tipos e gerar o site
 

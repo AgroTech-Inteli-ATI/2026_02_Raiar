@@ -18,8 +18,9 @@ from .detector import YOLODetector, prepare_model
 from .evaluation import evaluate_dataset
 from .live import cameras_from_env, load_cameras, run_cameras
 from .pipeline import Pipeline, annotate
+from .registration import CameraRegistrar, bind_registered_frame
 from .storage import ResultStore
-from .sync import sync_pending
+from .sync import drain_pending, sync_pending
 from .training import export_model, train_model
 from .zones import load_zones
 
@@ -70,7 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
         commands.add_parser("benchmark", help="Medir tempo e recursos com entrada local."),
         commands.add_parser("run", help="Capturar câmeras continuamente (RTSP, USB ou arquivo)."),
     ):
-        sub.add_argument("--config", type=Path, default=Path("src/chicken_yolo/configs/inference.yaml"))
+        sub.add_argument(
+            "--config", type=Path, default=Path("src/chicken_yolo/configs/inference.yaml")
+        )
         sub.add_argument("--weights", help="Checkpoint próprio ou artefato exportado.")
         sub.add_argument("--model", choices=["poultryvision", "coco"])
         sub.add_argument("--zones", help="YAML de zonas calibradas.")
@@ -96,6 +99,11 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--url", required=True)
     sync.add_argument("--token-env", default="RAIAR_SYNC_TOKEN")
     sync.add_argument("--batch-size", type=int, default=100)
+    sync.add_argument(
+        "--drain",
+        action="store_true",
+        help="Enviar lotes em sequência até esvaziar a fila (recupera atraso após quedas).",
+    )
     extract = commands.add_parser(
         "extract", help="Extrair quadros e preservar metadados de origem."
     )
@@ -119,7 +127,9 @@ def build_parser() -> argparse.ArgumentParser:
     dataset.add_argument("--seed", type=int, default=42)
     dataset.add_argument("--ratios", type=float, nargs=3, default=(0.7, 0.15, 0.15))
     train = commands.add_parser("train", help="Ajustar pesos pré-treinados com dataset próprio.")
-    train.add_argument("--config", type=Path, default=Path("src/chicken_yolo/configs/training.yaml"))
+    train.add_argument(
+        "--config", type=Path, default=Path("src/chicken_yolo/configs/training.yaml")
+    )
     export = commands.add_parser("export", help="Exportar checkpoint para ONNX ou NCNN.")
     export.add_argument("--weights", type=Path, required=True)
     export.add_argument("--format", choices=["onnx", "ncnn"], required=True)
@@ -144,7 +154,8 @@ def run(args) -> tuple[dict, int]:
         )
         return {"manifest": str(path)}, 0
     if args.command == "sync":
-        return sync_pending(
+        send = drain_pending if args.drain else sync_pending
+        return send(
             resolve_path(root, args.database),
             args.url,
             os.environ.get(args.token_env),
@@ -274,6 +285,12 @@ def run_live(args, root: Path, config, detector, zones) -> tuple[dict, int]:
         cameras = load_cameras(default_file)
     else:
         cameras = cameras_from_env()
+    registry_url = os.environ.get("RAIAR_REGISTRY_URL", "").strip()
+    registry_token = os.environ.get("RAIAR_NODE_TOKEN", "").strip()
+    if bool(registry_url) != bool(registry_token):
+        raise ValueError("Configure RAIAR_REGISTRY_URL e RAIAR_NODE_TOKEN juntos.")
+    registrar = CameraRegistrar(cameras, registry_url, registry_token,
+        on_status=lambda message: print(message, file=sys.stderr, flush=True)) if registry_url else None
     output = (
         resolve_path(root, args.output)
         if args.output
@@ -285,7 +302,8 @@ def run_live(args, root: Path, config, detector, zones) -> tuple[dict, int]:
     # Cada câmera pode ter suas próprias zonas, porque o arquivo de zonas vale para uma só câmera.
     pipelines = {
         c.id: Pipeline(
-            config, detector, load_zones(resolve_path(root, c.zones)) if c.zones else zones
+            config, detector, load_zones(resolve_path(root, c.zones)) if c.zones else zones,
+            calibration_id=c.calibracao_id,
         )
         for c in cameras
         if c.enabled
@@ -295,7 +313,12 @@ def run_live(args, root: Path, config, detector, zones) -> tuple[dict, int]:
         store.record_event("captura_iniciada", {"cameras": list(pipelines)})
 
         def process(frame):
-            result = pipelines[frame.metadata["camera_id"]].process(frame)
+            local_id = frame.metadata["camera_id"]
+            if registrar:
+                if not bind_registered_frame(frame, registrar):
+                    # Não atribuir dados de um canal ainda não posicionado a outra câmera.
+                    return False
+            result = pipelines[local_id].process(frame)
             store.save(result)
             counts[result["status"]] += 1
             print(
@@ -313,9 +336,14 @@ def run_live(args, root: Path, config, detector, zones) -> tuple[dict, int]:
             store.record_event(f"camera_{event}", {"camera_id": camera.id, "detail": detail})
             print(f"camera={camera.id} {event}: {detail}", file=sys.stderr, flush=True)
 
-        frames = run_cameras(
-            cameras, process, stop, args.max_frames, on_error=on_error, on_status=on_status
-        )
+        try:
+            frames = run_cameras(
+                cameras, process, stop, args.max_frames, on_error=on_error, on_status=on_status,
+                on_readers=registrar.start if registrar else None,
+            )
+        finally:
+            if registrar:
+                registrar.stop()
         store.record_event("captura_encerrada", {"frames": frames})
     return {"output": str(output), "frames": frames, **counts}, int(
         counts["falha_processamento"] > 0

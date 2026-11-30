@@ -179,10 +179,14 @@ A lista de câmeras que o vigia observa fica em um arquivo, `config/cameras.yaml
 ```yaml
 cameras:
   - id: 1
+    source_key: dvr-principal:canal-1
+    label: Canal 1
     source: rtsp://USUARIO:SENHA@IP_DO_DVR:554/CAMINHO_DO_CANAL_1
     interval_seconds: 5
     zones: config/zonas-camera-1.yaml
   - id: 2
+    source_key: dvr-principal:canal-2
+    label: Canal 2
     source: rtsp://USUARIO:SENHA@IP_DO_DVR:554/CAMINHO_DO_CANAL_2
     enabled: false
 ```
@@ -191,7 +195,9 @@ cameras:
 
 | Campo | Obrigatório | Significado |
 | --- | --- | --- |
-| `id` | Sim | O `camera.id` cadastrado no banco, um número. É por ele que o banco descobre o aviário |
+| `id` | Sim | Identificador local do canal. Sem registro automático, deve ser o `camera.id` do banco |
+| `source_key` | Não | Chave estável do canal para registro no backend. Sem ela, usa-se o `id` local; não use URL ou senha |
+| `label` | Não | Nome inicial apresentado na lista de fontes disponíveis |
 | `source` | Sim | A URL RTSP, `/dev/video0` (USB) ou o caminho de um arquivo de vídeo |
 | `interval_seconds` | Não | Segundos entre quadros. O padrão e o mínimo são 5 |
 | `enabled` | Não | `false` desliga a câmera sem apagá-la da lista. O padrão é `true` |
@@ -208,11 +214,13 @@ Para trocar a seleção, edite o arquivo e reinicie o vigia, porque a lista só 
 docker compose --profile captura restart vision
 ```
 
+Com `RAIAR_REGISTRY_URL` e a credencial `RAIAR_NODE_TOKEN` do Raspberry configuradas, o processo anuncia os canais ao backend. Ao associar uma fonte no mapa, o nó recebe o ID da câmera do banco e o reutiliza nas análises. Se o vídeo cair e voltar com a mesma chave, a associação e o posicionamento permanecem. Os passos de provisionamento da credencial estão em `src/backend/README.md`. O registro automático ainda precisa ser validado no Raspberry e no DVR reais.
+
 Cada câmera precisa do seu próprio arquivo de zonas, pois as zonas são calibradas para um enquadramento. Dentro do arquivo, `camera_id` deve ser igual ao `id` da câmera no `cameras.yaml`, e `calibrated: true` precisa estar presente. Sem isso, as análises saem como `imagem_inadequada`.
 
 Três limites desta etapa:
 
-- **Não existe tela para escolher as câmeras.** Hoje a escolha é feita editando o arquivo. Nada no banco ou no front controla essa lista ainda.
+- **Os canais ainda precisam ser configurados no nó.** O mapa associa as fontes anunciadas, mas não descobre canais desconhecidos nem configura URLs do DVR.
 - **O Raspberry Pi processa uma câmera por vez.** A inferência levou cerca de 2,7 s por quadro (percentil 95, modelo `coco`, imagem de 640 px, medida no nó). Com N câmeras, cada uma é atendida em intervalos de aproximadamente N × 2,7 s, ou seja, de 5 s só até duas câmeras. Com mais câmeras, aumente o `interval_seconds` ou espere a medição do nó com as câmeras reais.
 - **Cada câmera ligada decodifica vídeo o tempo todo.** O custo disso no Raspberry Pi ainda não foi medido.
 

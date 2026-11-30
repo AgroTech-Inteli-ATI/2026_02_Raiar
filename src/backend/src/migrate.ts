@@ -9,7 +9,7 @@ const sqlRoot = fileURLToPath(new URL(import.meta.url.includes('/dist/')
   ? '../../../database/' : '../../database/', import.meta.url));
 export const migrationFiles = [
   '002_analises.sql', '003_dados_cadastro.sql', '004_ingestao_backend.sql', '005_historico_ocupacao.sql',
-  '006_camera_aviario_fixo.sql',
+  '006_camera_aviario_fixo.sql', '007_indices_mapa.sql', '008_mapa_aviario.sql', '009_fontes_camera.sql', '010_proteger_mapa_fontes.sql', '011_historico_mapa.sql', '012_registro_raspberry.sql', '013_detalhes_fonte_camera.sql',
 ];
 export const transactionBody = (sql: string) => sql.replace(/^BEGIN;\s*$/m, '').replace(/^COMMIT;\s*$/m, '');
 

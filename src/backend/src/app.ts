@@ -1,11 +1,16 @@
 import Fastify from 'fastify';
+import {createHash} from 'node:crypto';
 import { z, ZodError } from 'zod';
 import type { Database } from './database.js';
 import { ApiError } from './errors.js';
 import { tokensEqual, type UserVerifier, type Principal } from './auth.js';
 import { resources, pathId, analysisFilter, analysisItem, batchSchema, lotAssignment } from './schemas.js';
 
+import { loadMapConfig, parseMapConfig, type MapPlans } from './spatialConfig.js';
+import { registerSpatialMap } from './spatialMap.js';
+
 export interface AppOptions {
+  mapPlans?: MapPlans;
   db: Database;
   apiToken: string;
   syncToken: string;
@@ -15,11 +20,13 @@ export interface AppOptions {
 
 export function buildApp(options: AppOptions) {
   const { db } = options;
+  const mapPlans = options.mapPlans ?? loadMapConfig();
   const app = Fastify({
     logger: options.logger ? { redact: ['req.headers.authorization'] } : false,
     bodyLimit: 5 * 1024 * 1024,
   });
   const identities = new WeakMap<object, Principal>();
+  const nodes = new WeakMap<object, number>();
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ZodError) {
@@ -60,6 +67,13 @@ export function buildApp(options: AppOptions) {
     if (route === '/ingest-analyses') {
       if (!tokensEqual(token, options.syncToken)) throw new ApiError(401, 'unauthorized', 'Credencial invalida.');
       return;
+    }
+    if (route === '/node/camera-sources') {
+      const hash=createHash('sha256').update(token).digest('hex');
+      const result=await db.query(`SELECT t.raspberry_id FROM backend_internal.raspberry_registration_token t
+        JOIN public.raspberry r ON r.id=t.raspberry_id WHERE t.token_hash=$1 AND r.active=true`,[hash]);
+      if(!result.rows[0])throw new ApiError(401,'unauthorized','Credencial invalida.');
+      nodes.set(request,Number(result.rows[0].raspberry_id));return;
     }
     let principal: Principal | null = null;
     if (tokensEqual(token, options.apiToken)) principal = { subject: 'service', role: 'gestor' };
@@ -132,6 +146,193 @@ export function buildApp(options: AppOptions) {
       return result.rows[0];
     });
   }
+
+  app.post('/raspberries/:id/registration-token', async (request,reply) => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite configurar dispositivos.');
+    const {id}=pathId.parse(request.params);
+    const {token}=z.strictObject({token:z.string().min(32).max(256).regex(/^[A-Za-z0-9_-]+$/)}).parse(request.body);
+    if(tokensEqual(token,options.apiToken) || tokensEqual(token,options.syncToken))throw new ApiError(422,'invalid_data','Use uma credencial exclusiva para o dispositivo.');
+    const device=await db.query('SELECT id FROM public.raspberry WHERE id=$1 AND active=true',[id]);
+    if(!device.rows[0])throw new ApiError(404,'not_found','Dispositivo indisponivel.');
+    await db.query(`INSERT INTO backend_internal.raspberry_registration_token (raspberry_id,token_hash) VALUES ($1,$2)
+      ON CONFLICT (raspberry_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,updated_at=now()`,[id,createHash('sha256').update(token).digest('hex')]);
+    return reply.code(204).send();
+  });
+
+  app.post('/node/camera-sources', async request => {
+    const raspberry_id=nodes.get(request);
+    if(!raspberry_id)throw new ApiError(401,'unauthorized','Credencial invalida.');
+    const input=z.strictObject({source_key:z.string().min(1).max(200).regex(/^[a-zA-Z0-9_.:/-]+$/).refine(value=>!value.includes('://')),
+      label:z.string().trim().min(1).max(255).refine(value=>!value.includes('://')),available:z.boolean()}).parse(request.body);
+    const {rows}=await db.query(`INSERT INTO public.camera_source (raspberry_id,source_key,label,origin,available,last_seen)
+      VALUES ($1,$2,$3,'device',$4,now()) ON CONFLICT (raspberry_id,source_key) DO UPDATE
+      SET label=EXCLUDED.label,available=EXCLUDED.available,last_seen=now()
+      WHERE public.camera_source.origin='device' RETURNING id,camera_id`,[raspberry_id,input.source_key,input.label,input.available]);
+    if(!rows[0])throw new ApiError(409,'duplicate_record','Identificador reservado para exemplo.');
+    const assigned=rows[0].camera_id ? await db.query(`SELECT c.id FROM public.camera c JOIN public.aviary a ON a.id=c.aviary_id
+      WHERE c.id=$1 AND c.active=true AND a.map_hidden=false`,[rows[0].camera_id]) : {rows:[]};
+    return {source_id:rows[0].id,camera_id:assigned.rows[0]?.id ?? null};
+  });
+
+  app.get('/camera-status', async request => {
+    const {limit,offset}=z.strictObject({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).default(0)}).parse(request.query);
+    const {rows}=await db.query(`SELECT c.id,c.name,c.model,c.aviary_id,a.name AS aviary_name,c.raspberry_id,r.name AS device_name,
+      s.id AS source_id,s.source_key,s.origin,s.last_seen,
+      CASE WHEN s.id IS NULL THEN 'unknown' WHEN s.origin='example' THEN 'example'
+        WHEN s.available AND r.active AND s.last_seen >= now() - interval '2 minutes' THEN 'available' ELSE 'offline' END AS source_status,
+      CASE WHEN s.id IS NULL THEN 'unknown' WHEN s.origin='example' THEN 'example'
+        WHEN NOT r.active OR s.last_seen < now() - interval '2 minutes' THEN 'node_unreachable'
+        WHEN s.available THEN 'healthy' ELSE 'no_frames' END AS health_status
+      FROM public.camera c JOIN public.aviary a ON a.id=c.aviary_id JOIN public.raspberry r ON r.id=c.raspberry_id
+      LEFT JOIN public.camera_source s ON s.camera_id=c.id
+      WHERE c.active=true AND a.map_hidden=false ORDER BY c.id LIMIT $1 OFFSET $2`,[limit+1,offset]);
+    return {data:rows.slice(0,limit),pagination:{limit,offset,has_more:rows.length>limit}};
+  });
+
+  app.get('/camera-sources', async request => {
+    const {limit,offset,include_offline}=z.strictObject({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).default(0),include_offline:z.enum(['true','false']).default('false')}).parse(request.query);
+    const {rows}=await db.query(`SELECT s.id,s.raspberry_id,s.source_key,COALESCE(s.custom_name,s.label) AS label,s.model,s.origin,s.last_seen,
+      CASE WHEN s.origin='example' THEN 'example'
+        WHEN NOT r.active OR s.last_seen < now() - interval '2 minutes' THEN 'node_unreachable'
+        WHEN s.available THEN 'healthy' ELSE 'no_frames' END AS health_status
+      FROM public.camera_source s JOIN public.raspberry r ON r.id=s.raspberry_id
+      WHERE s.camera_id IS NULL AND ($3::boolean OR (s.available=true AND r.active=true
+        AND (s.origin='example' OR s.last_seen >= now() - interval '2 minutes'))) ORDER BY s.id LIMIT $1 OFFSET $2`,[limit+1,offset,include_offline==='true']);
+    return {data:rows.slice(0,limit),pagination:{limit,offset,has_more:rows.length>limit}};
+  });
+  app.patch('/camera-sources/:id', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite alterar cameras.');
+    const {id}=pathId.parse(request.params);
+    const input=z.strictObject({name:z.string().trim().min(1).max(255).optional(),model:z.string().trim().min(1).max(255).nullable().optional()})
+      .refine(value=>value.name!==undefined || value.model!==undefined).parse(request.body);
+    const {rows}=await db.query(`UPDATE public.camera_source SET
+      custom_name=CASE WHEN $2 THEN $3 ELSE custom_name END,
+      model=CASE WHEN $4 THEN $5 ELSE model END
+      WHERE id=$1 AND camera_id IS NULL
+      RETURNING id,raspberry_id,source_key,COALESCE(custom_name,label) AS label,model,origin,last_seen`,
+      [id,input.name!==undefined,input.name ?? null,input.model!==undefined,input.model ?? null]);
+    if(!rows[0])throw new ApiError(409,'camera_unavailable','Camera indisponivel ou ja posicionada. Atualize a pagina.');
+    return rows[0];
+  });
+  // O registrador informa um identificador estável; URLs e credenciais não fazem parte deste cadastro.
+  app.post('/camera-sources', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite registrar fontes.');
+    const input=z.strictObject({raspberry_id:z.number().int().positive(),source_key:z.string().min(1).max(200).regex(/^[a-zA-Z0-9_.:/-]+$/).refine(value=>!value.includes('://')),
+      label:z.string().trim().min(1).max(255),available:z.boolean().default(true)}).parse(request.body);
+    const active=await db.query('SELECT id FROM public.raspberry WHERE id=$1 AND active=true',[input.raspberry_id]);
+    if (!active.rows[0]) throw new ApiError(422,'invalid_data','Dispositivo indisponivel.');
+    const result=await db.query(`INSERT INTO public.camera_source (raspberry_id,source_key,label,origin,available,last_seen)
+      VALUES ($1,$2,$3,'device',$4,now()) ON CONFLICT (raspberry_id,source_key) DO UPDATE
+      SET label=EXCLUDED.label,available=EXCLUDED.available,last_seen=now()
+      WHERE public.camera_source.origin='device' RETURNING id,raspberry_id,source_key,label,origin,available,camera_id`,
+      [input.raspberry_id,input.source_key,input.label,input.available]);
+    if (!result.rows[0]) throw new ApiError(409,'duplicate_record','Identificador reservado para exemplo.');
+    return result.rows[0];
+  });
+  app.post('/camera-sources/:id/associate', async (request,reply) => {
+    const {id}=pathId.parse(request.params);
+    const {aviary_id}=z.strictObject({aviary_id:z.number().int().positive()}).parse(request.body);
+    const result=await db.transaction(async tx=>{
+      const {rows}=await tx.query(`SELECT s.id,COALESCE(s.custom_name,s.label) AS label,s.model,s.origin,s.source_key,s.camera_id,s.available,s.raspberry_id,r.active,
+        s.last_seen >= now() - interval '2 minutes' AS recently_seen
+        FROM public.camera_source s JOIN public.raspberry r ON r.id=s.raspberry_id WHERE s.id=$1 FOR UPDATE OF s`,[id]);
+      const source=rows[0];
+      if (!source) throw new ApiError(404,'not_found','Camera indisponivel.');
+      if (!source.available || !source.active || source.camera_id || (source.origin==='device' && !source.recently_seen)) throw new ApiError(409,'camera_unavailable','Camera indisponivel ou ja associada.');
+      const aviary=await tx.query('SELECT id FROM public.aviary WHERE id=$1 AND map_hidden=false',[aviary_id]);
+      if (!aviary.rows[0]) throw new ApiError(404,'not_found','Aviario nao encontrado.');
+      const created=await tx.query(`INSERT INTO public.camera (name,model,raspberry_id,aviary_id) VALUES ($1,$2,$3,$4)
+        RETURNING id,name,model,raspberry_id,aviary_id,active`,[source.label,source.model,source.raspberry_id,aviary_id]);
+      await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[created.rows[0].id,id]);
+      return {camera:created.rows[0],source:{id:source.id,origin:source.origin,source_key:source.source_key}};
+    });
+    return reply.code(201).send(result);
+  });
+
+  app.post('/cameras/:id/unassign', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite alterar o mapa.');
+    const {id}=pathId.parse(request.params);
+    return db.transaction(async tx=>{
+      const {rows}=await tx.query(`SELECT c.id,c.name,c.model,c.aviary_id,s.id AS source_id,s.raspberry_id,s.source_key,s.label,s.origin
+        FROM public.camera c JOIN public.camera_source s ON s.camera_id=c.id
+        WHERE c.id=$1 AND c.active=true FOR UPDATE OF c,s`,[id]);
+      const camera=rows[0];
+      if(!camera)throw new ApiError(404,'not_found','Camera associada nao encontrada.');
+      const stored=await tx.query('SELECT config FROM public.aviary_map_config WHERE aviary_id=$1 FOR UPDATE',[camera.aviary_id]);
+      const fallback=mapPlans.get(Number(camera.aviary_id));
+      const config=(stored.rows[0]?.config ?? (fallback ? {...fallback,cameras:fallback.cameras.map(({project:_project,...item})=>item)} : null)) as {cameras:{camera_id:number}[];[key:string]:unknown} | null;
+      if(config){
+        const updated={...config,cameras:config.cameras.filter((item:{camera_id:number})=>item.camera_id!==id)};
+        await tx.query(`INSERT INTO public.aviary_map_config (aviary_id,config) VALUES ($1,$2::jsonb)
+          ON CONFLICT (aviary_id) DO UPDATE SET config=EXCLUDED.config,updated_at=now()`,[camera.aviary_id,JSON.stringify(updated)]);
+      }
+      await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=$2,model=$3 WHERE id=$1',[camera.source_id,camera.name,camera.model]);
+      await tx.query('UPDATE public.camera SET active=false WHERE id=$1',[id]);
+      await tx.query(`INSERT INTO backend_internal.detached_camera_source (camera_id,source_id,config_entry) VALUES ($1,$2,$3::jsonb)
+        ON CONFLICT (camera_id) DO UPDATE SET source_id=EXCLUDED.source_id,config_entry=EXCLUDED.config_entry`,
+        [id,camera.source_id,JSON.stringify(config?.cameras.find(item=>item.camera_id===id) ?? null)]);
+      return {source:{id:camera.source_id,raspberry_id:camera.raspberry_id,source_key:camera.source_key,label:camera.name ?? camera.label,model:camera.model,origin:camera.origin}};
+    });
+  });
+
+  app.post('/cameras/:id/restore', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite alterar o mapa.');
+    const {id}=pathId.parse(request.params);
+    const {source_id}=z.strictObject({source_id:z.number().int().positive()}).parse(request.body);
+    return db.transaction(async tx=>{
+      const {rows}=await tx.query(`SELECT c.active,c.aviary_id,s.camera_id,a.map_hidden,d.config_entry FROM public.camera c
+        JOIN backend_internal.detached_camera_source d ON d.camera_id=c.id
+        JOIN public.camera_source s ON s.id=d.source_id
+        JOIN public.aviary a ON a.id=c.aviary_id
+        WHERE c.id=$1 AND s.id=$2 FOR UPDATE OF c,s,a`,[id,source_id]);
+      if(!rows[0])throw new ApiError(404,'not_found','Associacao original nao encontrada.');
+      if(rows[0].active || rows[0].camera_id || rows[0].map_hidden)throw new ApiError(409,'camera_unavailable','A camera ou o aviario mudou. Nao foi possivel restaurar.');
+      await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[id,source_id]);
+      await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[id,source_id]);
+      if(rows[0].config_entry){
+        const stored=await tx.query('SELECT config FROM public.aviary_map_config WHERE aviary_id=$1 FOR UPDATE',[rows[0].aviary_id]);
+        const config=stored.rows[0]?.config as {cameras:{camera_id:number}[];[key:string]:unknown} | undefined;
+        if(config)await tx.query('UPDATE public.aviary_map_config SET config=$2::jsonb,updated_at=now() WHERE aviary_id=$1',
+          [rows[0].aviary_id,JSON.stringify({...config,cameras:[...config.cameras.filter(item=>item.camera_id!==id),rows[0].config_entry]})]);
+      }
+      return {ok:true};
+    });
+  });
+
+  app.post('/aviaries/:id/map-visibility', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite alterar o mapa.');
+    const {id}=pathId.parse(request.params);
+    const {visible}=z.strictObject({visible:z.boolean()}).parse(request.body);
+    return db.transaction(async tx=>{
+      const {rows}=await tx.query('SELECT map_hidden FROM public.aviary WHERE id=$1 FOR UPDATE',[id]);
+      if(!rows[0])throw new ApiError(404,'not_found','Aviario nao encontrado.');
+      if(Boolean(rows[0].map_hidden)===!visible)throw new ApiError(409,'conflict','O aviario ja esta nessa situacao.');
+      if(!visible){
+        const cameras=await tx.query(`SELECT c.id,s.id AS source_id FROM public.camera c LEFT JOIN public.camera_source s ON s.camera_id=c.id
+          WHERE c.aviary_id=$1 AND c.active=true FOR UPDATE OF c`,[id]);
+        if(cameras.rows.some(row=>!row.source_id))throw new ApiError(409,'camera_unavailable','Uma camera nao possui fonte associada.');
+        for(const camera of cameras.rows){
+          const source=await tx.query('SELECT id FROM public.camera_source WHERE id=$1 AND camera_id=$2 FOR UPDATE',[camera.source_id,camera.id]);
+          if(!source.rows[0])throw new ApiError(409,'camera_unavailable','A fonte da camera mudou.');
+          await tx.query('INSERT INTO backend_internal.hidden_aviary_camera (aviary_id,camera_id,source_id) VALUES ($1,$2,$3)',[id,camera.id,camera.source_id]);
+          await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=c.name,model=c.model FROM public.camera c WHERE public.camera_source.id=$1 AND public.camera_source.camera_id=$2 AND c.id=$2',[camera.source_id,camera.id]);
+          await tx.query('UPDATE public.camera SET active=false WHERE id=$1',[camera.id]);
+        }
+      }else{
+        const cameras=await tx.query(`SELECT h.camera_id,h.source_id,c.active,s.camera_id AS assigned FROM backend_internal.hidden_aviary_camera h
+          JOIN public.camera c ON c.id=h.camera_id JOIN public.camera_source s ON s.id=h.source_id
+          WHERE h.aviary_id=$1 FOR UPDATE OF c,s`,[id]);
+        if(cameras.rows.some(camera=>camera.active || camera.assigned))throw new ApiError(409,'camera_unavailable','Uma fonte ja foi associada a outra camera.');
+        for(const camera of cameras.rows){
+          await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[camera.camera_id,camera.source_id]);
+          await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[camera.camera_id,camera.source_id]);
+        }
+        await tx.query('DELETE FROM backend_internal.hidden_aviary_camera WHERE aviary_id=$1',[id]);
+      }
+      await tx.query('UPDATE public.aviary SET map_hidden=$2 WHERE id=$1',[id,!visible]);
+      return {ok:true};
+    });
+  });
 
   app.get('/aviaries/:id/lot-assignments', async (request) => {
     const { id } = pathId.parse(request.params);
@@ -208,5 +409,34 @@ export function buildApp(options: AppOptions) {
     return { ...rows[0], levels: levels.rows };
   });
 
+  app.get('/aviaries/:id/map-configuration', async request => {
+    const {id} = pathId.parse(request.params);
+    const aviary = await db.query('SELECT id FROM public.aviary WHERE id=$1', [id]);
+    if (!aviary.rows[0]) throw new ApiError(404, 'not_found', 'Aviario nao encontrado.');
+    const stored = await db.query('SELECT config FROM public.aviary_map_config WHERE aviary_id=$1', [id]);
+    if (stored.rows[0]) return stored.rows[0].config;
+    const fallback=mapPlans.get(id);
+    return fallback ? {...fallback,cameras:fallback.cameras.map(({project: _project,...camera})=>camera)} : null;
+  });
+  app.put('/aviaries/:id/map-configuration', async request => {
+    if (identities.get(request)?.role !== 'gestor') throw new ApiError(403, 'forbidden', 'Seu perfil nao permite alterar o mapa.');
+    const {id} = pathId.parse(request.params);
+    let plan;
+    try {
+      const parsed = parseMapConfig({aviaries:[request.body]});
+      plan = parsed.get(id);
+      if (!plan) throw new Error('aviario diferente');
+      if (new Set(plan.cameras.map(camera=>camera.camera_id)).size !== plan.cameras.length) throw new Error('camera repetida');
+    } catch { throw new ApiError(422, 'invalid_data', 'Configuracao do mapa invalida.'); }
+    const aviary = await db.query('SELECT id FROM public.aviary WHERE id=$1', [id]);
+    if (!aviary.rows[0]) throw new ApiError(404, 'not_found', 'Aviario nao encontrado.');
+    const cameras = await db.query('SELECT id FROM public.camera WHERE aviary_id=$1 AND active=true', [id]);
+    const ids = new Set(cameras.rows.map(row=>Number(row.id)));
+    if (plan.cameras.some(camera=>!ids.has(camera.camera_id))) throw new ApiError(422, 'invalid_data', 'A camera nao pertence a este aviario.');
+    await db.query(`INSERT INTO public.aviary_map_config (aviary_id,config) VALUES ($1,$2::jsonb)
+      ON CONFLICT (aviary_id) DO UPDATE SET config=EXCLUDED.config,updated_at=now()`, [id, JSON.stringify(request.body)]);
+    return {status:'ok'};
+  });
+  registerSpatialMap(app, db, mapPlans);
   return app;
 }

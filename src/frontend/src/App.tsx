@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react';
 import {
   AlertRecord,
   listAlerts,
@@ -6,14 +6,25 @@ import {
 import {isApiConfigured} from './services/apiClient';
 import {AviaryRecord, CameraRecord, checkApiHealth, listAviaries, listCameras} from './services/dashboardRepository';
 import styles from './styles/dashboard.module.css';
+import AviaryMap from './components/AviaryMap';
+import CameraSettings from './components/CameraSettings';
 
 type TabName = 'alerts' | 'configuration' | 'map';
 
-const tabs: {id: TabName; label: string}[] = [
-  {id: 'alerts', label: 'Alertas'},
-  {id: 'configuration', label: 'Configuração'},
-  {id: 'map', label: 'Mapa do aviário'},
+const tabs: {id: TabName; label: string; hash: string}[] = [
+  {id: 'alerts', label: 'Alertas', hash: '#alertas'},
+  {id: 'map', label: 'Mapa do aviário', hash: '#mapa'},
+  {id: 'configuration', label: 'Configuração', hash: '#configuracao'},
 ];
+
+function subscribeToNavigation(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+function tabFromLocation(): TabName {
+  return tabs.find(tab => tab.hash === window.location.hash)?.id ?? 'alerts';
+}
 
 const exampleCameras: CameraRecord[] = [1, 2, 3].map((id) => ({id, name: null, aviary_id: 1}));
 
@@ -98,7 +109,7 @@ function formatDate(value: string) {
 }
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<TabName>('alerts');
+  const activeTab = useSyncExternalStore(subscribeToNavigation, tabFromLocation);
   const [alerts, setAlerts] = useState<AlertRecord[]>([]);
   const [isDemoData, setIsDemoData] = useState(true);
   const [demoNotice, setDemoNotice] = useState<string | undefined>();
@@ -114,8 +125,10 @@ export default function DashboardPage() {
   const [dateFilter, setDateFilter] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const loadAlertPanel = activeTab !== 'map';
 
   useEffect(() => {
+    if (!loadAlertPanel) return;
     let mounted = true;
     setLoading(true);
     setErrorMessage(undefined);
@@ -159,7 +172,7 @@ export default function DashboardPage() {
     return () => {
       mounted = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, loadAlertPanel]);
 
   const aviaryLabels = useMemo(
     () => new Map(aviaries.map((aviary) => [aviary.id, aviary.name || `Aviário ${aviary.number}`])),
@@ -185,7 +198,7 @@ export default function DashboardPage() {
     if (nextIndex !== undefined) {
       event.preventDefault();
       const nextTab = tabs[nextIndex];
-      setActiveTab(nextTab.id);
+      window.location.hash = nextTab.hash;
       tabRefs.current[nextIndex]?.focus();
     }
   }
@@ -198,27 +211,17 @@ export default function DashboardPage() {
           </a>
           <div className={styles.topbarMeta}>
             <span className={styles.topbarLabel}>Monitoramento do aviário</span>
-            <span className={styles.connectionStatus} role="status" aria-live="polite">
+            {activeTab !== 'map' && <span className={styles.connectionStatus} role="status" aria-live="polite">
               <span className={`${styles.statusDot} ${connectionStatus === 'connected' ? styles.statusConnected : ''}`} aria-hidden="true" />
               {connectionStatus === 'checking' ? 'Verificando monitoramento'
                 : connectionStatus === 'connected' ? 'Conectado ao monitoramento'
                   : connectionStatus === 'offline' ? 'Sem conexão com o monitoramento'
                     : 'Demonstração sem API configurada'}
-            </span>
+            </span>}
           </div>
         </header>
 
-        <section className={styles.content} id="inicio">
-          <div className={styles.pageIntro}>
-            <div>
-              <p className={styles.eyebrow}>Acompanhamento diário</p>
-              <h1>Olá, vamos acompanhar o aviário?</h1>
-              <p className={styles.introCopy}>
-                Aqui você encontra os avisos registrados pelas câmeras.
-              </p>
-            </div>
-          </div>
-
+        <section className={`${styles.content} ${activeTab === 'map' ? styles.mapContent : ''}`} id="inicio">
           <div className={styles.tabs} role="tablist" aria-label="Seções do painel">
             {tabs.map((tab, index) => (
               <button
@@ -233,7 +236,7 @@ export default function DashboardPage() {
                 aria-selected={activeTab === tab.id}
                 aria-controls={`panel-${tab.id}`}
                 tabIndex={activeTab === tab.id ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {window.location.hash = tab.hash;}}
                 onKeyDown={(event) => moveTab(event, index)}
               >
                 {tab.label}
@@ -251,7 +254,7 @@ export default function DashboardPage() {
             >
               <div className={styles.panelHeading}>
                 <div>
-                  <h2>Alertas</h2>
+                  <h1>Alertas</h1>
                   <p>Registros recebidos do monitoramento.</p>
                 </div>
                 {!loading && !errorMessage && (
@@ -361,34 +364,30 @@ export default function DashboardPage() {
 
           {activeTab === 'configuration' && (
             <section
-              className={styles.reservedPanel}
               role="tabpanel"
               id="panel-configuration"
               aria-labelledby="tab-configuration"
               tabIndex={0}
             >
-              <h2>Configuração</h2>
-              <p>Esta área será preenchida em uma próxima etapa.</p>
+              <CameraSettings onSaved={()=>setReloadKey(current=>current+1)} />
             </section>
           )}
 
           {activeTab === 'map' && (
             <section
-              className={styles.reservedPanel}
               role="tabpanel"
               id="panel-map"
               aria-labelledby="tab-map"
               tabIndex={0}
             >
-              <h2>Mapa do aviário</h2>
-              <p>Esta área será preenchida em uma próxima etapa.</p>
+              <AviaryMap />
             </section>
           )}
 
-          <footer className={styles.pageFooter}>
+          {activeTab !== 'map' && <footer className={styles.pageFooter}>
             <span>Raiar Orgânicos</span>
             <span>Informação para acompanhar o cuidado com as aves.</span>
-          </footer>
+          </footer>}
         </section>
     </main>
   );
