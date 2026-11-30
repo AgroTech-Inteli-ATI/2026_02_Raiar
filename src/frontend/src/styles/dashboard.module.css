@@ -655,7 +655,7 @@
 }
 
 .metricLevelHigh {
-  background: var(--dashboard-brand-peach);
+  background: var(--dashboard-peach-tint);
 }
 
 .metricStale {
@@ -714,8 +714,8 @@
   border-radius: var(--dashboard-radius-pill);
   color: var(--dashboard-brand-blue);
   background: var(--dashboard-sky-tint);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
 .mapLevelLow {
@@ -727,7 +727,7 @@
 }
 
 .mapLevelHigh {
-  background: var(--dashboard-brand-peach);
+  background: var(--dashboard-peach-tint);
 }
 
 .mapNoData {

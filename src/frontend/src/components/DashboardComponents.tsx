@@ -204,7 +204,7 @@ export function ConfigurationTab({
           : cameras.length === 0 ? <div className={styles.stateCard}><h3>Nenhuma câmera encontrada</h3><p>As câmeras cadastradas aparecerão aqui.</p></div>
             : <ul className={styles.cameraList} aria-label="Câmeras disponíveis">{cameras.map((camera) => <li className={styles.cameraCard} key={camera.id}>
               <div className={styles.cameraHeading}><div><h3>{camera.name?.trim() || `Câmera ${camera.id}`}</h3><p>{aviaryLabels.get(camera.aviary_id) || `Aviário ${camera.aviary_id}`}</p></div><span className={camera.active ? styles.cameraActive : styles.cameraInactive}>{camera.active ? 'Ativa' : 'Inativa'}</span></div>
-              <label className={styles.cameraSelect}><input type="checkbox" checked={selectedIds.has(camera.id)} onChange={() => toggleCamera(camera.id)} /><span>Incluir no meu acompanhamento</span></label>
+              <label className={styles.cameraSelect}><input type="checkbox" checked={selectedIds.has(camera.id)} onChange={() => toggleCamera(camera.id)} /><span>Exibir no painel</span></label>
               <div className={styles.cameraPreview} role="img" aria-label={`Prévia indisponível para ${camera.name?.trim() || `Câmera ${camera.id}`}`}>Prévia indisponível neste ambiente</div>
             </li>)}</ul>}
       <section className={styles.metricsSection} aria-labelledby="metrics-title">
@@ -251,7 +251,7 @@ function MetricCard({
       <p className={styles.metricTime}>Coletado em {timeText}</p>
       {stale && <span className={styles.metricStale} role="status">Desatualizado</span>}
       {levelText && <span className={`${styles.metricLevel} ${level === 'high' ? styles.metricLevelHigh : level === 'attention' ? styles.metricLevelAttention : ''}`}>{levelText}</span>}
-      {reference && <p className={styles.metricReference}>{reference}</p>}
+      <p className={styles.metricReference}>{reference ?? 'Sem referência definida.'}</p>
       {source === 'example' && <span className={styles.metricExample}>Valor de exemplo</span>}
     </article>
   );
@@ -296,7 +296,7 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
   return (
     <section className={styles.panel} role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabIndex={0}>
       <div className={styles.panelHeading}><div><h2>Mapa do aviário</h2><p>Veja os níveis informados para cada câmera.</p></div></div>
-      <div className={styles.demoNotice} role="note"><span className={styles.noticeDot} aria-hidden="true" /><span>Visualização esquemática. Não representa a planta física nem a posição real das câmeras. Os níveis são provisórios.</span></div>
+      <div className={styles.demoNotice} role="note"><span className={styles.noticeDot} aria-hidden="true" /><span>Distribuição esquemática. Não representa a planta física nem a posição real das câmeras.</span></div>
       {map?.source === 'example' && <p className={styles.dataHint}>Níveis de exemplo. A consulta real depende da rota de distribuição no monitoramento.</p>}
       {map?.source === 'api' && <p className={styles.dataHint}>Níveis calculados pelo serviço com limites provisórios.</p>}
       {loading ? <div className={styles.stateCard} role="status"><span className={styles.spinner} aria-hidden="true" /><p>Carregando a distribuição…</p></div>
@@ -306,7 +306,7 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
               <ul className={styles.mapGrid} aria-label="Distribuição esquemática por câmera">{map.items.map((item) => <li className={styles.mapCard} key={item.camera.id}>
                 <h3>{item.camera.name?.trim() || `Câmera ${item.camera.id}`}</h3>
                 <p>{aviaryLabels.get(item.camera.aviary_id) || `Aviário ${item.camera.aviary_id}`}</p>
-                {item.concentration ? <span className={`${styles.mapLevel} ${levelClass(item.concentration)}`}>Nível {item.concentration}</span> : <span className={styles.mapNoData}>Sem análise recente</span>}
+                {item.concentration ? <span className={`${styles.mapLevel} ${levelClass(item.concentration)}`}>Nível {levelLabel(item.concentration)}</span> : <span className={styles.mapNoData}>Sem análise recente</span>}
                 {item.validAnalysisCount !== undefined && <p className={styles.mapDetail}>{item.validAnalysisCount} análises válidas</p>}
                 {item.lastAnalysisAt && <p className={styles.mapDetail}>Atualizado em {formatMetricTime(item.lastAnalysisAt)}</p>}
                 {map.source === 'example' && <span className={styles.metricExample}>Valor de exemplo</span>}
@@ -319,6 +319,10 @@ export function AviaryMapTab({cameras, aviaries, cameraError, onRetry}: {
 
 function levelClass(level: ConcentrationBand) {
   return level === 'baixa' ? styles.mapLevelLow : level === 'média' ? styles.mapLevelMedium : styles.mapLevelHigh;
+}
+
+function levelLabel(level: ConcentrationBand) {
+  return level === 'baixa' ? 'baixo' : level === 'média' ? 'médio' : 'alto';
 }
 
 function formatMetricTime(value: string) {
