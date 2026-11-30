@@ -16,6 +16,7 @@ const exampleCameras: CameraRecord[] = [1, 2, 3].map((id) => ({id, name: null, r
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<TabName>('alerts');
   const [alerts, setAlerts] = useState<AlertRecord[]>([]);
+  const [alertsFiltersAppliedByApi, setAlertsFiltersAppliedByApi] = useState(false);
   const [isDemoData, setIsDemoData] = useState(true);
   const [demoNotice, setDemoNotice] = useState<string | undefined>();
   const [cameras, setCameras] = useState<CameraRecord[]>(exampleCameras);
@@ -33,22 +34,13 @@ export default function DashboardPage() {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    setErrorMessage(undefined);
     async function loadDashboard() {
-      const [alertsResult, camerasResult, aviariesResult, healthResult] = await Promise.allSettled([
-        listAlerts(),
+      const [camerasResult, aviariesResult, healthResult] = await Promise.allSettled([
         isApiConfigured ? listCameras() : Promise.resolve(exampleCameras),
         isApiConfigured ? listAviaries() : Promise.resolve([] as AviaryRecord[]),
         isApiConfigured ? checkApiHealth() : Promise.resolve(false),
       ]);
       if (!mounted) return;
-      if (alertsResult.status === 'fulfilled') {
-        setAlerts(alertsResult.value.alerts);
-        setIsDemoData(alertsResult.value.source === 'demo');
-        setDemoNotice(alertsResult.value.notice);
-      } else {
-        setErrorMessage(alertsResult.reason instanceof Error ? alertsResult.reason.message : 'Não foi possível carregar os avisos. Tente novamente em instantes.');
-      }
       if (camerasResult.status === 'fulfilled') {
         setCameras(camerasResult.value);
         setCameraLoadError(undefined);
@@ -66,11 +58,39 @@ export default function DashboardPage() {
     return () => { mounted = false; };
   }, [reloadKey]);
 
-  const visibleAlerts = useMemo(() => alerts.filter((alert) => {
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    setErrorMessage(undefined);
+    void listAlerts({cameraId: cameraFilter, date: dateFilter}).then((result) => {
+      if (!mounted) return;
+      setAlerts(result.alerts);
+      setAlertsFiltersAppliedByApi(result.filtersAppliedByApi);
+      setIsDemoData(result.source === 'demo');
+      setDemoNotice(result.notice);
+    }).catch((error: unknown) => {
+      if (!mounted) return;
+      setErrorMessage(error instanceof Error ? error.message : 'Não foi possível carregar os avisos. Tente novamente em instantes.');
+    }).finally(() => {
+      if (mounted) setLoading(false);
+    });
+    return () => { mounted = false; };
+  }, [cameraFilter, dateFilter, reloadKey]);
+
+  const visibleAlerts = useMemo(() => {
+    if (alertsFiltersAppliedByApi && !isDemoData) return alerts;
+    return alerts.filter((alert) => {
     const matchesCamera = cameraFilter === 'all' || String(alert.camera_id) === cameraFilter;
     const matchesDate = !dateFilter || alert.datetime.slice(0, 10) === dateFilter;
     return matchesCamera && matchesDate;
-  }), [alerts, cameraFilter, dateFilter]);
+    });
+  }, [alerts, alertsFiltersAppliedByApi, cameraFilter, dateFilter, isDemoData]);
+
+  const pageIntro = {
+    alerts: {eyebrow: 'Acompanhamento diário', title: 'Olá, vamos acompanhar o aviário?', copy: 'Aqui você encontra os avisos registrados pelas câmeras.'},
+    configuration: {eyebrow: 'Equipamento e preferências', title: 'Acompanhe o funcionamento', copy: 'Consulte as câmeras, sua seleção visual e indicadores disponíveis.'},
+    map: {eyebrow: 'Distribuição por câmera', title: 'Veja a concentração no aviário', copy: 'Os níveis resumem as análises válidas recebidas para cada câmera.'},
+  }[activeTab];
 
   function moveTab(event: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) {
     let nextIndex: number | undefined;
@@ -95,7 +115,7 @@ export default function DashboardPage() {
         </div>
       </header>
       <section className={styles.content} id="inicio">
-        <div className={styles.pageIntro}><div><p className={styles.eyebrow}>Acompanhamento diário</p><h1>Olá, vamos acompanhar o aviário?</h1><p className={styles.introCopy}>Aqui você encontra os avisos registrados pelas câmeras.</p></div></div>
+        <div className={styles.pageIntro}><div><p className={styles.eyebrow}>{pageIntro.eyebrow}</p><h1>{pageIntro.title}</h1><p className={styles.introCopy}>{pageIntro.copy}</p></div></div>
         <div className={styles.tabs} role="tablist" aria-label="Seções do painel">
           {tabs.map((tab, index) => <button key={tab.id} ref={(element) => {tabRefs.current[index] = element;}} id={`tab-${tab.id}`} className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={activeTab === tab.id ? `panel-${tab.id}` : undefined} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => moveTab(event, index)}>{tab.label}</button>)}
         </div>

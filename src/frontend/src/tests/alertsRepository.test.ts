@@ -29,4 +29,32 @@ describe('repositório de alertas', () => {
       '/api/alerts?limit=100&offset=1',
     ]);
   });
+
+  it('envia os filtros de câmera e intervalo de data para a API', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({data: [alertOne], pagination: {limit: 100, offset: 0, has_more: false}}), {status: 200}));
+    vi.stubGlobal('fetch', fetchMock);
+    const {listAlerts} = await import('../services/alertsRepository');
+    const result = await listAlerts({cameraId: '2', date: '2026-11-15'});
+    const url = new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost');
+    expect(url.searchParams.get('camera_id')).toBe('2');
+    expect(url.searchParams.get('from')).toBe('2026-11-15');
+    expect(url.searchParams.get('to')).toBe('2026-11-16');
+    expect(result.filtersAppliedByApi).toBe(true);
+  });
+
+  it('usa exemplos identificados quando a rota não existe', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({error: {code: 'not_found'}}), {status: 404})));
+    const {listAlerts} = await import('../services/alertsRepository');
+    const result = await listAlerts({cameraId: '2'});
+    expect(result).toMatchObject({source: 'demo', filtersAppliedByApi: false, notice: expect.any(String)});
+    expect(result.alerts.length).toBeGreaterThan(0);
+  });
+
+  it('mantém 401 como erro de autorização e falhas de rede como erro de conexão', async () => {
+    const {listAlerts} = await import('../services/alertsRepository');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', {status: 401})));
+    await expect(listAlerts()).rejects.toMatchObject({kind: 'unauthorized', status: 401});
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')));
+    await expect(listAlerts()).rejects.toMatchObject({kind: 'network'});
+  });
 });

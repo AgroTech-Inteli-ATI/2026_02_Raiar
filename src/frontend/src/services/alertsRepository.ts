@@ -23,10 +23,12 @@ export type AlertRecord = {
 export type AlertsResult = {
   alerts: AlertRecord[];
   source: 'demo' | 'api';
+  filtersAppliedByApi: boolean;
   notice?: string;
 };
 
-type AlertPage = {alerts: AlertRecord[]; hasMore: boolean; offset?: number};
+export type AlertFilters = {cameraId?: string; date?: string};
+type AlertPage = {alerts: AlertRecord[]; hasMore: boolean; offset?: number; paginated: boolean};
 const alertsPageSize = 100;
 
 function isAlertRecord(value: unknown): value is AlertRecord {
@@ -48,7 +50,7 @@ function parseAlertPage(payload: unknown): AlertPage {
   if (!Array.isArray(records) || !records.every(isAlertRecord)) {
     throw new ApiRequestError('O serviço enviou uma lista de avisos em formato inesperado.', 'request');
   }
-  if (page.pagination === undefined) return {alerts: records, hasMore: false};
+  if (page.pagination === undefined) return {alerts: records, hasMore: false, paginated: false};
   if (!page.pagination || typeof page.pagination !== 'object'
     || typeof (page.pagination as Record<string, unknown>).has_more !== 'boolean') {
     throw new ApiRequestError('O serviço enviou dados de paginação em formato inesperado.', 'request');
@@ -58,7 +60,21 @@ function parseAlertPage(payload: unknown): AlertPage {
     alerts: records,
     hasMore: pagination.has_more as boolean,
     offset: typeof pagination.offset === 'number' ? pagination.offset : undefined,
+    paginated: true,
   };
+}
+
+function queryPath(offset: number, filters: AlertFilters) {
+  const query = new URLSearchParams({limit: String(alertsPageSize), offset: String(offset)});
+  if (filters.cameraId && filters.cameraId !== 'all') query.set('camera_id', filters.cameraId);
+  if (filters.date && /^\d{4}-\d{2}-\d{2}$/.test(filters.date)) {
+    const start = Date.parse(`${filters.date}T00:00:00.000Z`);
+    if (Number.isFinite(start)) {
+      query.set('from', filters.date);
+      query.set('to', new Date(start + 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
+    }
+  }
+  return `/alerts?${query}`;
 }
 
 const demoAlerts: AlertRecord[] = [
@@ -91,17 +107,19 @@ const demoAlerts: AlertRecord[] = [
   },
 ];
 
-export async function listAlerts(): Promise<AlertsResult> {
+export async function listAlerts(filters: AlertFilters = {}): Promise<AlertsResult> {
   if (!isApiConfigured) {
-    return {alerts: demoAlerts, source: 'demo'};
+    return {alerts: demoAlerts, source: 'demo', filtersAppliedByApi: false};
   }
 
   try {
     const rows: AlertRecord[] = [];
     let offset = 0;
+    let paginated = true;
     while (true) {
-      const payload = await getJson<unknown>(`/alerts?limit=${alertsPageSize}&offset=${offset}`);
+      const payload = await getJson<unknown>(queryPath(offset, filters));
       const page = parseAlertPage(payload);
+      paginated &&= page.paginated;
       rows.push(...page.alerts);
       if (!page.hasMore) break;
       if (page.alerts.length === 0 || offset + page.alerts.length > 1_000_000) {
@@ -109,12 +127,13 @@ export async function listAlerts(): Promise<AlertsResult> {
       }
       offset = (page.offset ?? offset) + page.alerts.length;
     }
-    return {alerts: rows, source: 'api'};
+    return {alerts: rows, source: 'api', filtersAppliedByApi: paginated};
   } catch (error) {
     if (error instanceof ApiRequestError && error.kind === 'not-found') {
       return {
         alerts: demoAlerts,
         source: 'demo',
+        filtersAppliedByApi: false,
         notice: 'Os avisos ainda não estão disponíveis neste ambiente.',
       };
     }

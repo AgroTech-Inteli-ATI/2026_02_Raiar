@@ -43,10 +43,42 @@ describe('painel em modo demonstrativo', () => {
     await renderDashboard();
     expect(await screen.findAllByText('Possível amontoamento')).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('Filtrar alertas por câmera'), {target: {value: '2'}});
-    expect(screen.getByText('Aves sobrepostas')).toBeTruthy();
+    expect(await screen.findByText('Aves sobrepostas')).toBeTruthy();
     expect(screen.queryByText('Possível amontoamento')).toBeNull();
     fireEvent.change(screen.getByLabelText('Filtrar alertas por data'), {target: {value: '2020-01-01'}});
-    expect(screen.getByText('Nenhum alerta encontrado')).toBeTruthy();
+    expect(await screen.findByText('Nenhum alerta encontrado')).toBeTruthy();
+  });
+
+  it('envia o filtro selecionado ao repositório e exibe a resposta real sem refiltro local', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', '/api');
+    const listAlerts = vi.fn().mockResolvedValue({alerts: [{id: 2, camera_id: 2, aviary_id: 1, datetime: '2026-11-15T08:15:00Z', alarm_type: 'Aves sobrepostas'}], source: 'api', filtersAppliedByApi: true});
+    vi.doMock('../services/alertsRepository', () => ({listAlerts}));
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')));
+    await renderDashboard();
+    await screen.findByText('Aves sobrepostas');
+    fireEvent.change(screen.getByLabelText('Filtrar alertas por câmera'), {target: {value: '2'}});
+    expect(await screen.findByText('Aves sobrepostas')).toBeTruthy();
+    expect(listAlerts).toHaveBeenLastCalledWith({cameraId: '2', date: ''});
+    expect(screen.queryByText('Visualização demonstrativa. Os registros abaixo são exemplos.')).toBeNull();
+  });
+
+  it('separa serviço acessível de consultas protegidas sem autorização', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', '/api');
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => String(input).endsWith('/health')
+      ? new Response(JSON.stringify({status: 'ok'}), {status: 200})
+      : new Response(JSON.stringify({error: {code: 'unauthorized'}}), {status: 401})));
+    await renderDashboard();
+    expect(await screen.findByText('Não foi possível validar o acesso ao monitoramento.')).toBeTruthy();
+    expect(screen.getByText('Serviço respondendo')).toBeTruthy();
+    expect(screen.getByText('Não foi possível consultar câmeras e aviários')).toBeTruthy();
+  });
+
+  it('mostra indisponibilidade de rede quando o backend não responde', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', '/api');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network down')));
+    await renderDashboard();
+    expect(await screen.findByText('Sem conexão com o monitoramento')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Verifique se o serviço está disponível.');
   });
 
   it('não faz chamadas de rede nas abas demonstrativas', async () => {
@@ -71,7 +103,7 @@ describe('painel em modo demonstrativo', () => {
   it('guarda seleção de câmera apenas como preferência no navegador', async () => {
     await renderDashboard();
     selectTab('Configuração');
-    const checkbox = (await screen.findAllByRole('checkbox', {name: /Incluir no meu acompanhamento/}))[0];
+    const checkbox = (await screen.findAllByRole('checkbox', {name: 'Exibir no painel'}))[0];
     expect((checkbox as HTMLInputElement).checked).toBe(true);
     fireEvent.click(checkbox);
     expect((checkbox as HTMLInputElement).checked).toBe(false);
@@ -97,9 +129,9 @@ describe('painel em modo demonstrativo', () => {
     await renderDashboard();
     selectTab('Mapa do aviário');
     expect(await screen.findByRole('list', {name: 'Distribuição esquemática por câmera'})).toBeTruthy();
-    expect(screen.getByText('Nível baixa')).toBeTruthy();
-    expect(screen.getByText('Nível média')).toBeTruthy();
-    expect(screen.getByText('Nível alta')).toBeTruthy();
+    expect(screen.getByText('Nível baixo')).toBeTruthy();
+    expect(screen.getByText('Nível médio')).toBeTruthy();
+    expect(screen.getByText('Nível alto')).toBeTruthy();
     expect(screen.getByText('Legenda')).toBeTruthy();
   });
 
