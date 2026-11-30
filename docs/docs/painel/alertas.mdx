@@ -1,0 +1,28 @@
+---
+title: Aba Alertas
+description: Conteúdo, filtros e estados apresentados na área de alertas.
+---
+
+# Aba Alertas
+
+A aba inicial lista avisos por câmera e horário. Os filtros permitem escolher uma câmera e uma data. A contagem acompanha os registros exibidos; quando há filtros ativos, a interface oferece a ação para limpá-los.
+
+![Captura demonstrativa do painel, com filtros de câmera e data, aviso de exemplos e cartões de alerta.](/img/painel/alertas-demonstrativos.png)
+
+Esta imagem já existe no repositório e representa a visualização demonstrativa, não dados atuais da API.
+
+## Origem dos dados
+
+Com a API configurada, o frontend solicita `GET /alerts` com paginação e filtros. O backend atual não registra essa rota. Sem API configurada, ou quando a rota responde 404, são usados três registros locais de exemplo. A mensagem “Visualização demonstrativa” ou “Os avisos ainda não estão disponíveis neste ambiente” identifica esses dados.
+
+O backend atual oferece `GET /analyses`, que representa análises processadas e possui outro contrato. O painel não trata essas análises automaticamente como alertas. A regra que produz um aviso ainda não está implementada na rota consultada pelo frontend.
+
+## Imagem e região destacada
+
+O cartão aceita, opcionalmente, uma imagem com texto alternativo e caixa delimitadora normalizada. Na demonstração atual, um SVG embutido ilustra o quadro e a região em destaque. Não é uma imagem capturada pela câmera. Os registros sem imagem não exibem essa ilustração.
+
+## Estados
+
+Durante a consulta, aparece o estado de carregamento. Erros de autenticação, rede ou serviço são exibidos com uma ação para tentar novamente. Uma lista sem resultados informa que nenhum alerta foi encontrado para os filtros atuais. Quando os exemplos são apresentados, o aviso demonstrativo permanece visível.
+
+Consulte [Integração com o backend](./integracao-com-backend.mdx) para campos, formatos aceitos e comportamento HTTP.

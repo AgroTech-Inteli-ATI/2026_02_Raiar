@@ -1,0 +1,67 @@
+---
+title: Integração com o backend
+description: Rotas, parâmetros, formatos de resposta e comportamento de erros usados pelo painel.
+---
+
+# Integração com o backend
+
+O painel usa `/api` como base local quando a integração está configurada. O proxy de desenvolvimento encaminha as chamadas ao backend. A tabela distingue as rotas presentes em `src/backend/src/app.ts` das rotas que o frontend consulta, mas que ainda não estão registradas nesse aplicativo.
+
+| Rota consultada pelo painel | Método | Parâmetros enviados | Resposta esperada pelo frontend | Situação no código atual |
+| --- | --- | --- | --- | --- |
+| `/health` | GET | Nenhum. | `{ "status": "ok" }`. | Integrada e testada. Rota pública registrada em `app.ts`; usada no indicador de conexão. |
+| `/cameras` | GET | `limit`, `offset`; tamanho de página 100. | `{ "data": [{ "id", "name", "raspberry_id", "aviary_id", "active" }], "pagination": { "limit", "offset", "has_more" } }`. | Integrada e testada como lista protegida. O backend aceita também filtros como `active`, `raspberry_id` e `aviary_id`, que o painel não envia. |
+| `/aviaries` | GET | `limit`, `offset`; tamanho de página 100. | `{ "data": [{ "id", "name", "number" }], "pagination": { "limit", "offset", "has_more" } }`. | Integrada. Os testes verificam cadastro e leitura individual de aviário; não há caso específico da listagem paginada usada pelo painel. O backend aceita `current_lot_id`, que o painel não envia. |
+| `/alerts` | GET | `limit`, `offset`, `camera_id`, `from`, `to`. As datas são `YYYY-MM-DD`; `to` é exclusivo. | Contrato paginado `{ "data": [...], "pagination": {...} }` ou formato legado `{ "alerts": [...] }`. Cada alerta tem `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`; imagem é opcional. | Adaptador e testes existem no frontend. A rota não está registrada em `app.ts`; resposta 404 mantém exemplos identificados. |
+| `/raspberry/metrics` | GET | Nenhum. | `collected_at`, `temperature_c`, `cpu_usage_pct`, `memory_used_bytes`, `memory_total_bytes`. | Exemplo no frontend. A rota não está registrada em `app.ts`; 404 mantém métricas de exemplo. |
+| `/model/metrics` | GET | Nenhum. | `measured_at`, `model_version`, `inference_latency_p95_ms`, `processed_fps`, `target_fps`. | Exemplo no frontend. A rota não está registrada em `app.ts`; 404 mantém métricas de exemplo. |
+| `/distribution/cameras` | GET | O frontend envia `limit` e `offset`; o contrato do módulo também aceita `camera_id`, `aviary_id`, `from` e `to`. | `{ "data": [{ "camera_id", "average_visible_birds", "valid_analysis_count", "last_analysis_at", "concentration" }], "pagination": {...} }`. | Adaptador no frontend e plugin isolado no backend. O plugin não está registrado em `app.ts`; 404 mantém níveis de exemplo. |
+
+O status “integrada e testada” indica que a rota e seus testes estão no backend atual. Não significa que uma instância externa esteja em execução neste momento.
+
+## Contrato de `GET /alerts`
+
+O frontend valida identificadores inteiros, data em texto e tipo do aviso. A resposta pode usar o formato legado `{ "alerts": [...] }` ou o formato paginado abaixo. Quando `has_more` é verdadeiro, o adaptador consulta a página seguinte. Os filtros de câmera e data são encaminhados à API; no formato legado e nos dados locais, o filtro é aplicado no navegador.
+
+```json
+{
+  "data": [
+    {
+      "id": 42,
+      "camera_id": 3,
+      "aviary_id": 1,
+      "datetime": "2026-11-12T09:42:00-03:00",
+      "alarm_type": "tipo do aviso"
+    }
+  ],
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "has_more": false
+  }
+}
+```
+
+O código atual do banco tem uma tabela `alerts`, mas `app.ts` não oferece uma rota de leitura de alertas. A rota `/analyses` consulta análises e tem outro formato; o frontend não converte automaticamente cada análise em alerta. Imagem e caixa delimitadora também não fazem parte do contrato de alerta encontrado. A ilustração apresentada quando há imagem demonstrativa é um SVG local, não um quadro de câmera.
+
+## Contrato de `GET /distribution/cameras`
+
+O plugin isolado `src/backend/src/distributionMap.ts` define a consulta `GET /cameras`, com prefixo esperado `/distribution`. O resultado paginado contém média de aves visíveis por análise válida, quantidade de análises, horário mais recente e faixa `baixa`, `média` ou `alta`. Sem os limites exigidos, o plugin retorna 503. O plugin não está incluído no registro atual de `app.ts`, portanto o frontend não alcança essa rota no serviço integrado.
+
+## Autenticação e falhas
+
+No backend, `GET /health` é pública. As demais rotas passam pela autenticação global e exigem bearer token; `/ingest-analyses` usa token de sincronização. O frontend não implementa tela de login. No desenvolvimento, o proxy do Vite acrescenta o token local apenas ao encaminhar a requisição.
+
+| Resposta ou falha | Comportamento do cliente |
+| --- | --- |
+| 401 | Exibe mensagem de falha de autenticação e permite nova tentativa. Não converte em exemplo. |
+| 403 | Exibe mensagem de acesso não permitido. |
+| 404 | Alertas e mapa usam exemplos; métricas usam exemplos para a métrica ausente. Câmeras e aviários mostram erro de consulta. |
+| Falha de rede | Exibe indisponibilidade e ação de nova tentativa nas áreas correspondentes. |
+| 5xx | Exibe indisponibilidade temporária do serviço; não trata a resposta como dado real. |
+
+O indicador apresenta o resultado de `/health` separadamente do estado das consultas protegidas de câmeras e aviários. Assim, uma resposta positiva de saúde não é apresentada como confirmação de que as consultas autenticadas funcionaram.
+
+## Origem e CORS
+
+O backend atual não configura CORS. O proxy do Vite mantém as chamadas locais na mesma origem durante o desenvolvimento. Como o proxy não existe no build estático, uma implantação precisa disponibilizar HTTPS, autenticação e encaminhamento de mesma origem.

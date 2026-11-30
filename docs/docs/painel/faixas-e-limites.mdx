@@ -1,0 +1,29 @@
+---
+title: Faixas e limites provisórios
+description: Referências numéricas atualmente usadas nos cartões de desempenho e no mapa.
+---
+
+# Faixas e limites provisórios
+
+As faixas abaixo são regras de apresentação encontradas no código do frontend. Não constituem limites operacionais validados.
+
+## Equipamento e modelo
+
+| Indicador | Faixa apresentada | Origem no código |
+| --- | --- | --- |
+| Temperatura do Raspberry Pi | Até 69 °C: normal. De 70 °C a 79 °C: atenção. A partir de 80 °C: alta. | Comparações em `DashboardComponents.tsx`. |
+| Uso do processador | Abaixo de 80%: normal. De 80% a 89%: atenção. A partir de 90%: alta. | Comparações em `DashboardComponents.tsx`. |
+| Uso da memória | Abaixo de 80%: normal. De 80% a 89%: atenção. A partir de 90%: alta. | Percentual calculado a partir de bytes usados e totais em `DashboardComponents.tsx`. |
+| Latência p95 | Sem faixa numérica definida. | O cartão informa que não há referência aprovada. |
+| Imagens analisadas por segundo | Exibe valor observado e meta informada, sem faixa de normalidade. | O cartão compara o valor com a meta recebida. |
+| Atualidade da coleta | Mais de cinco minutos: desatualizada. | `METRIC_STALE_AFTER_MS` em `metricsRepository.ts`. |
+
+## Concentração por câmera
+
+O módulo de distribuição compara a média de aves visíveis por análise com dois limites configuráveis. Até `RAIAR_CONCENTRATION_LOW_MAX`, inclusive, o nível é baixo. Acima do limite baixo e até `RAIAR_CONCENTRATION_MEDIUM_MAX`, inclusive, é médio. Valores acima do segundo limite são classificados como altos.
+
+Os dois valores precisam ser informados juntos. O módulo não define padrões operacionais. Os números `5` e `10` presentes nos testes do backend são dados artificiais de teste, não parâmetros recomendados. A rota retorna 503 quando os limites não foram configurados.
+
+## O que requer validação
+
+As faixas de temperatura, processador, memória, atualidade e concentração são escolhas atuais da interface ou do módulo. Não há evidência no código de validação operacional para esses números. A média de contagem por câmera também não normaliza área, ângulo ou campo de visão. Até que existam referências validadas, esses resultados devem permanecer identificados como provisórios.

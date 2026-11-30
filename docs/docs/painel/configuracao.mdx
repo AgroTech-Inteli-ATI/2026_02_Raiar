@@ -1,0 +1,20 @@
+---
+title: Aba Configuração
+description: Câmeras, preferência local e indicadores apresentados na configuração.
+---
+
+# Aba Configuração
+
+A aba reúne os cadastros de câmera, uma seleção visual local e indicadores do equipamento e do modelo.
+
+## Câmeras e preferência
+
+Com a API configurada, as câmeras e os aviários são carregados de `GET /cameras` e `GET /aviaries`. A tela mostra nomes, associação ao aviário e situação ativa quando esses campos estão disponíveis. No modo demonstrativo, aparecem três câmeras locais.
+
+A seleção visual fica na chave `raiar.dashboard.selectedCameras` do armazenamento local do navegador. Ela não altera o cadastro do backend e não é sincronizada com outro dispositivo. A interface não dispõe de rota para mostrar o quadro atual da câmera; a prévia é indicada como indisponível.
+
+## Indicadores
+
+A tela apresenta temperatura, uso do processador e memória do Raspberry Pi, além de latência p95, imagens analisadas por segundo e meta do modelo. Os contratos previstos são `GET /raspberry/metrics` e `GET /model/metrics`. As duas rotas não estão registradas no `app.ts` atual. Por isso, os valores exibidos continuam sendo exemplos, identificados pelo rótulo “Valor de exemplo”.
+
+Cada cartão inclui unidade, horário da coleta e, quando aplicável, aviso de dado desatualizado. Uma coleta com mais de cinco minutos é marcada como desatualizada. As faixas numéricas estão documentadas em [Faixas e limites provisórios](./faixas-e-limites.mdx).
