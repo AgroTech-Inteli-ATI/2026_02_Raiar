@@ -74,22 +74,24 @@ O painel tenta consultar `GET /alerts?limit=100&offset=0`. O backend atual ainda
 
 O adaptador aceita respostas no formato `{ "alerts": [...] }` e no formato paginado `{ "data": [...], "pagination": { "limit": 100, "offset": 0, "has_more": false } }`. Quando `has_more` é verdadeiro, novas páginas são consultadas. Cada registro precisa ter `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`. A imagem é opcional. Enquanto não houver uma rota de imagem, a interface usa somente uma ilustração marcada como exemplo. Ela nunca é apresentada como captura real.
 
-Os filtros por câmera e data funcionam sobre os registros carregados. Câmeras e nomes de aviários vêm da API quando ela está configurada e as consultas são autorizadas. Sem API, os filtros usam câmeras de exemplo.
+Os filtros por câmera e data são enviados à API como `camera_id`, `from` e `to`. Os limites de data usam `YYYY-MM-DD` e `to` é exclusivo. A interface aplica os filtros localmente quando usa exemplos ou uma resposta legada sem paginação. Câmeras e nomes de aviários vêm da API quando ela está configurada e as consultas são autorizadas. Sem API, os filtros usam câmeras de exemplo.
+
+O contrato esperado para `GET /alerts` aceita `camera_id`, `aviary_id`, `from`, `to`, `limit` e `offset`, e retorna `{ "data": [...], "pagination": { "limit": 100, "offset": 0, "has_more": false } }`. Também são aceitas respostas legadas no formato `{ "alerts": [...] }`. Cada item contém `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`. O backend atual não registra `GET /alerts`; até a rota estar disponível, a interface conserva os exemplos e mostra o aviso correspondente.
 
 ### Configuração
 
-Com a API configurada, a lista consulta `GET /cameras` e `GET /aviaries`, incluindo a paginação. Sem API, mostra câmeras de exemplo. Cada cartão apresenta o nome, o aviário, o estado ativo ou inativo e uma caixa para incluir a câmera no acompanhamento visual.
+Com a API configurada, a lista consulta `GET /cameras` e `GET /aviaries`, incluindo todas as páginas. Os nomes, os aviários e os estados ativo ou inativo vêm do backend. Sem API, mostra câmeras de exemplo. Cada cartão apresenta uma caixa para incluir a câmera no acompanhamento visual.
 
 A seleção é guardada em `localStorage` dentro de `try/catch`. Ela afeta somente a interface deste navegador. Não altera o cadastro no backend e não envia `PATCH /cameras`. Se o armazenamento local estiver indisponível, a seleção continua funcionando até a página ser fechada.
 
 Não há rota para obter o quadro atual da câmera. O cartão mostra “Prévia indisponível neste ambiente”.
 
-As métricas aparecem como exemplos até que as rotas propostas estejam disponíveis. O rótulo “Valor de exemplo” acompanha cada cartão demonstrativo. Os dados esperados são:
+O backend atual não registra rotas de métricas. Por isso, os valores continuam sendo exemplos, mesmo quando as câmeras e os aviários vêm de dados reais. O rótulo “Valor de exemplo” acompanha cada cartão demonstrativo. Os dados esperados são:
 
 - Raspberry: `collected_at`, `temperature_c`, `cpu_usage_pct`, `memory_used_bytes` e `memory_total_bytes`.
 - Modelo: `measured_at`, `model_version`, `inference_latency_p95_ms`, `processed_fps` e `target_fps`.
 
-Os caminhos propostos são `GET /raspberry/metrics` e `GET /model/metrics`. Resposta 404 mantém valores de exemplo. Outros erros são mostrados para não confundir uma falha de consulta com dado real.
+Os caminhos esperados são `GET /raspberry/metrics` e `GET /model/metrics`. Resposta 404 mantém valores de exemplo. Outros erros são mostrados para não confundir uma falha de consulta com dado real.
 
 Cada métrica apresenta unidade e horário da coleta. Uma coleta com mais de cinco minutos aparece como desatualizada. Esse prazo é uma referência provisória de interface, não um limite operacional aprovado.
 
@@ -102,13 +104,13 @@ Latência, imagens analisadas por segundo e meta aparecem sem faixa numérica de
 
 ### Mapa do aviário
 
-A aba mostra uma grade de cartões esquemática, um por câmera, com legenda de níveis baixa, média e alta. Ela não contém planta física nem coordenadas. Enquanto a consulta do mapa não estiver disponível, os níveis são exemplos e ficam identificados como tal.
+A aba mostra uma grade esquemática de cartões, um por câmera, com níveis baixo, médio e alto. Ela não contém planta física nem coordenadas. Quando a rota não estiver disponível, os níveis são exemplos e ficam identificados como tal.
 
-O cliente está preparado para `GET /distribution/cameras`, com `data` e `pagination`. O módulo de cálculo existente no backend ainda não está registrado em `app.ts`. Quando a rota for habilitada, cada item pode trazer `camera_id`, `average_visible_birds`, `valid_analysis_count`, `last_analysis_at` e `concentration`. Os limites que definem cada nível precisam ser aprovados antes de interpretar o resultado como referência operacional. Câmeras sem análise aparecem sem nível.
+O backend atual contém o cálculo isolado de concentração, mas não registra `GET /distribution/cameras` em `app.ts`. O cliente espera uma resposta paginada com `camera_id`, `average_visible_birds`, `valid_analysis_count`, `last_analysis_at` e `concentration` (`baixa`, `média` ou `alta`). As faixas dependem dos limites configurados no serviço e são provisórias; não representam uma referência operacional aprovada. Câmeras sem análise válida aparecem sem nível.
 
 ## Estado das integrações
 
-`GET /health` é usado somente para informar se o serviço responde. A interface informa separadamente se as consultas protegidas de câmeras e aviários foram concluídas. O navegador não chama `GET /ready`.
+`GET /health` informa se o serviço responde. A interface informa separadamente se as consultas protegidas de câmeras e aviários foram concluídas. Um serviço respondendo com falha de autorização continua sendo indicado como acessível, enquanto as consultas protegidas mostram seu próprio estado. O navegador não chama `GET /ready`.
 
 As consultas de câmeras e aviários dependem de autenticação válida no proxy local. O banco de dados local precisa estar inicializado e com as migrações aplicadas. A aplicação não implementa tela de login.
 
