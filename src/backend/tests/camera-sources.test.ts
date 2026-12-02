@@ -2,7 +2,62 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {buildApp} from '../src/app.js';
 import {migrate} from '../src/migrate.js';
-import {apiToken,chain,headers,syncToken,testDatabase} from './helpers.js';
+import {analysis,apiToken,chain,headers,syncHeaders,syncToken,testDatabase} from './helpers.js';
+import {randomUUID} from 'node:crypto';
+
+test('aceita análise capturada antes da retirada, mas rejeita captura no intervalo inativo',async()=>{
+  const db=testDatabase();await migrate(db);
+  const app=buildApp({db,apiToken,syncToken});
+  try {
+    await chain(app);
+    const source=(await app.inject({method:'POST',url:'/camera-sources',headers,payload:{raspberry_id:1,source_key:'dvr:historico',label:'Canal'}})).json();
+    const camera=(await app.inject({method:'POST',url:`/camera-sources/${source.id}/associate`,headers,payload:{aviary_id:1}})).json().camera;
+    await db.query("UPDATE backend_internal.camera_activation_period SET started_at=clock_timestamp()-interval '2 minutes' WHERE camera_id=$1",[camera.id]);
+    const captured=new Date(Date.now()-1000).toISOString();
+    assert.equal((await app.inject({method:'POST',url:`/cameras/${camera.id}/unassign`,headers})).statusCode,200);
+    const retired=(await db.query('SELECT ended_at AS t FROM backend_internal.camera_activation_period WHERE camera_id=$1',[camera.id])).rows[0].t;
+    const pending={...analysis(randomUUID(),String(camera.id)),capturado_em:captured};
+    const after={...analysis(randomUUID(),String(camera.id)),capturado_em:new Date(new Date(String(retired)).getTime()+1000).toISOString()};
+    const send=async(item:unknown)=>(await app.inject({method:'POST',url:'/ingest-analyses',headers:syncHeaders,payload:{schema_version:1,analyses:[item]}})).json();
+    assert.deepEqual((await send(pending)).accepted_analysis_ids,[pending.analise_id]);
+    assert.equal((await db.query('SELECT camera_activation_status FROM public.analysis WHERE id=$1',[pending.analise_id])).rows[0].camera_activation_status,'matched');
+    assert.equal((await send(after)).rejected[0].reason,'camera_inativa');
+    assert.equal((await app.inject({method:'POST',url:`/cameras/${camera.id}/restore`,headers,payload:{source_id:source.id}})).statusCode,200);
+    await db.query("UPDATE backend_internal.camera_activation_period SET started_at=$2::timestamptz + interval '1 second' WHERE camera_id=$1 AND ended_at IS NULL",[camera.id,after.capturado_em]);
+    assert.equal((await send(after)).rejected[0].reason,'camera_inativa');
+  } finally {await app.close();}
+});
+
+test('preserva captura anterior à migração sem afirmar que o início da atividade é conhecido',async()=>{
+  const db=testDatabase();await migrate(db);
+  const app=buildApp({db,apiToken,syncToken});
+  try {
+    await chain(app);
+    await db.query("UPDATE backend_internal.camera_activation_period SET origin='migration_snapshot' WHERE camera_id=1");
+    assert.equal((await app.inject({method:'POST',url:'/cameras/1/unassign',headers})).statusCode,200);
+    const item=analysis(randomUUID(),'1');
+    const response=(await app.inject({method:'POST',url:'/ingest-analyses',headers:syncHeaders,payload:{schema_version:1,analyses:[item]}})).json();
+    assert.deepEqual(response.accepted_analysis_ids,[item.analise_id]);
+    assert.equal((await db.query('SELECT camera_activation_status FROM public.analysis WHERE id=$1',[item.analise_id])).rows[0].camera_activation_status,'legacy_unverified');
+  } finally {await app.close();}
+});
+
+test('retira e restaura câmera e aviário legados sem fonte e preserva histórico',async()=>{
+  const db=testDatabase();await migrate(db);
+  const app=buildApp({db,apiToken,syncToken});
+  try {
+    await chain(app);
+    const stored={...analysis(randomUUID(),'1')};
+    assert.deepEqual((await app.inject({method:'POST',url:'/ingest-analyses',headers:syncHeaders,payload:{schema_version:1,analyses:[stored]}})).json().accepted_analysis_ids,[stored.analise_id]);
+    const removed=await app.inject({method:'POST',url:'/cameras/1/unassign',headers});
+    assert.equal(removed.statusCode,200);assert.equal(removed.json().source,null);
+    assert.equal((await app.inject({method:'POST',url:'/cameras/1/restore',headers,payload:{source_id:null}})).statusCode,200);
+    assert.equal((await app.inject({method:'POST',url:'/aviaries/1/map-visibility',headers,payload:{visible:false}})).statusCode,200);
+    assert.equal((await app.inject({method:'POST',url:'/aviaries/1/map-visibility',headers,payload:{visible:true}})).statusCode,200);
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM public.analysis WHERE id=$1',[stored.analise_id])).rows[0].n,1);
+    assert.equal((await db.query('SELECT active FROM public.camera WHERE id=1')).rows[0].active,true);
+  } finally {await app.close();}
+});
 
 test('edita fonte disponível e preserva dados no registro, posicionamento e remoção',async()=>{
   const db=testDatabase();await migrate(db);

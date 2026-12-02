@@ -289,7 +289,7 @@ def run_live(args, root: Path, config, detector, zones) -> tuple[dict, int]:
     registry_token = os.environ.get("RAIAR_NODE_TOKEN", "").strip()
     if bool(registry_url) != bool(registry_token):
         raise ValueError("Configure RAIAR_REGISTRY_URL e RAIAR_NODE_TOKEN juntos.")
-    registrar = CameraRegistrar(cameras, registry_url, registry_token,
+    registrar = CameraRegistrar(cameras, registry_url, registry_token, mapping_database=resolve_path(root, config.database),
         on_status=lambda message: print(message, file=sys.stderr, flush=True)) if registry_url else None
     output = (
         resolve_path(root, args.output)

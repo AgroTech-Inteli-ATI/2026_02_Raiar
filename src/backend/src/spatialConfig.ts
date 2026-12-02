@@ -21,6 +21,10 @@ const aviary = z.strictObject({
   area: boundary.optional(),
   columns: z.number().int().min(1).max(160), rows: z.number().int().min(1).max(100),
   window_seconds: z.number().int().min(1).max(300), cameras: z.array(camera).max(128),
+  layout: z.strictObject({x:z.number().finite().min(-1000000).max(1000000),y:z.number().finite().min(-1000000).max(1000000),
+    width:z.number().positive().max(1000000),height:z.number().positive().max(1000000),area:boundary.optional(),
+    cameras:z.array(z.strictObject({camera_id:z.number().int().positive(),corners:boundary})).max(128).optional()}).optional(),
+  uncalibrated_cameras:z.array(z.number().int().positive()).max(128).optional(),
 });
 const config = z.strictObject({aviaries: z.array(aviary).max(100)});
 

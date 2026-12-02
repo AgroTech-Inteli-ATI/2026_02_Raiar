@@ -5,16 +5,16 @@ import {associateCameraSource, createAviary, listAvailableCameraSources, listAvi
 import {getSpatialMap, type SpatialMap} from '../services/spatialMap';
 import {projectiveTransform} from './cameraGeometry';
 import {cameraBounds,contains,overlaps,rectangle,scaleFromCenter,type Area,type Point} from './mapLayout';
+import {defaultMapViewport,fromPlane,groupChanged,groupSnapshot,makeGroupPlan,type GroupSnapshot,type MapConfiguration,type MapViewport} from './mapConfiguration';
 import styles from '../styles/shared-aviary-map.module.css';
 
 type Camera = {id:number; aviaryId:number; name:string; corners:Point[]; width:number; height:number; source:string; sourceApplied:boolean};
 type Source = {id:string; label:string; width:number; height:number};
-type Group = {aviary:AviaryRecord; capture:SpatialMap; sources:Source[]};
-type Config = {length_m:number; width_m:number; area?:Point[]; cameras:{camera_id:number;plane:Point[];largura_px:number;altura_px:number}[]};
+type Group = {aviary:AviaryRecord; capture:SpatialMap; sources:Source[];config:MapConfiguration | null};
 type View = {x:number;y:number;span:number};
 type ScreenView = {x:number;y:number;width:number;height:number};
 type Size = {width:number;height:number};
-type Transition = {kind:'camera';id:number;sourceId:number;present:boolean} | {kind:'aviary';id:number;present:boolean};
+type Transition = {kind:'camera';id:number;sourceId:number | null;present:boolean} | {kind:'aviary';id:number;present:boolean};
 type LayoutSnapshot = {cameras:Camera[];groups:Group[];areas:Area[];dirty:boolean;transition?:Transition};
 const defaultView:View = {x:0,y:0,span:100};
 const examples = Boolean(import.meta.env.VITE_BENCH_MOCK_SOURCES);
@@ -28,7 +28,6 @@ function frame(cameras:{corners:Point[]}[]):View {
   const span=Math.max(right-left,bottom-top)*1.1;
   return {x:(left+right-span)/2,y:(top+bottom-span)/2,span};
 }
-function relative([x,y]:Point, view:View):Point {return [(x-view.x)*100/view.span,(y-view.y)*100/view.span];}
 // O espaço foi definido numa proporção 16:9; preserve essa geometria em qualquer tela.
 function screenView(view:View,size:Size):ScreenView {
   const height=view.span*(16/9)*size.height/size.width;
@@ -67,7 +66,7 @@ function cameraCorners(point:Point,source?:Source):Point[] {
   const [x,y]=point,width=30,height=30*(source?.height ?? 1080)/(source?.width ?? 1280)*16/9;
   return [[x-width/2,y-height/2],[x+width/2,y-height/2],[x+width/2,y+height/2],[x-width/2,y+height/2]];
 }
-function Heat({capture,view,opacity}:{capture:SpatialMap;view:ScreenView;opacity:number}) {
+function Heat({capture,view,opacity,layout}:{capture:SpatialMap;view:ScreenView;opacity:number;layout:MapViewport}) {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const canvas=ref.current, context=canvas?.getContext('2d');
@@ -85,8 +84,8 @@ function Heat({capture,view,opacity}:{capture:SpatialMap;view:ScreenView;opacity
     });
     context.putImageData(image,0,0);
   },[capture]);
-  const [x,y]=onScreen([0,0],view);
-  return <canvas ref={ref} className={styles.heat} aria-hidden="true" style={{left:x+'%',top:y+'%',width:10000/view.width+'%',height:10000/view.height+'%',opacity}}/>;
+  const [x,y]=onScreen([layout.x,layout.y],view);
+  return <canvas ref={ref} className={styles.heat} aria-hidden="true" style={{left:x+'%',top:y+'%',width:layout.width*100/view.width+'%',height:layout.height*100/view.height+'%',opacity}}/>;
 }
 
 function CameraCoverage({cameras,groups,view,opacity}:{cameras:Camera[];groups:Group[];view:ScreenView;opacity:number}) {
@@ -140,6 +139,7 @@ export default function SharedAviaryMap() {
   const [redoStack,setRedoStack]=useState<LayoutSnapshot[]>([]);
   const [expanded,setExpanded]=useState(false);
   const [message,setMessage]=useState('');
+  const savedGroups=useRef(new Map<number,GroupSnapshot>());
   const stage=useRef<HTMLDivElement>(null);
   const toolbar=useRef<HTMLDivElement>(null);
   const incoming=useRef<HTMLDivElement>(null);
@@ -209,7 +209,7 @@ export default function SharedAviaryMap() {
       const [aviaries,records,availableSources,devices]=await Promise.all([listAviaries(),listCameras(),listAvailableCameraSources(),listRaspberries().catch(()=>[])]);
       const all=await Promise.all(aviaries.map(async aviary=>{
         const [capture,config,sourceData]=await Promise.all([
-          getSpatialMap(aviary.id,''),getJson<Config|null>(`/aviaries/${aviary.id}/map-configuration`),
+          getSpatialMap(aviary.id,''),getJson<MapConfiguration|null>(`/aviaries/${aviary.id}/map-configuration`),
           examples ? getJson<{sources:Source[];active:Record<string,string>;assigned:Record<string,string>}>(`/bench/aviaries/${aviary.id}/sources`) : Promise.resolve({sources:[],active:{},assigned:{}}),
         ]);
         return {aviary,capture,config,sourceData};
@@ -219,16 +219,18 @@ export default function SharedAviaryMap() {
         const saved=item.config?.cameras.find(camera=>camera.camera_id===record.id);
         const sourceId=(item.sourceData.active as Record<string,string>)[String(record.id)] || (item.sourceData.assigned as Record<string,string>)[String(record.id)] || '';
         const source=item.sourceData.sources.find(source=>source.id===sourceId);
-        const corners:Point[]=saved && item.config ? saved.plane.map(([x,y])=>[x/item.config!.length_m*100,(1-y/item.config!.width_m)*100]) : initialCorners(next);
+        const visual=item.config?.layout?.cameras?.find(camera=>camera.camera_id===record.id);
+        const corners:Point[]=visual ? visual.corners : saved && item.config ? saved.plane.map(point=>fromPlane(point,item.config!)) : initialCorners(next);
         next.push({id:record.id,aviaryId:item.aviary.id,name:record.name || `Câmera ${record.id}`,corners,
           width:source?.width || saved?.largura_px || 1280,height:source?.height || saved?.altura_px || 1080,source:sourceId,sourceApplied:Boolean((item.sourceData.active as Record<string,string>)[String(record.id)])});
       }
       const nextAreas:Area[]=[];
       for(const item of all){
         const saved=item.config;
-        nextAreas.push(saved?.area ? {id:item.aviary.id,corners:saved.area.map(([x,y])=>[x/saved.length_m*100,(1-y/saved.width_m)*100])} : initialArea(item.aviary.id,next,nextAreas));
+        nextAreas.push(saved?.layout?.area ? {id:item.aviary.id,corners:saved.layout.area} : saved?.area ? {id:item.aviary.id,corners:saved.area.map(point=>fromPlane(point,saved))} : initialArea(item.aviary.id,next,nextAreas));
       }
-      setGroups(all.map(({aviary,capture,sourceData})=>({aviary,capture,sources:sourceData.sources})));
+      savedGroups.current=new Map(all.map(({aviary})=>[aviary.id,groupSnapshot(aviary.id,nextAreas,next)]));
+      setGroups(all.map(({aviary,capture,config,sourceData})=>({aviary,capture,config,sources:sourceData.sources})));
       setAreas(nextAreas);setCameras(next);setAvailable(availableSources);setRaspberries(devices);
       setSelected(null);setView(fitToScreen(next,size,nextAreas));setDirty(false);clearHistory();
       return true;
@@ -483,7 +485,7 @@ export default function SharedAviaryMap() {
       const [capture,sourceData]=await Promise.all([getSpatialMap(aviary.id,''),examples ?
         getJson<{sources:Source[]}>(`/bench/aviaries/${aviary.id}/sources`) : Promise.resolve({sources:[]})]);
       const area={id:aviary.id,corners:draftArea},nextAreas=[...areas,area];
-      setGroups(current=>[...current,{aviary,capture,sources:sourceData.sources}]);setAreas(nextAreas);
+      setGroups(current=>[...current,{aviary,capture,config:null,sources:sourceData.sources}]);setAreas(nextAreas);
       setDirty(true);setDraftArea(null);saveUndo(before,{kind:'aviary',id:aviary.id,present:false});
       setAviaryName('');setMode('edit');
     }catch(error){setMessage(error instanceof Error ? error.message : 'Não foi possível criar o aviário.');}
@@ -500,7 +502,7 @@ export default function SharedAviaryMap() {
       const aviary=await createAviary(`Aviário ${number}`,number,type);
       const [capture,sourceData]=await Promise.all([getSpatialMap(aviary.id,''),examples ?
         getJson<{sources:Source[]}>(`/bench/aviaries/${aviary.id}/sources`) : Promise.resolve({sources:[]})]);
-      setGroups(current=>[...current,{aviary,capture,sources:sourceData.sources}]);
+      setGroups(current=>[...current,{aviary,capture,config:null,sources:sourceData.sources}]);
       setAreas(current=>[...current,{id:aviary.id,corners}]);setDirty(true);
       await addCamera(availableSource,aviary.id,point,sourceData.sources,false);
       saveUndo(before,{kind:'aviary',id:aviary.id,present:false});
@@ -534,9 +536,10 @@ export default function SharedAviaryMap() {
       const removed=cameras.find(camera=>camera.id===id);
       const remaining=removed ? cameraBounds(cameras.filter(camera=>camera.aviaryId===removed.aviaryId && camera.id!==id)) : null;
       setCameras(current=>current.filter(camera=>camera.id!==id));
-      if(removed && remaining){setAreas(current=>current.map(area=>area.id===removed.aviaryId ? {...area,corners:remaining} : area));setDirty(true);}
-      setSelected(current=>current===id ? null : current);saveUndo(before,{kind:'camera',id,sourceId:source.id,present:true});
-      const refreshed=await listAvailableCameraSources().catch(()=>[source]);
+      if(removed && remaining)setAreas(current=>current.map(area=>area.id===removed.aviaryId ? {...area,corners:remaining} : area));
+      setDirty(true);
+      setSelected(current=>current===id ? null : current);saveUndo(before,{kind:'camera',id,sourceId:source?.id ?? null,present:true});
+      const refreshed=await listAvailableCameraSources().catch(()=>source ? [source] : []);
       setAvailable(refreshed);
     }catch(error){setMessage(error instanceof Error ? error.message : 'Não foi possível retirar a câmera do aviário.');}
     finally{setBusy(false);}
@@ -556,27 +559,25 @@ export default function SharedAviaryMap() {
   async function apply() {
     if(examples && cameras.some(camera=>!camera.source)){setMessage('Escolha uma imagem para cada câmera.');return;}
     setBusy(true);setMessage('Salvando as posições e atualizando o mapa…');
-    const global=frame([...cameras,...areas]);
     try {
-      for(const group of groups) {
+      const changed=groups.flatMap(group=>{
         const list=cameras.filter(camera=>camera.aviaryId===group.aviary.id);
-        const area=areas.find(item=>item.id===group.aviary.id);
-        const plan={aviary_id:group.aviary.id,length_m:100,width_m:56.25,columns:100,rows:56,window_seconds:15,
-          ...(area ? {area:area.corners.map(point=>{const [x,y]=relative(point,global);return [Number(x.toFixed(4)),Number(((100-y)*.5625).toFixed(4))];})} : {}),
-          cameras:list.map(camera=>({camera_id:camera.id,calibracao_id:calibration,largura_px:camera.width,altura_px:camera.height,
-            image:[[0,0],[camera.width,0],[camera.width,camera.height],[0,camera.height]],
-            plane:camera.corners.map(point=>{const [x,y]=relative(point,global);return [Number(x.toFixed(4)),Number(((100-y)*.5625).toFixed(4))];})}))};
+        const current=groupSnapshot(group.aviary.id,areas,cameras),previous=savedGroups.current.get(group.aviary.id);
+        if(!groupChanged(previous,current))return [];
+        const plan=makeGroupPlan(group.aviary.id,group.config,previous,current,calibration);
+        return [{group,list,plan}];
+      });
+      for(const {group,list,plan} of changed) {
         if(examples && list.length) {
           const response=await fetch(`/api/bench/aviaries/${group.aviary.id}/apply`,{method:'POST',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({configuration:{aviaries:[plan]},sources:list.map(camera=>({camera_id:camera.id,source:camera.source}))})});
           if(!response.ok){const data=await response.json().catch(()=>null) as {error?:string}|null;throw new Error(data?.error || `Não foi possível aplicar ${group.aviary.name}.`);}
         } else await writeJson(`/aviaries/${group.aviary.id}/map-configuration`,plan,'PUT');
       }
-      const normalise=(entry:LayoutSnapshot):LayoutSnapshot=>({
-        ...entry,cameras:entry.cameras.map(camera=>({...camera,corners:camera.corners.map(point=>relative(point,global))})),
-        areas:entry.areas.map(area=>({...area,corners:area.corners.map(point=>relative(point,global))})),dirty:true,
-      });
-      if(await load()){setUndoStack(undoStack.map(normalise));setRedoStack(redoStack.map(normalise));setMode('map');}
+      if(await load()){
+        setUndoStack(undoStack);setRedoStack(redoStack);setMode('map');
+        if(changed.some(({plan})=>plan.uncalibrated_cameras?.length))setMessage('Posições salvas. Câmeras fora da área calibrada precisam de calibração para mostrar a distribuição.');
+      }
     }catch(error){setMessage(error instanceof Error ? `${error.message} Os demais aviários podem já ter sido salvos.` : 'Não foi possível salvar o mapa.');}
     finally{setBusy(false);}
   }
@@ -674,7 +675,7 @@ export default function SharedAviaryMap() {
           </div>;
         })}
         {mode==='map' && coverage && <CameraCoverage cameras={cameras} groups={groups} view={screen} opacity={coverageIntensity/100}/>}
-        {mode==='map' && showDistribution && groups.filter(group=>group.capture.columns>0 && group.capture.rows>0).map(group=><Heat key={group.aviary.id} capture={group.capture} view={screen} opacity={intensity/100}/>)}
+        {mode==='map' && showDistribution && groups.filter(group=>group.capture.columns>0 && group.capture.rows>0).map(group=><Heat key={group.aviary.id} capture={group.capture} view={screen} opacity={intensity/100} layout={group.config?.layout ?? defaultMapViewport}/>)}
         {groups.map(group=>{const area=areas.find(item=>item.id===group.aviary.id);if(!area)return null;const [x,y]=onScreen(area.corners[0],screen);return <div className={styles.areaLabel} key={group.aviary.id} style={{left:x+'%',top:y+'%'}}><button type="button" tabIndex={mode==='edit' ? 0 : -1} aria-label={`Mover ${group.aviary.name}`} onPointerDown={event=>{
           if(mode!=='edit' || busy || event.button>0 || spaceHeld.current || touches.current.size>1)return;event.preventDefault();event.stopPropagation();startArea(event,area);
         }} onKeyDown={event=>{

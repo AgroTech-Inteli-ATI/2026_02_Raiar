@@ -24,6 +24,30 @@ test('valida área medida, sequência convexa, versão única e dimensão da ima
   assert.throws(() => parseMapConfig({aviaries:[{...plan,cameras:[{...cam(1,0),image:[[0,0],[100,100],[100,0],[0,100]]}]}]}));
 });
 
+test('não projeta captura anterior à alteração do mapa quando outra câmera tem captura posterior', async () => {
+  const db=testDatabase(); await migrate(db);
+  const app=buildApp({db,apiToken,syncToken});
+  try {
+    await chain(app);
+    await app.inject({method:'POST',url:'/cameras',headers,payload:{name:'Sul',raspberry_id:1,aviary_id:1}});
+    assert.equal((await app.inject({method:'PUT',url:'/aviaries/1/map-configuration',headers,payload:plan})).statusCode,200);
+    await db.query("UPDATE public.aviary_map_config SET updated_at='2026-11-12T13:00:03.000500Z' WHERE aviary_id=1");
+    const before=capture(1,'2026-11-12T13:00:03.000499Z',[[25,25]]);
+    const after=capture(2,'2026-11-12T13:00:05Z',[[25,25]]);
+    const sent=await app.inject({method:'POST',url:'/ingest-analyses',headers:syncHeaders,payload:{schema_version:1,analyses:[before,after]}});
+    assert.deepEqual(sent.json().accepted_analysis_ids,[before.analise_id,after.analise_id]);
+    const map=(await app.inject({url:'/aviaries/1/spatial-map',headers})).json();
+    assert.deepEqual(map.cameras.map((camera:{status:string})=>camera.status),['uncalibrated','observed']);
+    assert.deepEqual(map.coverage,[0,1,1,0,0,1,1,0]);
+    await db.query("UPDATE public.aviary_map_config SET updated_at='2026-11-12T13:00:02Z' WHERE aviary_id=1");
+    const visualOnly={...plan,layout:{x:250,y:-30,width:100,height:100},uncalibrated_cameras:[2]};
+    assert.equal((await app.inject({method:'PUT',url:'/aviaries/1/map-configuration',headers,payload:visualOnly})).statusCode,200);
+    const uncalibrated=(await app.inject({url:'/aviaries/1/spatial-map',headers})).json();
+    assert.deepEqual(uncalibrated.cameras.map((camera:{status:string})=>camera.status),['observed','uncalibrated']);
+    assert.deepEqual(uncalibrated.coverage,[1,1,0,0,1,1,0,0]);
+  } finally {await app.close();}
+});
+
 test('ingere, persiste e consulta posições em metros entre câmeras; históricos, áreas vazias e sem cobertura', async () => {
   const db = testDatabase();
   await migrate(db);

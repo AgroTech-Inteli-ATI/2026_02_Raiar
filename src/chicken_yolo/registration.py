@@ -1,7 +1,10 @@
 """Registro periódico das fontes locais, sem transmitir endereços de vídeo ou credenciais."""
 
 import re
+import sqlite3
 import threading
+from hashlib import sha256
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
@@ -49,7 +52,8 @@ def bind_registered_frame(frame, registrar):
 class CameraRegistrar:
     """Mantém a associação local enquanto a plataforma ou o stream estão indisponíveis."""
 
-    def __init__(self, cameras, base_url, token, post=None, interval=5, on_status=None):
+    def __init__(self, cameras, base_url, token, post=None, interval=5, on_status=None,
+                 mapping_database: Path | None = None):
         self.url = registration_url(base_url)
         if not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", token):
             raise ValueError("A credencial do Raspberry deve ter ao menos 32 caracteres válidos.")
@@ -72,6 +76,42 @@ class CameraRegistrar:
         self._lock = threading.Lock()
         self._ids: dict[str, int] = {}
         self._thread = None
+        self._database = mapping_database
+        self._scope = sha256((self.url + '\0' + token).encode('utf-8')).hexdigest()
+        if self._database is not None:
+            self._database.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(self._database) as connection:
+                connection.execute('''CREATE TABLE IF NOT EXISTS camera_registration_cache (
+                    scope TEXT NOT NULL, source_key TEXT NOT NULL, camera_id INTEGER NOT NULL,
+                    PRIMARY KEY(scope, source_key))''')
+                saved = dict(connection.execute('SELECT source_key, camera_id FROM camera_registration_cache WHERE scope=?',
+                                                (self._scope,)).fetchall())
+            self._ids = {camera.id: saved[source_key(camera)] for camera in self.cameras
+                         if source_key(camera) in saved and isinstance(saved[source_key(camera)], int)
+                         and saved[source_key(camera)] > 0}
+
+    def _remember(self, camera, camera_id):
+        if self._database is not None:
+            with sqlite3.connect(self._database, timeout=10) as connection:
+                if camera_id is None:
+                    connection.execute('DELETE FROM camera_registration_cache WHERE scope=? AND source_key=?',
+                                       (self._scope, source_key(camera)))
+                else:
+                    connection.execute('''INSERT INTO camera_registration_cache(scope,source_key,camera_id)
+                        VALUES (?,?,?) ON CONFLICT(scope,source_key) DO UPDATE SET camera_id=excluded.camera_id''',
+                        (self._scope, source_key(camera), camera_id))
+        with self._lock:
+            if camera_id is None:
+                self._ids.pop(camera.id, None)
+            else:
+                self._ids[camera.id] = camera_id
+
+    def _forget_all(self):
+        if self._database is not None:
+            with sqlite3.connect(self._database, timeout=10) as connection:
+                connection.execute('DELETE FROM camera_registration_cache WHERE scope=?', (self._scope,))
+        with self._lock:
+            self._ids.clear()
 
     def camera_id(self, local_id):
         with self._lock:
@@ -97,13 +137,11 @@ class CameraRegistrar:
                     timeout=(2, 3), allow_redirects=False,
                 )
                 if response.status_code in (401, 403):
-                    with self._lock:
-                        self._ids.clear()
+                    self._forget_all()
                     self._warning("Credencial do Raspberry rejeitada pelo registro.")
                     return
                 if 400 <= response.status_code < 500:
-                    with self._lock:
-                        self._ids.pop(camera.id, None)
+                    self._remember(camera, None)
                     self._warning("Registro de uma câmera recusado pelo servidor.")
                     continue
                 response.raise_for_status()
@@ -115,18 +153,13 @@ class CameraRegistrar:
                 if camera_id is not None and (
                     isinstance(camera_id, bool) or not isinstance(camera_id, int) or camera_id <= 0
                 ):
-                    with self._lock:
-                        self._ids.pop(camera.id, None)
+                    self._remember(camera, None)
                     self._warning("Servidor de registro enviou uma associação inválida.")
                     continue
-                with self._lock:
-                    if camera_id is None:
-                        self._ids.pop(camera.id, None)
-                    else:
-                        self._ids[camera.id] = camera_id
+                self._remember(camera, camera_id)
                 if self._last_warning:
                     self._warning(None)
-            except (requests.RequestException, ValueError, TypeError, AttributeError):
+            except (requests.RequestException, ValueError, TypeError, AttributeError, sqlite3.Error):
                 # Sem imprimir exceções HTTP: podem conter URL, cabeçalhos ou dados locais.
                 self._warning("Servidor de registro indisponível; nova tentativa automática.")
                 continue

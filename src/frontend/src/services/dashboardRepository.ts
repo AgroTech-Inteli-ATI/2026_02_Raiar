@@ -27,8 +27,8 @@ export const listUnpositionedCameraSources = () => getAllPages<CameraSource>('/c
 export const updateCameraSource = (id:number,change:{name?:string;model?:string | null}) => writeJson<CameraSource>(`/camera-sources/${id}`,change,'PATCH');
 export const associateCameraSource = (id:number,aviary_id:number) =>
   writeJson<{camera:CameraRecord;source:Pick<CameraSource,'id'|'origin'|'source_key'>}>(`/camera-sources/${id}/associate`,{aviary_id});
-export const unassignCamera = (id:number) => writeJson<{source:CameraSource}>(`/cameras/${id}/unassign`,{});
-export const restoreCamera = (id:number,source_id:number) => writeJson(`/cameras/${id}/restore`,{source_id});
+export const unassignCamera = (id:number) => writeJson<{source:CameraSource | null}>(`/cameras/${id}/unassign`,{});
+export const restoreCamera = (id:number,source_id:number | null) => writeJson(`/cameras/${id}/restore`,{source_id});
 export const setAviaryMapVisibility = (id:number,visible:boolean) => writeJson(`/aviaries/${id}/map-visibility`,{visible});
 export const listConfiguredCameras = () => getAllPages<ConfiguredCamera>('/camera-status');
 export const updateCameraDetails = (id:number,change:{name?:string;model?:string | null}) => writeJson<CameraRecord>(`/cameras/${id}`,change,'PATCH');

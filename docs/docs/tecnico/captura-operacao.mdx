@@ -216,6 +216,8 @@ docker compose --profile captura restart vision
 
 Com `RAIAR_REGISTRY_URL` e a credencial `RAIAR_NODE_TOKEN` do Raspberry configuradas, o processo anuncia os canais ao backend. Ao associar uma fonte no mapa, o nó recebe o ID da câmera do banco e o reutiliza nas análises. Se o vídeo cair e voltar com a mesma chave, a associação e o posicionamento permanecem. Os passos de provisionamento da credencial estão em `src/backend/README.md`. O registro automático ainda precisa ser validado no Raspberry e no DVR reais.
 
+O ID confirmado fica salvo no banco local, vinculado à chave da fonte e à credencial do dispositivo. Depois de reiniciar sem conexão, o nó continua usando essa associação. Ao receber confirmação de que a fonte foi retirada ou que a credencial foi revogada, ele apaga o vínculo salvo. Uma fonte que nunca foi associada continua sem gerar análises para outra câmera.
+
 Cada câmera precisa do seu próprio arquivo de zonas, pois as zonas são calibradas para um enquadramento. Dentro do arquivo, `camera_id` deve ser igual ao `id` da câmera no `cameras.yaml`, e `calibrated: true` precisa estar presente. Sem isso, as análises saem como `imagem_inadequada`.
 
 Três limites desta etapa:

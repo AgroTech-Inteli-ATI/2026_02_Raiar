@@ -20,6 +20,13 @@ test('salva a área por aviário e rejeita câmeras de outro aviário', async ()
     assert.equal((await app.inject({method:'PUT',url,headers,payload:{...input,area:[[10,50],[110,50],[110,5],[10,5]]}})).statusCode,422);
     assert.equal((await app.inject({method:'PUT',url,headers,payload:input})).statusCode,200);
     assert.deepEqual((await app.inject({url,headers})).json(),input);
+    await db.query("UPDATE public.aviary_map_config SET updated_at='2026-11-12T13:00:03Z' WHERE aviary_id=1");
+    const moved={...input,layout:{x:250,y:-120,width:100,height:100}};
+    assert.equal((await app.inject({method:'PUT',url,headers,payload:moved})).statusCode,200);
+    assert.equal(new Date(String((await db.query('SELECT updated_at FROM public.aviary_map_config WHERE aviary_id=1')).rows[0].updated_at)).toISOString(),'2026-11-12T13:00:03.000Z');
+    const changed={...moved,cameras:[{...moved.cameras[0],plane:[[1,56.25],[99,56.25],[99,0],[1,0]]}]};
+    assert.equal((await app.inject({method:'PUT',url,headers,payload:changed})).statusCode,200);
+    assert.ok(new Date(String((await db.query('SELECT updated_at FROM public.aviary_map_config WHERE aviary_id=1')).rows[0].updated_at)).getTime()>Date.parse('2026-11-12T13:00:03Z'));
     const reopened=buildApp({db,apiToken,syncToken});
     const map=(await reopened.inject({url:'/aviaries/1/spatial-map',headers})).json();
     assert.equal(map.length_m,100);

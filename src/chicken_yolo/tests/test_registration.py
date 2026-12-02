@@ -5,7 +5,7 @@ import requests
 
 from chicken_yolo.config import fingerprint
 from chicken_yolo.live import CameraSpec, LatestFrameReader, make_frame
-from chicken_yolo.registration import CameraRegistrar, bind_frame, registration_url
+from chicken_yolo.registration import CameraRegistrar, bind_frame, bind_registered_frame, registration_url
 from chicken_yolo import provision_node
 
 
@@ -61,6 +61,47 @@ def test_registration_keeps_mapping_through_outage_and_clears_after_unassignment
         for request in requests_sent
     )
     assert all(request[1]["allow_redirects"] is False for request in requests_sent)
+
+
+def test_restart_offline_restores_only_confirmed_mapping_and_respects_unassignment(tmp_path):
+    camera = CameraSpec('local', 'rtsp://dvr/stream', source_key='dvr:canal-1')
+    db = tmp_path / 'results.sqlite3'
+    first = CameraRegistrar([camera], 'https://backend.example', 'a' * 40,
+                            mapping_database=db, post=lambda *a, **k: Response(camera_id=23))
+    first.update_once({'local': Reader()})
+    restarted = CameraRegistrar([camera], 'https://backend.example', 'a' * 40,
+                                mapping_database=db, post=lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError()))
+    assert restarted.camera_id('local') == 23
+    restarted.update_once({'local': Reader()})
+    assert restarted.camera_id('local') == 23
+    import numpy as np
+    from conftest import FakeDetector
+    from chicken_yolo.config import InferenceConfig
+    from chicken_yolo.pipeline import Pipeline
+    from chicken_yolo.storage import ResultStore
+    frame = make_frame(camera, np.full((100, 100, 3), 120, dtype=np.uint8))
+    assert bind_registered_frame(frame, restarted)
+    result = Pipeline(InferenceConfig(), FakeDetector()).process(frame)
+    with ResultStore(db, tmp_path / 'exports') as store:
+        assert store.save(result)
+        assert store.connection.execute('SELECT count(*) FROM analyses').fetchone()[0] == 1
+    assert result['camera_id'] == '23'
+    other = CameraRegistrar([camera], 'https://backend.example', 'b' * 40, mapping_database=db)
+    assert other.camera_id('local') is None
+    restarted.post = lambda *a, **k: Response(camera_id=None)
+    restarted.update_once({'local': Reader()})
+    assert CameraRegistrar([camera], 'https://backend.example', 'a' * 40, mapping_database=db).camera_id('local') is None
+
+
+def test_revocation_clears_persisted_mapping(tmp_path):
+    camera = CameraSpec('local', 'source', source_key='canal')
+    db = tmp_path / 'results.sqlite3'
+    responses = iter([Response(camera_id=9), Response(status=401)])
+    registrar = CameraRegistrar([camera], 'https://backend.example', 'a' * 40,
+                                mapping_database=db, post=lambda *a, **k: next(responses))
+    registrar.update_once({'local': Reader()})
+    registrar.update_once({'local': Reader()})
+    assert CameraRegistrar([camera], 'https://backend.example', 'a' * 40, mapping_database=db).camera_id('local') is None
 
 
 def test_revoked_credential_clears_cached_associations():

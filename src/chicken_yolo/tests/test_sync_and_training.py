@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import sys
 from types import SimpleNamespace
 
@@ -131,6 +132,25 @@ def test_drain_tries_each_record_once_so_rejections_do_not_block_newer_ones(tmp_
     )
     assert len(seen) == len(set(seen)) == 2
     assert result["accepted"] == 1 and result["pending"] == 1 and result["rejected_count"] == 1
+
+
+def test_drain_resumes_after_five_rejected_batches_and_retries_them_after_wrap(tmp_path):
+    database = tmp_path / 'results.sqlite3'
+    with sqlite3.connect(database) as connection:
+        connection.execute('CREATE TABLE analyses (analise_id TEXT PRIMARY KEY, payload TEXT, processado_em TEXT)')
+        connection.executemany('INSERT INTO analyses VALUES (?, ?, ?)',
+            [(f'{i:04d}', json.dumps({'analise_id': f'{i:04d}'}), f'{i:04d}') for i in range(501)])
+    seen = []
+    def post(url, **kwargs):
+        ids = [item['analise_id'] for item in kwargs['json']['analyses']]
+        seen.extend(ids)
+        return reply([item for item in ids if item == '0500'])
+    first = drain_pending(database, 'https://example.test/results', batch_size=100, post=post)
+    assert first['sent'] == 500 and first['accepted'] == 0
+    second = drain_pending(database, 'https://example.test/results', batch_size=100, post=post)
+    assert second['accepted'] == 1 and seen[500] == '0500'
+    third = drain_pending(database, 'https://example.test/results', batch_size=100, post=post)
+    assert third['sent'] == 500 and seen[501] == '0000'
 
 
 def test_offline_failure_preserves_pending_records(tmp_path, frame):

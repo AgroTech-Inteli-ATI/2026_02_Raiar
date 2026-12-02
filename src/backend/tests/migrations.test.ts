@@ -127,3 +127,19 @@ test('hash de credencial do Raspberry não fica acessível aos papéis públicos
     assert.deepEqual(rows[0],{anon:false,authenticated:false});
   } finally {await db.close();}
 });
+
+test('histórico de atividade é restrito e a função de registro usa privilégios controlados', async () => {
+  const db=testDatabase();
+  try {
+    await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA backend_internal;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA backend_internal GRANT ALL ON TABLES TO anon, authenticated;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA backend_internal GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;`);
+    await migrate(db);
+    const {rows}=await db.query(`SELECT
+      has_table_privilege('anon','backend_internal.camera_activation_period','SELECT') AS anon_select,
+      has_table_privilege('authenticated','backend_internal.camera_activation_period','SELECT') AS authenticated_select,
+      has_table_privilege('service_role','backend_internal.camera_activation_period','SELECT') AS service_select,
+      has_function_privilege('anon','backend_internal.record_camera_activation()','EXECUTE') AS anon_exec`);
+    assert.deepEqual(rows[0],{anon_select:false,authenticated_select:false,service_select:true,anon_exec:false});
+  } finally {await db.close();}
+});

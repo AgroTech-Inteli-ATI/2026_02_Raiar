@@ -8,7 +8,7 @@ import {parseMapConfig, spatialObservation, type MapPlan, type MapPlans} from '.
 
 type Frame = {
   id: number; name: string | null; captured_at: string | null;
-  status: string | null; visible_birds: number | null; spatial: unknown;
+  status: string | null; visible_birds: number | null; spatial: unknown; after_config: boolean;
 };
 type Snapshot = {anchor: string | null; times: string[]; frames: Frame[]};
 type CameraState = 'observed' | 'missing' | 'uncalibrated' | 'invalid';
@@ -25,7 +25,8 @@ const snapshotSql = `WITH recent AS (
 SELECT jsonb_build_object('anchor', anchor.moment,
   'times', COALESCE((SELECT jsonb_agg(captured_at ORDER BY captured_at DESC) FROM recent), '[]'::jsonb),
   'frames', COALESCE((SELECT jsonb_agg(to_jsonb(frame) ORDER BY frame.id) FROM (
-    SELECT c.id, c.name, a.captured_at, a.status, a.visible_birds, a.spatial
+    SELECT c.id, c.name, a.captured_at, a.status, a.visible_birds, a.spatial,
+      NOT EXISTS (SELECT 1 FROM public.aviary_map_config m WHERE m.aviary_id=$1 AND a.captured_at < m.updated_at) AS after_config
     FROM public.camera c LEFT JOIN LATERAL (
       SELECT captured_at, status, visible_birds, payload->'espacial' AS spatial
       FROM public.analysis WHERE aviary_id = $1 AND camera_id = c.id
@@ -46,7 +47,9 @@ function compose(plan: MapPlan | undefined, snapshot: Snapshot) {
     const info = (status: CameraState) => ({id: frame.id, name: frame.name, captured_at: frame.captured_at, status});
     if (!frame.captured_at) return info('missing');
     if (frame.status !== 'valido') return info('invalid');
+    if (!frame.after_config) return info('uncalibrated');
     if (!plan || frame.spatial == null) return info('uncalibrated');
+    if (plan.uncalibrated_cameras?.includes(frame.id)) return info('uncalibrated');
     // Também verifica registros legados, que podem ter sido enviados diretamente à função SQL.
     const parsed = spatialObservation.safeParse(frame.spatial);
     if (!parsed.success || parsed.data.pontos.length !== frame.visible_birds) return info('invalid');

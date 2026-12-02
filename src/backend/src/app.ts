@@ -254,10 +254,14 @@ export function buildApp(options: AppOptions) {
     const {id}=pathId.parse(request.params);
     return db.transaction(async tx=>{
       const {rows}=await tx.query(`SELECT c.id,c.name,c.model,c.aviary_id,s.id AS source_id,s.raspberry_id,s.source_key,s.label,s.origin
-        FROM public.camera c JOIN public.camera_source s ON s.camera_id=c.id
-        WHERE c.id=$1 AND c.active=true FOR UPDATE OF c,s`,[id]);
+        FROM public.camera c LEFT JOIN public.camera_source s ON s.camera_id=c.id
+        WHERE c.id=$1 AND c.active=true FOR UPDATE OF c`,[id]);
       const camera=rows[0];
       if(!camera)throw new ApiError(404,'not_found','Camera associada nao encontrada.');
+      if(camera.source_id){
+        const locked=await tx.query('SELECT id FROM public.camera_source WHERE id=$1 AND camera_id=$2 FOR UPDATE',[camera.source_id,id]);
+        if(!locked.rows[0])throw new ApiError(409,'camera_unavailable','A fonte da camera mudou.');
+      }
       const stored=await tx.query('SELECT config FROM public.aviary_map_config WHERE aviary_id=$1 FOR UPDATE',[camera.aviary_id]);
       const fallback=mapPlans.get(Number(camera.aviary_id));
       const config=(stored.rows[0]?.config ?? (fallback ? {...fallback,cameras:fallback.cameras.map(({project:_project,...item})=>item)} : null)) as {cameras:{camera_id:number}[];[key:string]:unknown} | null;
@@ -266,29 +270,33 @@ export function buildApp(options: AppOptions) {
         await tx.query(`INSERT INTO public.aviary_map_config (aviary_id,config) VALUES ($1,$2::jsonb)
           ON CONFLICT (aviary_id) DO UPDATE SET config=EXCLUDED.config,updated_at=now()`,[camera.aviary_id,JSON.stringify(updated)]);
       }
-      await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=$2,model=$3 WHERE id=$1',[camera.source_id,camera.name,camera.model]);
+      if(camera.source_id)await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=$2,model=$3 WHERE id=$1',[camera.source_id,camera.name,camera.model]);
       await tx.query('UPDATE public.camera SET active=false WHERE id=$1',[id]);
       await tx.query(`INSERT INTO backend_internal.detached_camera_source (camera_id,source_id,config_entry) VALUES ($1,$2,$3::jsonb)
         ON CONFLICT (camera_id) DO UPDATE SET source_id=EXCLUDED.source_id,config_entry=EXCLUDED.config_entry`,
         [id,camera.source_id,JSON.stringify(config?.cameras.find(item=>item.camera_id===id) ?? null)]);
-      return {source:{id:camera.source_id,raspberry_id:camera.raspberry_id,source_key:camera.source_key,label:camera.name ?? camera.label,model:camera.model,origin:camera.origin}};
+      return {source:camera.source_id ? {id:camera.source_id,raspberry_id:camera.raspberry_id,source_key:camera.source_key,label:camera.name ?? camera.label,model:camera.model,origin:camera.origin} : null};
     });
   });
 
   app.post('/cameras/:id/restore', async request => {
     if (identities.get(request)?.role !== 'gestor') throw new ApiError(403,'forbidden','Seu perfil nao permite alterar o mapa.');
     const {id}=pathId.parse(request.params);
-    const {source_id}=z.strictObject({source_id:z.number().int().positive()}).parse(request.body);
+    const {source_id}=z.strictObject({source_id:z.number().int().positive().nullable()}).parse(request.body);
     return db.transaction(async tx=>{
       const {rows}=await tx.query(`SELECT c.active,c.aviary_id,s.camera_id,a.map_hidden,d.config_entry FROM public.camera c
         JOIN backend_internal.detached_camera_source d ON d.camera_id=c.id
-        JOIN public.camera_source s ON s.id=d.source_id
+        LEFT JOIN public.camera_source s ON s.id=d.source_id
         JOIN public.aviary a ON a.id=c.aviary_id
-        WHERE c.id=$1 AND s.id=$2 FOR UPDATE OF c,s,a`,[id,source_id]);
+        WHERE c.id=$1 AND d.source_id IS NOT DISTINCT FROM $2 FOR UPDATE OF c,a`,[id,source_id]);
       if(!rows[0])throw new ApiError(404,'not_found','Associacao original nao encontrada.');
       if(rows[0].active || rows[0].camera_id || rows[0].map_hidden)throw new ApiError(409,'camera_unavailable','A camera ou o aviario mudou. Nao foi possivel restaurar.');
-      await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[id,source_id]);
-      await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[id,source_id]);
+      if(source_id){
+        const locked=await tx.query('SELECT camera_id FROM public.camera_source WHERE id=$1 FOR UPDATE',[source_id]);
+        if(!locked.rows[0] || locked.rows[0].camera_id)throw new ApiError(409,'camera_unavailable','A fonte da camera mudou.');
+        await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[id,source_id]);
+        await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[id,source_id]);
+      }else await tx.query('UPDATE public.camera SET active=true WHERE id=$1',[id]);
       if(rows[0].config_entry){
         const stored=await tx.query('SELECT config FROM public.aviary_map_config WHERE aviary_id=$1 FOR UPDATE',[rows[0].aviary_id]);
         const config=stored.rows[0]?.config as {cameras:{camera_id:number}[];[key:string]:unknown} | undefined;
@@ -310,22 +318,27 @@ export function buildApp(options: AppOptions) {
       if(!visible){
         const cameras=await tx.query(`SELECT c.id,s.id AS source_id FROM public.camera c LEFT JOIN public.camera_source s ON s.camera_id=c.id
           WHERE c.aviary_id=$1 AND c.active=true FOR UPDATE OF c`,[id]);
-        if(cameras.rows.some(row=>!row.source_id))throw new ApiError(409,'camera_unavailable','Uma camera nao possui fonte associada.');
         for(const camera of cameras.rows){
-          const source=await tx.query('SELECT id FROM public.camera_source WHERE id=$1 AND camera_id=$2 FOR UPDATE',[camera.source_id,camera.id]);
-          if(!source.rows[0])throw new ApiError(409,'camera_unavailable','A fonte da camera mudou.');
+          if(camera.source_id){
+            const source=await tx.query('SELECT id FROM public.camera_source WHERE id=$1 AND camera_id=$2 FOR UPDATE',[camera.source_id,camera.id]);
+            if(!source.rows[0])throw new ApiError(409,'camera_unavailable','A fonte da camera mudou.');
+          }
           await tx.query('INSERT INTO backend_internal.hidden_aviary_camera (aviary_id,camera_id,source_id) VALUES ($1,$2,$3)',[id,camera.id,camera.source_id]);
-          await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=c.name,model=c.model FROM public.camera c WHERE public.camera_source.id=$1 AND public.camera_source.camera_id=$2 AND c.id=$2',[camera.source_id,camera.id]);
+          if(camera.source_id)await tx.query('UPDATE public.camera_source SET camera_id=NULL,custom_name=c.name,model=c.model FROM public.camera c WHERE public.camera_source.id=$1 AND public.camera_source.camera_id=$2 AND c.id=$2',[camera.source_id,camera.id]);
           await tx.query('UPDATE public.camera SET active=false WHERE id=$1',[camera.id]);
         }
       }else{
         const cameras=await tx.query(`SELECT h.camera_id,h.source_id,c.active,s.camera_id AS assigned FROM backend_internal.hidden_aviary_camera h
-          JOIN public.camera c ON c.id=h.camera_id JOIN public.camera_source s ON s.id=h.source_id
-          WHERE h.aviary_id=$1 FOR UPDATE OF c,s`,[id]);
+          JOIN public.camera c ON c.id=h.camera_id LEFT JOIN public.camera_source s ON s.id=h.source_id
+          WHERE h.aviary_id=$1 FOR UPDATE OF c`,[id]);
         if(cameras.rows.some(camera=>camera.active || camera.assigned))throw new ApiError(409,'camera_unavailable','Uma fonte ja foi associada a outra camera.');
         for(const camera of cameras.rows){
-          await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[camera.camera_id,camera.source_id]);
-          await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[camera.camera_id,camera.source_id]);
+          if(camera.source_id){
+            const locked=await tx.query('SELECT camera_id FROM public.camera_source WHERE id=$1 FOR UPDATE',[camera.source_id]);
+            if(!locked.rows[0] || locked.rows[0].camera_id)throw new ApiError(409,'camera_unavailable','Uma fonte ja foi associada a outra camera.');
+            await tx.query('UPDATE public.camera SET active=true,name=COALESCE(s.custom_name,s.label),model=s.model FROM public.camera_source s WHERE public.camera.id=$1 AND s.id=$2',[camera.camera_id,camera.source_id]);
+            await tx.query('UPDATE public.camera_source SET camera_id=$1 WHERE id=$2',[camera.camera_id,camera.source_id]);
+          }else await tx.query('UPDATE public.camera SET active=true WHERE id=$1',[camera.camera_id]);
         }
         await tx.query('DELETE FROM backend_internal.hidden_aviary_camera WHERE aviary_id=$1',[id]);
       }
@@ -388,7 +401,7 @@ export function buildApp(options: AppOptions) {
     }
     values.push(limit + 1, offset);
     const result = await db.query(`SELECT a.id, a.camera_id, a.aviary_id, a.lot_id,
-      a.lot_assignment_id, a.lot_association_status, a.frame_id,
+      a.lot_assignment_id, a.lot_association_status, a.camera_activation_status, a.frame_id,
       a.captured_at, a.processed_at, a.received_at, a.status, a.status_reason,
       a.visible_birds, a.assigned_total, a.unassigned_birds, a.model_version,
       COALESCE((SELECT jsonb_agg(jsonb_build_object('level_id', l.level_id,
@@ -432,9 +445,14 @@ export function buildApp(options: AppOptions) {
     if (!aviary.rows[0]) throw new ApiError(404, 'not_found', 'Aviario nao encontrado.');
     const cameras = await db.query('SELECT id FROM public.camera WHERE aviary_id=$1 AND active=true', [id]);
     const ids = new Set(cameras.rows.map(row=>Number(row.id)));
-    if (plan.cameras.some(camera=>!ids.has(camera.camera_id))) throw new ApiError(422, 'invalid_data', 'A camera nao pertence a este aviario.');
+    const layoutIds=plan.layout?.cameras?.map(camera=>camera.camera_id) ?? [];
+    if (new Set(layoutIds).size!==layoutIds.length || plan.cameras.some(camera=>!ids.has(camera.camera_id)) ||
+      layoutIds.some(cameraId=>!ids.has(cameraId)) || plan.uncalibrated_cameras?.some(cameraId=>!ids.has(cameraId)))
+      throw new ApiError(422, 'invalid_data', 'A camera nao pertence a este aviario.');
     await db.query(`INSERT INTO public.aviary_map_config (aviary_id,config) VALUES ($1,$2::jsonb)
-      ON CONFLICT (aviary_id) DO UPDATE SET config=EXCLUDED.config,updated_at=now()`, [id, JSON.stringify(request.body)]);
+      ON CONFLICT (aviary_id) DO UPDATE SET config=EXCLUDED.config,
+      updated_at=CASE WHEN (public.aviary_map_config.config - 'layout' - 'uncalibrated_cameras') IS DISTINCT FROM (EXCLUDED.config - 'layout' - 'uncalibrated_cameras')
+        THEN now() ELSE public.aviary_map_config.updated_at END`, [id, JSON.stringify(request.body)]);
     return {status:'ok'};
   });
   registerSpatialMap(app, db, mapPlans);

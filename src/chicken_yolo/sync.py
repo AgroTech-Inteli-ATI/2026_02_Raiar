@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -37,6 +38,8 @@ def sync_pending(
     post=None,
     max_batch_bytes: int = MAX_BATCH_BYTES,
     skip: set[str] | None = None,
+    after: tuple[str, str] | None = None,
+    cursor_key: str | None = None,
 ) -> dict:
     """Enviar um lote. IDs em `skip` ficam fora deste envio, e os enviados são somados a ele."""
     parsed = urlparse(url)
@@ -57,11 +60,15 @@ def sync_pending(
     with sqlite3.connect(database) as connection:
         connection.execute("""CREATE TABLE IF NOT EXISTS sync_receipts (
             analise_id TEXT PRIMARY KEY, synced_at TEXT NOT NULL)""")
+        if cursor_key:
+            connection.execute("""CREATE TABLE IF NOT EXISTS sync_cursors (
+                destination TEXT PRIMARY KEY, processado_em TEXT NOT NULL, analise_id TEXT NOT NULL)""")
         rows = connection.execute(
-            """SELECT a.analise_id, a.payload FROM analyses a
+            """SELECT a.analise_id, a.payload, a.processado_em FROM analyses a
             LEFT JOIN sync_receipts s ON a.analise_id = s.analise_id
-            WHERE s.analise_id IS NULL ORDER BY a.processado_em, a.analise_id LIMIT ?""",
-            (batch_size + len(skip or ()),),
+            WHERE s.analise_id IS NULL AND (? IS NULL OR (a.processado_em, a.analise_id) > (?, ?))
+            ORDER BY a.processado_em, a.analise_id LIMIT ?""",
+            (after[0] if after else None, *(after or (None, None)), batch_size + len(skip or ())),
         ).fetchall()
         rows = [row for row in rows if row[0] not in (skip or ())][:batch_size]
         rows, analyses = _fit_bytes(rows, max_batch_bytes)
@@ -93,10 +100,17 @@ def sync_pending(
                 "INSERT OR IGNORE INTO sync_receipts VALUES (?, ?)",
                 [(value, utc_now()) for value in accepted],
             )
+            if cursor_key:
+                connection.execute("""INSERT INTO sync_cursors(destination, processado_em, analise_id)
+                    VALUES (?, ?, ?) ON CONFLICT(destination) DO UPDATE SET
+                    processado_em=excluded.processado_em, analise_id=excluded.analise_id""",
+                    (cursor_key, rows[-1][2], rows[-1][0]))
         pending = connection.execute("""SELECT count(*) FROM analyses a
             LEFT JOIN sync_receipts s ON a.analise_id = s.analise_id
             WHERE s.analise_id IS NULL""").fetchone()[0]
     result = {"sent": len(rows), "accepted": len(accepted), "pending": pending}
+    if cursor_key and rows:
+        result["_cursor"] = (rows[-1][2], rows[-1][0])
     if rejected:
         # O servidor recusou itens (por exemplo, câmera não cadastrada); o motivo vem aqui
         # porque o nó os mantém pendentes e só o servidor sabe por que recusou.
@@ -118,16 +132,26 @@ def drain_pending(
     Cada análise é tentada uma vez por ciclo, então as recusadas não seguram as mais novas.
     Falhas de rede ou HTTP interrompem o ciclo; o que já foi confirmado permanece confirmado.
     """
-    attempted: set[str] = set()
+    if not database.is_file():
+        raise FileNotFoundError("Histórico local não encontrado.")
+    cursor_key = sha256(url.encode('utf-8')).hexdigest()
+    with sqlite3.connect(database) as connection:
+        connection.execute("""CREATE TABLE IF NOT EXISTS sync_cursors (
+            destination TEXT PRIMARY KEY, processado_em TEXT NOT NULL, analise_id TEXT NOT NULL)""")
+        cursor = connection.execute('SELECT processado_em, analise_id FROM sync_cursors WHERE destination=?',
+                                    (cursor_key,)).fetchone()
     total = {"sent": 0, "accepted": 0, "pending": 0, "batches": 0}
     rejected, rejected_count, fruitless = [], 0, 0
     while fruitless < MAX_FRUITLESS_BATCHES:
         result = sync_pending(
-            database, url, token, batch_size, post, max_batch_bytes, skip=attempted
+            database, url, token, batch_size, post, max_batch_bytes, after=cursor, cursor_key=cursor_key
         )
         total["pending"] = result["pending"]
         if not result["sent"]:
+            with sqlite3.connect(database) as connection:
+                connection.execute('DELETE FROM sync_cursors WHERE destination=?', (cursor_key,))
             break
+        cursor = result["_cursor"]
         total["sent"] += result["sent"]
         total["accepted"] += result["accepted"]
         total["batches"] += 1
@@ -135,6 +159,8 @@ def drain_pending(
         rejected.extend(result.get("rejected", []))
         fruitless = 0 if result["accepted"] else fruitless + 1
         if not result["pending"]:
+            with sqlite3.connect(database) as connection:
+                connection.execute('DELETE FROM sync_cursors WHERE destination=?', (cursor_key,))
             break
     if rejected_count:
         total["rejected_count"] = rejected_count
