@@ -13,6 +13,7 @@ function selectTab(name: string) {
 describe('painel em modo demonstrativo', () => {
   beforeEach(() => {
     cleanup();
+    window.history.replaceState(null, '', window.location.pathname);
     document.body.replaceChildren();
     vi.resetModules();
     vi.unstubAllEnvs();

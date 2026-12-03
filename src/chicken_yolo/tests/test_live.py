@@ -220,3 +220,28 @@ def test_each_camera_can_carry_its_own_zones_file():
         {"RAIAR_CAMERA_SOURCE": "x", "RAIAR_LOTE_ID": "", "RAIAR_ZONES": "config/z.yaml"}
     )[0]
     assert env.lote_id is None and env.zones == "config/z.yaml"
+
+
+def test_calibration_is_explicit_and_camera_specific():
+    rows = [{"id": 1, "source": "a", "calibracao_id": "planta-c1-v2"}, {"id": 2, "source": "b"}]
+    assert [c.calibracao_id for c in parse_cameras({"cameras": rows})] == ["planta-c1-v2", None]
+    env = {"RAIAR_CAMERA_SOURCE": "0", "RAIAR_CALIBRACAO_ID": "planta-c1-v2"}
+    assert cameras_from_env(env)[0].calibracao_id == "planta-c1-v2"
+    for invalid in (True, " ", "sobrou espaço ", "a" * 129):
+        with pytest.raises(ValueError, match="calibracao_id"):
+            parse_cameras({"cameras": [dict(rows[0], calibracao_id=invalid)]})
+
+
+def test_capture_time_comes_from_reader_before_processing(monkeypatch):
+    received = "2026-01-02T09:00:00+00:00"
+    later = "2026-01-02T09:30:00+00:00"
+    monkeypatch.setattr(
+        "chicken_yolo.live.utc_now",
+        lambda: later if threading.current_thread() == threading.main_thread() else received,
+    )
+    seen = []
+    run_cameras(
+        [CameraSpec("1", "test")], seen.append, threading.Event(), max_frames=1,
+        opener=lambda source: FakeCapture([image()]), backoff_start=.01,
+    )
+    assert seen[0].metadata["capturado_em"] == received

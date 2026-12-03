@@ -44,6 +44,18 @@ export async function getJson<T>(path: string): Promise<T> {
   }
 }
 
+export async function writeJson<T>(path: string, body: unknown, method: 'POST'|'PUT'|'PATCH' = 'POST'): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), {method, headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+  } catch { throw new ApiRequestError('Não foi possível conectar ao monitoramento.', 'network'); }
+  if (!response.ok) {
+    const data = await response.json().catch(()=>null) as {error?:{message?:string}} | null;
+    throw new ApiRequestError(data?.error?.message || 'Não foi possível salvar as informações.', 'request', response.status);
+  }
+  return response.json() as Promise<T>;
+}
+
 type Page<T> = {data: T[]; pagination: {limit: number; offset: number; has_more: boolean}};
 
 export async function getAllPages<T>(path: string): Promise<T[]> {
@@ -52,7 +64,7 @@ export async function getAllPages<T>(path: string): Promise<T[]> {
   let offset = 0;
 
   while (true) {
-    const page = await getJson<Page<T>>(`${path}?limit=${pageSize}&offset=${offset}`);
+    const page = await getJson<Page<T>>(`${path}${path.includes('?') ? '&' : '?'}limit=${pageSize}&offset=${offset}`);
     if (!page || !Array.isArray(page.data) || !page.pagination || typeof page.pagination.has_more !== 'boolean') {
       throw new ApiRequestError('O serviço enviou uma lista em formato inesperado.', 'request');
     }

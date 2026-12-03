@@ -1,20 +1,22 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+﻿import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {listAlerts, type AlertRecord} from './services/alertsRepository';
 import {isApiConfigured} from './services/apiClient';
 import {checkApiHealth, listAviaries, listCameras, type AviaryRecord, type CameraRecord} from './services/dashboardRepository';
 import {AlertsTab, AviaryMapTab, ConfigurationTab, ConnectionStatus} from './components/DashboardComponents';
+import AviaryMap from './components/AviaryMap';
+import CameraSettings from './components/CameraSettings';
 import styles from './styles/dashboard.module.css';
 
 type TabName = 'alerts' | 'configuration' | 'map';
-const tabs: {id: TabName; label: string}[] = [
-  {id: 'alerts', label: 'Alertas'},
-  {id: 'configuration', label: 'Configuração'},
-  {id: 'map', label: 'Mapa do aviário'},
+const tabs: {id: TabName; label: string; hash: string}[] = [
+  {id: 'alerts', label: 'Alertas', hash: '#alertas'},
+  {id: 'configuration', label: 'Configuração', hash: '#configuracao'},
+  {id: 'map', label: 'Mapa do aviário', hash: '#mapa'},
 ];
 const exampleCameras: CameraRecord[] = [1, 2, 3].map((id) => ({id, name: null, raspberry_id: id, aviary_id: 1, active: true}));
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<TabName>('alerts');
+  const [activeTab, setActiveTab] = useState<TabName>(() => tabs.find((tab) => tab.hash === window.location.hash)?.id ?? 'alerts');
   const [alerts, setAlerts] = useState<AlertRecord[]>([]);
   const [alertsFiltersAppliedByApi, setAlertsFiltersAppliedByApi] = useState(false);
   const [isDemoData, setIsDemoData] = useState(true);
@@ -30,6 +32,12 @@ export default function DashboardPage() {
   const [dateFilter, setDateFilter] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    const syncTab = () => setActiveTab(tabs.find((tab) => tab.hash === window.location.hash)?.id ?? 'alerts');
+    window.addEventListener('hashchange', syncTab);
+    return () => window.removeEventListener('hashchange', syncTab);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -100,7 +108,9 @@ export default function DashboardPage() {
     if (event.key === 'End') nextIndex = tabs.length - 1;
     if (nextIndex !== undefined) {
       event.preventDefault();
-      setActiveTab(tabs[nextIndex].id);
+      const nextTab = tabs[nextIndex];
+      setActiveTab(nextTab.id);
+      window.location.hash = nextTab.hash;
       tabRefs.current[nextIndex]?.focus();
     }
   }
@@ -117,11 +127,11 @@ export default function DashboardPage() {
       <section className={styles.content} id="inicio">
         <div className={styles.pageIntro}><div><p className={styles.eyebrow}>{pageIntro.eyebrow}</p><h1>{pageIntro.title}</h1><p className={styles.introCopy}>{pageIntro.copy}</p></div></div>
         <div className={styles.tabs} role="tablist" aria-label="Seções do painel">
-          {tabs.map((tab, index) => <button key={tab.id} ref={(element) => {tabRefs.current[index] = element;}} id={`tab-${tab.id}`} className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={activeTab === tab.id ? `panel-${tab.id}` : undefined} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => moveTab(event, index)}>{tab.label}</button>)}
+          {tabs.map((tab, index) => <button key={tab.id} ref={(element) => {tabRefs.current[index] = element;}} id={`tab-${tab.id}`} className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={activeTab === tab.id ? `panel-${tab.id}` : undefined} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => {setActiveTab(tab.id); window.location.hash = tab.hash;}} onKeyDown={(event) => moveTab(event, index)}>{tab.label}</button>)}
         </div>
         {activeTab === 'alerts' && <AlertsTab alerts={visibleAlerts} cameras={cameras} aviaries={aviaries} isDemoData={isDemoData} demoNotice={demoNotice} loading={loading} errorMessage={errorMessage} cameraLoadError={cameraLoadError} cameraFilter={cameraFilter} dateFilter={dateFilter} onCameraFilter={setCameraFilter} onDateFilter={setDateFilter} onClearFilters={() => {setCameraFilter('all'); setDateFilter('');}} onRetry={() => setReloadKey((current) => current + 1)} />}
-        {activeTab === 'configuration' && <ConfigurationTab cameras={cameras} aviaries={aviaries} loading={loading} errorMessage={cameraLoadError} isApiConfigured={isApiConfigured} onRetry={() => setReloadKey((current) => current + 1)} />}
-        {activeTab === 'map' && <AviaryMapTab cameras={cameras} aviaries={aviaries} cameraError={cameraLoadError} onRetry={() => setReloadKey((current) => current + 1)} />}
+        {activeTab === 'configuration' && <><CameraSettings onSaved={() => setReloadKey((current) => current + 1)} /><ConfigurationTab cameras={cameras} aviaries={aviaries} loading={loading} errorMessage={cameraLoadError} isApiConfigured={isApiConfigured} onRetry={() => setReloadKey((current) => current + 1)} /></>}
+        {activeTab === 'map' && <><AviaryMap /><AviaryMapTab cameras={cameras} aviaries={aviaries} cameraError={cameraLoadError} onRetry={() => setReloadKey((current) => current + 1)} /></>}
         <footer className={styles.pageFooter}><span>Raiar Orgânicos</span><span>Informação para acompanhar o cuidado com as aves.</span></footer>
       </section>
     </main>

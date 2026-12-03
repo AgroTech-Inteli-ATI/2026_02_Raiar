@@ -78,6 +78,14 @@ Os filtros por câmera e data são enviados à API como `camera_id`, `from` e `t
 
 O contrato esperado para `GET /alerts` aceita `camera_id`, `aviary_id`, `from`, `to`, `limit` e `offset`, e retorna `{ "data": [...], "pagination": { "limit": 100, "offset": 0, "has_more": false } }`. Também são aceitas respostas legadas no formato `{ "alerts": [...] }`. Cada item contém `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`. O backend atual não registra `GET /alerts`; até a rota estar disponível, a interface conserva os exemplos e mostra o aviso correspondente.
 
+### Mapa espacial
+
+Na aba **Mapa do aviário**, o painel consulta `GET /aviaries/:id/spatial-map`. O horário escolhido vale para todo o aviário. Cada célula usa as posições de uma câmera calibrada e a camada de cobertura informa quantas câmeras válidas observaram a região. Os estados de cada câmera aparecem abaixo da planta. A configuração da projeção está no [README do backend](../backend/README.md).
+
+Para testar o fluxo local com dados sintéticos, instale as dependências dos dois pacotes Node e as dependências Python de captura (`numpy`, `opencv-python`, `PyYAML` e `requests`). Da raiz do repositório, execute `npm run map:bench --prefix src/backend -- --serve` e abra `http://127.0.0.1:4180/#mapa`. Pode indicar o executável Python da sua venv em `PYTHON`. A bancada usa o pipeline Python, fila SQLite, backend HTTP e banco PostgreSQL embarcado em memória com as migrações do produto. Ctrl+C encerra a sessão. O mesmo comando sem `-- --serve` executa somente a verificação.
+
+Sem API configurada, a aba abre uma demonstração com três capturas fictícias em uma planta estimada de 64 × 12 m. O horário escolhido vale para todas as câmeras. É possível consultar a distribuição das aves, a cobertura de cada ponto e ampliar a planta. No exemplo das 09:30, a câmera C4 está sem imagem e a C3 continua cobrindo a área compartilhada. Para revisar, abra `http://127.0.0.1:4173/#mapa`.
+
 ### Configuração
 
 Com a API configurada, a lista consulta `GET /cameras` e `GET /aviaries`, incluindo todas as páginas. Os nomes, os aviários e os estados ativo ou inativo vêm do backend. Sem API, mostra câmeras de exemplo. Cada cartão apresenta uma caixa para incluir a câmera no acompanhamento visual.

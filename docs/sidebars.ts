@@ -15,6 +15,7 @@ const sidebars: SidebarsConfig = {
         'painel/testes-e-qualidade', 'painel/limitacoes-e-pendencias',
       ],
     },
+    'mapa-cameras',
     {
       type: 'category', label: 'Referência técnica',
       link: {type: 'generated-index', slug: '/guia/referencia', description: 'Procedimentos, contratos e reprodução dos experimentos para a equipe técnica.'},
