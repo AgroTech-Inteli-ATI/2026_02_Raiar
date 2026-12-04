@@ -1,0 +1,31 @@
+{
+  "resolucao": [1920, 888],
+  "altura_apoio": 240,
+  "intervalo": 24,
+  "referencias": [
+    {
+      "imagem": "sintetico-02",
+      "rotulo": 1,
+      "caixa_xyxy_normalizada": [0.475, 0.625, 0.607, 0.765]
+    },
+    {
+      "imagem": "original",
+      "rotulo": 0,
+      "caixa_xyxy_normalizada": [0.145, 0.62, 0.32, 0.86]
+    }
+  ],
+  "variantes": [
+    {"id": "aves", "texto": "chicks", "referencias": []},
+    {"id": "grupos", "texto": "cluster of chicks", "referencias": []},
+    {"id": "proximas", "texto": "huddled chicks", "referencias": []},
+    {"id": "pilha", "texto": "pile of chicks", "referencias": []},
+    {"id": "sobrepostas", "texto": "overlapping chicks", "referencias": []},
+    {"id": "visual-positivo", "texto": null, "referencias": [0]},
+    {"id": "visual-contraste", "texto": null, "referencias": [0, 1]},
+    {
+      "id": "texto-visual",
+      "texto": "huddled chicks",
+      "referencias": [0, 1]
+    }
+  ]
+}

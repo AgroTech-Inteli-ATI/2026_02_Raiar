@@ -1,0 +1,47 @@
+{
+  "versao": "delimitacao-atividade-v1",
+  "estado": "experimental_calibrado_em_120s; sem_validacao_independente",
+  "limiar_semantico": 0.5,
+  "distancia_relativa_minima": 0.15,
+  "area_minima_fracao_quadro": 0.0025,
+  "fracao_pico_interior": 0.6,
+  "area_interior_minima_relativa": 0.02,
+  "uniao_interiores_relativa": 0.25,
+  "area_fragmento_relativa_janela": 0.07,
+  "expansao_relativa": 0.65,
+  "fechamento_px_em_1920": 15,
+  "variacao_minima": 8,
+  "fechamento_ativo_px_em_1920": 5,
+  "area_ativa_minima_fracao_quadro": 0.0025,
+  "politica_niveis": "medio_provisorio",
+  "contexto": {
+    "duracao_s": 12,
+    "amostras": 41,
+    "alinhamento": "centralizado_offline"
+  },
+  "referencias": "referencias-concentracao-cam7.json",
+  "limites": [
+    "As dimensões da janela compacta foram calibradas com um único recorte aprovado em 120s; não é teste independente.",
+    "A geometria inicial é espacial. O refinamento opcional das propostas verticais alongadas usa atividade temporal para escolher o centro.",
+    "Somente propostas já detectadas são refinadas; atividade pode favorecer um subgrupo mais ativo dentro de uma região maior.",
+    "Grupos parados ou com pouca variação podem ser omitidos. Mudanças de iluminação e movimento da câmera afetam a medida.",
+    "O refinamento exige cobertura semântica e atividade local; se não houver evidência suficiente, preserva a proposta inicial.",
+    "As janelas finais têm proporção calibrada e podem cortar grupos com outro formato ou tamanho.",
+    "A classe médio é provisória e não há regra validada para alto ou confirmação de sobreposição física.",
+    "O contexto de vídeo continua offline: seis segundos antes e seis depois do instante analisado."
+  ],
+  "refinamento_atividade": {
+    "alongamento_vertical_minimo": 1.5,
+    "largura_relativa_janela": 1.1019283746556474,
+    "altura_relativa_janela": 1.3774104683195594,
+    "sigma_fracao_janela": 0.3333333333333333,
+    "quantil_corte_variacao": 0.95,
+    "cobertura_semantica_minima": 0.4,
+    "area_ativa_minima_relativa_janela": 0.07,
+    "calibracao": {
+      "referencia": "referencias-concentracao-cam7.json:revisao_delimitacao_espacial_v3.proposta_manual_caixa_2",
+      "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "uso": "dimensões relativas à perspectiva; o detector não lê coordenadas nem IDs de referência"
+    }
+  }
+}
