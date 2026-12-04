@@ -1,0 +1,35 @@
+---
+title: Testes e qualidade
+description: Comandos, cobertura automatizada, acessibilidade e limites da verificação visual.
+---
+
+# Testes e qualidade
+
+Execute os comandos na pasta `src/frontend`, com as dependências instaladas:
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+```
+
+## Cobertura automatizada
+
+Os testes em `src/frontend/src/tests/alertsRepository.test.ts` verificam formatos de resposta, paginação, envio de filtros, contingência para 404, erros de autenticação e falhas de rede. Os testes em `dashboard.test.tsx` cobrem navegação por teclado entre abas, filtros, estados de conexão, modo demonstrativo, erros, preferência local, cartões de métricas, dados desatualizados e grade esquemática.
+
+O build também executa a verificação TypeScript antes de gerar os arquivos estáticos. Os testes usam Vitest e Testing Library com jsdom; não substituem a conferência em navegadores e dispositivos reais.
+
+## Acessibilidade e contraste
+
+O código oferece rótulos de formulário, nomes acessíveis para listas e abas, estados anunciados por leitores de tela, foco visível e navegação por setas, Home e End na lista de abas. Explicações de métricas usam o elemento nativo `details` e controles de formulário associados a rótulos.
+
+Os seguintes contrastes foram calculados a partir dos valores e transparências definidos nos tokens, usando a composição sRGB sobre os fundos indicados:
+
+| Texto e fundo | Contraste calculado |
+| --- | ---: |
+| Azul `#254d69` sobre branco | 8,96:1 |
+| Azul `#254d69` sobre creme `#fffcf5` | 8,74:1 |
+| Texto atenuado sobre branco | 4,94:1 |
+| Texto atenuado sobre creme | 4,83:1 |
+
+Esses cálculos cobrem os pares listados, não todos os estados, tamanhos, transparências compostas, imagens ou combinações possíveis. A interface não foi verificada visualmente em diferentes navegadores, leitores de tela ou dispositivos nesta documentação.

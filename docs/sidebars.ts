@@ -5,7 +5,17 @@ const sidebars: SidebarsConfig = {
     {type: 'doc', id: 'index', label: 'A solução e seu escopo'},
     'funcionamento',
     'resultados',
-    'painel',
+    {
+      type: 'category', label: 'Painel',
+      link: {type: 'doc', id: 'painel/visao-geral'},
+      items: [
+        'painel/visao-geral', 'painel/como-rodar', 'painel/arquitetura',
+        'painel/integracao-com-backend', 'painel/alertas', 'painel/configuracao',
+        'painel/mapa-do-aviario', 'painel/faixas-e-limites',
+        'painel/testes-e-qualidade', 'painel/limitacoes-e-pendencias',
+      ],
+    },
+    'mapa-cameras',
     {
       type: 'category', label: 'Referência técnica',
       link: {type: 'generated-index', slug: '/guia/referencia', description: 'Procedimentos, contratos e reprodução dos experimentos para a equipe técnica.'},

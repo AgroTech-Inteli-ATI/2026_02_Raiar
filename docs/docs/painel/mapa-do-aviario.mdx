@@ -1,0 +1,22 @@
+---
+title: Aba Mapa do aviário
+description: Visualização esquemática por câmera e origem dos níveis de distribuição.
+---
+
+# Aba Mapa do aviário
+
+A aba organiza cartões por câmera em uma grade. Cada cartão pode exibir o aviário, uma faixa de concentração, a quantidade de análises válidas e o horário mais recente. A grade não é uma planta física e não representa a posição real das câmeras.
+
+![Captura da aba Mapa do aviário, com cartões esquemáticos por câmera, níveis de exemplo e legenda.](../tela_mapa_do_aviario_frontend.png)
+
+A captura identifica os níveis como valores de exemplo e esclarece que a distribuição não representa a planta física.
+
+## Origem e interpretação
+
+Quando a API não está configurada ou `GET /distribution/cameras` retorna 404, a interface distribui níveis locais de exemplo entre as câmeras. O aviso “Níveis de exemplo” acompanha essa situação. Se a rota responder com dados no formato esperado, a tela marca que os níveis foram calculados pelo serviço com limites provisórios.
+
+O backend contém um plugin isolado em `src/backend/src/distributionMap.ts`. Ele calcula a média de aves visíveis por câmera usando análises válidas. O plugin define uma rota com caminho `/cameras`, destinada a ser montada com o prefixo `/distribution`, mas ainda não foi registrado em `src/backend/src/app.ts`. Portanto, a resposta da API não está integrada ao serviço atual.
+
+O cálculo não considera área visível, distância ou campo de visão da câmera. Os níveis são um resumo técnico preliminar, não uma medida validada de densidade, bem-estar ou condição do aviário. Câmeras sem resumo válido aparecem sem análise recente quando a rota integrada fornece a lista correspondente.
+
+O contrato completo e o status da rota estão em [Integração com o backend](./integracao-com-backend.mdx). Os valores de configuração encontram-se em [Faixas e limites provisórios](./faixas-e-limites.mdx).

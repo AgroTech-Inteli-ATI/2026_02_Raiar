@@ -7,7 +7,7 @@ description: "Execução do painel, dados disponíveis e integrações ainda pen
 
 O painel permite consultar os dados do projeto. Esta página explica como executá-lo e separa os dados disponíveis das demonstrações e propostas.
 
-Para conhecer a interface, comece pela visão geral. Quem fizer a integração deve consultar também os contratos e a autenticação. A proposta de mapa, ao final, lista as decisões pendentes.
+Para conhecer a interface, comece pela visão geral. Quem fizer a integração deve consultar também os contratos e a autenticação. O guia [Mapa e câmeras](mapa-cameras.mdx) mostra como organizar as imagens e acompanhar a comunicação das fontes.
 
 A Figura 1 mostra a interface atual com os registros locais de exemplo. O aviso de demonstração faz parte da própria tela.
 
@@ -27,7 +27,7 @@ A captura foi feita com o frontend executado localmente em 17 de novembro de 202
 
 ## Dashboard e distribuição do aviário {#dashboard-dashboard-e-distribuição-do-aviário}
 
-A integração local carrega cadastros e consulta a saúde da API. Os alertas exibidos ainda são exemplos, e a distribuição espacial depende de definições adicionais.
+A integração local carrega cadastros e consulta a saúde da API. Os alertas exibidos ainda são exemplos, e o mapa consulta as posições recebidas das câmeras calibradas.
 
 
 O painel é um site de frontend próprio em `src/frontend/`, separado deste site de documentação. Para executar a partir da raiz do repositório:
@@ -41,7 +41,7 @@ npm run dev
 
 No arquivo `.env.local`, mantenha `VITE_API_BASE_URL=/api`, configure um endereço local em `RAIAR_BACKEND_URL` e defina `RAIAR_DEV_API_TOKEN` com o mesmo valor de `RAIAR_API_TOKEN` do backend. O Vite encaminha `/api` ao backend e adiciona o bearer token no processo Node; o token não é enviado ao código do navegador. Para iniciar o backend, configure `src/backend/.env` com credenciais locais e siga o README do backend.
 
-Com a API configurada, os filtros carregam câmeras e aviários, e o cabeçalho consulta `GET /health`. Os registros de alerta continuam demonstrativos porque não existe uma rota de leitura de alertas. O módulo isolado de distribuição por câmera ainda não está registrado no backend e usa limites provisórios. Em produção, é necessário disponibilizar proxy reverso de mesma origem e autenticação de usuário; o proxy do Vite existe somente durante o desenvolvimento. Consulte [Alertas e dados esperados](painel.mdx#alertas-e-dados-esperados-alertas-e-dados-esperados) e [Proposta para o mapa](painel.mdx#proposta-mapa-de-distribuicao-proposta-para-o-mapa-de-distribuição) para os contratos e limites atuais.
+Com a API configurada, os filtros carregam câmeras e aviários, e o cabeçalho consulta `GET /health`. Os registros de alerta continuam demonstrativos porque não existe uma rota de leitura de alertas. A página do mapa usa a rota de distribuição espacial do aviário. Em produção, é necessário disponibilizar proxy reverso de mesma origem e autenticação de usuário; o proxy do Vite existe somente durante o desenvolvimento. Consulte [Alertas e dados esperados](painel.mdx#alertas-e-dados-esperados-alertas-e-dados-esperados) e [Mapa do aviário](painel.mdx#proposta-mapa-de-distribuicao-proposta-para-o-mapa-de-distribuição) para os contratos e limites atuais.
 
 ## Alertas e dados esperados {#alertas-e-dados-esperados-alertas-e-dados-esperados}
 
@@ -103,17 +103,15 @@ Enquanto a rota não está disponível, a interface lê três registros fictíci
 
 [2] AGROTECH INTELI. **Backend e integração com o banco de dados**. [Documentação do backend](tecnico/backend.mdx#backend-backend-e-integração-com-o-banco-de-dados), seções de autenticação, rotas e lacunas conhecidas. Disponível em: repositório do projeto Raiar. Acesso em: 16 nov. 2026.
 
-## Proposta para o mapa de distribuição {#proposta-mapa-de-distribuicao-proposta-para-o-mapa-de-distribuição}
+## Mapa do aviário {#proposta-mapa-de-distribuicao-proposta-para-o-mapa-de-distribuição}
 
-### O que o backend já oferece {#proposta-mapa-de-distribuicao-o-que-o-backend-já-oferece}
+### Consultar o aviário durante o turno {#proposta-mapa-de-distribuicao-o-que-o-backend-já-oferece}
 
-O backend persiste análises com `camera_id`, `aviary_id`, horários, totais e estado do processamento. A tabela `analysis_level_count` guarda, por análise, o identificador do nível, a contagem de aves e o percentual. A ingestão associa o aviário cadastrado à câmera e registra o lote correspondente ao instante de captura [3].
+Na versão integrada à API, **Mapa do aviário** reúne os aviários e suas câmeras em um quadro interativo. As camadas de distribuição, cobertura e imagem podem ser consultadas em conjunto. O [guia do mapa e das câmeras](mapa-cameras.mdx) apresenta os controles e o fluxo de organização.
 
-`GET /analyses` aceita filtros por `camera_id`, `aviary_id`, `lot_id`, `status`, `lot_association_status`, `from`, `to`, `limit` e `offset`. Retorna `{data, pagination}`; cada linha inclui `visible_birds`, `assigned_total`, `unassigned_birds` e `levels`. `GET /cameras` fornece IDs, nomes e aviário associado. As duas rotas exigem autenticação.
+A distribuição depende das análises disponíveis e do alinhamento das imagens. O posicionamento e a leitura das cores ainda precisam ser conferidos com referências do aviário.
 
-O esquema não guarda coordenadas, setor nem posição de câmera na planta. As contagens permitem comparar o que cada câmera observou, mas não posicionar os dispositivos em um desenho físico. Com esses dados, a primeira visualização só pode ser uma lista ou grade esquemática, identificada como não espacial.
-
-A Figura 2 ilustra a grade de consulta proposta. Os cartões não representam a posição física das câmeras e não têm dados reais.
+A Figura 2 registra a proposta inicial de consulta por câmera, com cartões de exemplo.
 
 **Figura 2: Proposta de consulta por câmera, sem planta física**
 
@@ -121,7 +119,7 @@ A Figura 2 ilustra a grade de consulta proposta. Os cartões não representam a 
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-A ilustração apresenta a proposta de distribuição.  A integração e os limites de classificação continuam pendentes de validação.
+Na versão implementada, a operação consulta todas as câmeras na mesma planta e pode identificar os trechos de cobertura compartilhada.
 
 <div className="figure-links">
 
@@ -129,40 +127,21 @@ A ilustração apresenta a proposta de distribuição.  A integração e os limi
 
 </div>
 
-### Módulo isolado implementado {#proposta-mapa-de-distribuicao-módulo-isolado-implementado}
+### Como as posições chegam ao painel {#proposta-mapa-de-distribuicao-módulo-isolado-implementado}
 
-`src/backend/src/distributionMap.ts` contém um plugin Fastify isolado para uma futura rota `GET /distribution/cameras` e a função de resumo por câmera. O cálculo considera somente análises com `status = 'valido'` e `visible_birds` disponível. Por câmera, retorna a média de aves visíveis por análise, a quantidade de análises válidas, o horário da análise mais recente e a classe de concentração.
+O Raspberry registra a base de cada caixa detectada na imagem, o horário da leitura do quadro no nó e a versão da calibração. A fila local guarda a análise até receber a confirmação do backend. A API usa quatro correspondências entre a imagem e o piso para converter pixels em metros. A consulta `GET /aviaries/:id/spatial-map` seleciona até uma análise por câmera dentro da janela da captura.
 
-A janela de tempo deve ser aplicada pela consulta, com `from` inclusivo e `to` exclusivo sobre `captured_at`. A paginação limita os resumos por câmera. Sem limites configurados, o plugin responde `503 distribution_not_configured`. O plugin ainda não foi registrado em `src/backend/src/app.ts`; a integração exige uma alteração no arquivo de registro de rotas do backend.
+Em uma célula compartilhada, a câmera válida de menor ID fornece as detecções usadas no cálculo. Assim, duas câmeras que veem o mesmo ponto não dobram sua intensidade. A posição da célula mais intensa é uma pista para inspeção. A precisão espacial e o desempenho do detector ainda precisam de referência em campo. O resumo anterior por média de contagens permanece isolado em `distributionMap.ts`.
 
-O registro do plugin exige importar `distributionMapRoutes` e `readProvisionalThresholds` de `./distributionMap.js` no arquivo de rotas do backend e adicionar dentro de `buildApp`, antes de `return app`, esta chamada:
+### Instalar, calibrar e aceitar no aviário {#proposta-mapa-de-distribuicao-limites-e-decisões-pendentes}
 
-```ts
-app.register(distributionMapRoutes, {
-  prefix: '/distribution',
-  db,
-  thresholds: readProvisionalThresholds(process.env),
-});
-```
+1. **Medir a área.** Escolha com a equipe o piso de um box para o piloto. Meça comprimento e largura, fixe uma origem reconhecível e registre os sentidos dos eixos. Mantenha as áreas ocultas, plataformas e regiões fora do recorte de inferência fora dos quadriláteros de cobertura.
+2. **Calibrar cada câmera.** Em um quadro na resolução do detector, marque quatro pontos do piso, em ordem ao redor do contorno. Registre os mesmos quatro pontos em metros. A identificação da câmera e a versão da calibração precisam coincidir no Raspberry e no arquivo `RAIAR_MAP_CONFIG` do backend. O README de `src/backend` contém o formato. Após mover a câmera, alterar o recorte ou mudar a resolução, crie outra versão e preserve a anterior para rever capturas antigas.
+3. **Conferir a posição.** Marque referências adicionais dentro de cada área e na sobreposição. Combine com a operação o erro máximo em metros aceitável para localizar um trecho. O comando `npm run map:verify` compara os pontos projetados com as medidas e retorna o erro de cada referência. Verifique também a distorção perto das bordas.
+4. **Conferir o tempo e a cobertura.** Sincronize os relógios e observe um evento comum às câmeras. Meça a defasagem do DVR e do nó antes de escolher a janela de captura. Interrompa uma fonte durante um teste autorizado. A área exclusiva deve ficar sem observação e a área compartilhada deve continuar visível quando a outra câmera tiver uma captura válida. Ao restabelecer a conexão, confira a recuperação das capturas pelo horário original.
+5. **Validar com quem faz a ronda.** Separe capturas simultâneas com aves agrupadas e dispersas. Marque manualmente as regiões ocupadas, compare o trecho de maior concentração e registre divergências, especialmente nas bordas. Peça a alguém da equipe que localize o trecho na planta e no box e identifique uma área sem cobertura. Registre medidas, versões, resultados e decisão de uso. Uma contagem individual exigiria validação própria.
 
-A chamada deve permanecer dentro do app que aplica o hook global de autenticação. Os limites são configurados por `RAIAR_CONCENTRATION_LOW_MAX` e `RAIAR_CONCENTRATION_MEDIUM_MAX`, ambos em média de aves visíveis por análise. Não há valores padrão no código. Os valores `5` e `10` nos testes são fixtures artificiais para testar as faixas, não valores oficiais nem recomendação operacional.
-
-### Limites e decisões pendentes {#proposta-mapa-de-distribuicao-limites-e-decisões-pendentes}
-
-A média de aves visíveis não considera área, distância ou campo de visão de cada câmera. Ela é somente uma regra técnica inicial, não uma medida validada de densidade ou bem-estar. Os níveis baixa, média e alta, a janela de observação e o tratamento de câmeras sem dados válidos precisam ser acordados com a Raiar antes de usar o resultado para tomada de decisão.
-
-Também é necessário confirmar se a primeira versão será uma lista/grade esquemática ou se há uma planta e posições de câmeras que podem ser usadas. Sem coordenadas, não se deve apresentar os resultados como um mapa físico.
-
-Antes de integrar o mapa, precisamos definir:
-
-1. A média de aves visíveis por análise é uma medida aceitável para representar concentração por câmera?
-2. Quais limites provisórios separam baixa, média e alta e como validar esses limites com dados operacionais?
-3. Qual intervalo de tempo deve representar o estado mostrado?
-4. O que mostrar para câmeras sem análise válida no período?
-5. Há uma planta e posições aproximadas das câmeras disponíveis para uso, ou a primeira versão será somente uma grade?
-6. Ponto a definir: registrar o plugin em `app.ts` e confirmar o contrato de resposta da rota.
-
-Os testes do módulo ficam em `src/backend/tests/distribution-map.test.ts`. A regra e os limites devem continuar identificados como provisórios até validação operacional.
+A bancada local reproduz o transporte, a projeção e a perda de cobertura com dados sintéticos. A validação no aviário exige o DVR, as medidas do piso e as capturas de referência. Na instalação permanente, a equipe também precisa configurar o acesso autenticado ao painel e o proxy HTTPS da rede de destino.
 
 ### Referências {#proposta-mapa-de-distribuicao-referencias}
 

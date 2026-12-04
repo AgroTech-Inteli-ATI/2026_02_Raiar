@@ -270,6 +270,7 @@
 }
 
 /* Autoria separada das considerações, que seguem o estilo do texto corrido. */
+.markdown p.figure-title,
 .markdown p.figure-source,
 .markdown .figure-links p {
   text-align: center;

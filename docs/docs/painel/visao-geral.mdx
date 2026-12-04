@@ -1,0 +1,37 @@
+---
+title: Visão geral do painel
+description: Objetivo, áreas, tecnologias e identidade visual do painel Raiar.
+---
+
+# Visão geral do painel
+
+O painel web reúne informações de monitoramento do aviário em uma interface única. A tela abre na área de alertas e também oferece consulta de configuração e uma visualização esquemática de distribuição por câmera.
+
+## Áreas da interface
+
+| Área | Conteúdo |
+| --- | --- |
+| Alertas | Registros de aviso, filtros por câmera e data, horário e imagem ou ilustração associada. |
+| Configuração | Câmeras cadastradas, seleção visual guardada no navegador e indicadores do equipamento e do modelo. |
+| Mapa do aviário | Cartões por câmera com faixas de concentração. A disposição é esquemática e não representa posições físicas. |
+
+Os registros, níveis e métricas de demonstração são identificados na tela. A integração com dados reais depende das rotas correspondentes estarem disponíveis no serviço. Os detalhes estão em [Integração com o backend](./integracao-com-backend.mdx).
+
+## Tecnologias
+
+O frontend usa React 19, TypeScript e Vite. O Vite atende a aplicação durante o desenvolvimento e produz um conjunto de arquivos estáticos para publicação. Vitest, Testing Library e jsdom dão suporte aos testes automatizados.
+
+## Identidade visual
+
+A interface usa o logotipo Raiar em SVG, a família tipográfica `Trebuchet MS` com alternativas do sistema, cartões arredondados e fundo creme. As cores estão centralizadas em `src/frontend/src/styles/dashboard-tokens.css`.
+
+| Token | Valor | Uso principal |
+| --- | --- | --- |
+| `--dashboard-brand-blue` | `#254d69` | Cabeçalho, títulos e texto principal. |
+| `--dashboard-brand-yellow` | `#ffd043` | Destaques e sinalização de atenção. |
+| `--dashboard-brand-sky` | `#7cc8e0` | Elementos de apoio e níveis baixos. |
+| `--dashboard-brand-peach` | `#f4a585` | Sinalização de níveis altos. |
+| `--dashboard-brand-cream` | `#fffcf5` | Fundo da página. |
+| `--dashboard-white` | `#ffffff` | Superfície de cartões e controles. |
+
+Os tons de estado usam transparências derivadas dessas cores. Consulte [Testes e qualidade](./testes-e-qualidade.mdx) para os pares de contraste calculados e os limites dessa verificação.
