@@ -1,0 +1,25 @@
+{
+  "resolucao": [1920, 888],
+  "altura_apoio": 96,
+  "intervalo": 16,
+  "referencias": [
+    {
+      "imagem": "original",
+      "rotulo": 1,
+      "caixa_xyxy_normalizada": [0.7177083333333333, 0.8063063063063063, 0.7416666666666667, 0.8434684684684685],
+      "escala": 2
+    },
+    {
+      "imagem": "original",
+      "rotulo": 0,
+      "caixa_xyxy_normalizada": [0.5130208333333334, 0.6137387387387387, 0.5364583333333334, 0.6587837837837838],
+      "escala": 2
+    }
+  ],
+  "variantes": [
+    {"id": "texto", "texto": "chicks", "referencias": []},
+    {"id": "visual", "texto": null, "referencias": [0]},
+    {"id": "texto-exemplo", "texto": "chicks", "referencias": [0]},
+    {"id": "contraste", "texto": "chicks", "referencias": [0, 1]}
+  ]
+}
