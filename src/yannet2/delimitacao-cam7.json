@@ -1,0 +1,36 @@
+{
+  "versao": "delimitacao-espacial-v3",
+  "estado": "experimental; localizacao_pendente_de_revisao_humana; sem_validacao_independente",
+  "limiar_semantico": 0.5,
+  "distancia_relativa_minima": 0.15,
+  "area_minima_fracao_quadro": 0.0025,
+  "fracao_pico_interior": 0.6,
+  "area_interior_minima_relativa": 0.02,
+  "uniao_interiores_relativa": 0.25,
+  "area_fragmento_relativa_janela": 0.07,
+  "expansao_relativa": 0.65,
+  "fechamento_px_em_1920": 15,
+  "variacao_minima": 8,
+  "fechamento_ativo_px_em_1920": 5,
+  "area_ativa_minima_fracao_quadro": 0.0025,
+  "politica_niveis": "medio_provisorio",
+  "contexto": {
+    "duracao_s": 12,
+    "amostras": 41,
+    "alinhamento": "centralizado_offline"
+  },
+  "referencias": "referencias-concentracao-cam7.json",
+  "limites": [
+    "Os parâmetros foram escolhidos com a referência de 120s e não representam validação independente.",
+    "O movimento confirma o núcleo; a geometria é calculada antes dessa confirmação.",
+    "A confirmação exige um núcleo de movimento conectado com área mínima, como no experimento anterior; não exige que o grupo inteiro se mova.",
+    "Grupos parados ou com pouca variação podem ser omitidos; iluminação ou movimento da câmera podem gerar confirmação indevida.",
+    "A expansão pode preencher pequenos espaços; não é segmentação individual de aves.",
+    "Interiores separados por mais que o alcance local geram propostas distintas; fragmentos menores que 2% do interior são descartados.",
+    "Um fragmento pequeno pode ser anexado ao interior maior mais próximo dentro do alcance de expansão, evitando cortar partes periféricas do mesmo grupo.",
+    "Há limite de área que pode eliminar grupos pequenos ou distantes.",
+    "A região abaixo da escada ainda precisa de revisão de localização.",
+    "A classe médio é provisória; não há regra validada para alto nem confirmação de sobreposição física.",
+    "O contexto de vídeo usa seis segundos posteriores ao instante analisado."
+  ]
+}

@@ -18,7 +18,7 @@ compactação e registrar sua localização ao longo do vídeo.
 Os níveis físicos do Jump Start ficam parcialmente encobertos nesse enquadramento.
 Por isso, adotamos três faixas na imagem para organizar o relatório. O piloto
 usa o SAM 3 com pesos pré-treinados [1]. Executamos o modelo sem ajuste dos pesos
-e sem imagens anotadas do aviário. O código fica em `src/yannet/`.
+e sem imagens anotadas do aviário. O código fica em `src/yannet1/`.
 
 ### Dados e área de análise {#yannet-dados-e-área-de-análise}
 
@@ -141,7 +141,7 @@ acerto por classe ainda precisam ser medidos.
 
 ### Como reproduzir o ensaio {#yannet-como-reproduzir-o-ensaio}
 
-Use Python 3.12 e coloque a foto em `src/yannet/referencia-cam7.png`. Solicite
+Use Python 3.12 e coloque a foto em `src/yannet1/referencia-cam7.png`. Solicite
 acesso ao repositório `facebook/sam3` no Hugging Face com sua própria conta [4].
 Após a liberação, crie um token de leitura e autentique no terminal com
 `hf auth login`. A primeira execução baixa o arquivo de pesos de cerca de
@@ -150,14 +150,14 @@ Após a liberação, crie um token de leitura e autentique no terminal com
 Na raiz do repositório, prepare o ambiente e execute na CPU.
 
 ```bash
-python3.12 -m venv src/yannet/.venv
-source src/yannet/.venv/bin/activate
+python3.12 -m venv src/yannet1/.venv
+source src/yannet1/.venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
-python -m pip install -r src/yannet/requirements-sam3.txt
+python -m pip install -r src/yannet1/requirements-sam3.txt
 hf auth login
-PYTHONPATH=src python -m yannet.explorar_grupos \
-  --foto src/yannet/referencia-cam7.png \
-  --saida src/yannet/outputs/cam7-reproducao \
+PYTHONPATH=src python -m yannet1.explorar_grupos \
+  --foto src/yannet1/referencia-cam7.png \
+  --saida src/yannet1/outputs/cam7-reproducao \
   --dispositivo cpu
 ```
 

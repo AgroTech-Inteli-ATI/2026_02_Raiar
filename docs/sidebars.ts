@@ -22,7 +22,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'sprint-5/manual_instalacao', 'sprint-5/proximos_passos', 'sprint-5/reestruturacao-analise-financeira', 'tecnico/dispositivo', 'tecnico/captura-operacao', 'tecnico/servicos',
         'tecnico/backend', 'tecnico/dados', 'tecnico/requisitos',
-        'tecnico/raiarnet', 'tecnico/yolo', 'tecnico/pio', 'tecnico/yannet',
+        'tecnico/raiarnet', 'tecnico/yolo', 'tecnico/pio', 'tecnico/yannet', 'sprint-5/yannet',
       ],
     },
     {
