@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from yannet.avaliar_video import analisar_janela, associar, iterar_eventos, plano_amostras
+from yannet2.avaliar_video import analisar_janela, associar, iterar_eventos, plano_amostras
 
 
 def foco(ident=1, caixa=None):

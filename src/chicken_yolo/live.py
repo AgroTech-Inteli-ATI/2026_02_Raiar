@@ -25,6 +25,16 @@ class CameraSpec:
     lote_id: str | None = None
     enabled: bool = True
     zones: str | None = None
+    calibracao_id: str | None = None
+    source_key: str | None = None
+    label: str | None = None
+
+    def __post_init__(self):
+        key = self.calibracao_id
+        if key is not None and (
+            not isinstance(key, str) or key != key.strip() or not 1 <= len(key) <= 128
+        ):
+            raise ValueError("calibracao_id deve ser um identificador de 1 a 128 caracteres.")
 
 
 def redact_source(source: str) -> str:
@@ -52,6 +62,9 @@ def parse_cameras(data: dict) -> list[CameraSpec]:
             interval_seconds=float(entry.get("interval_seconds", MIN_INTERVAL_SECONDS)),
             lote_id=None if entry.get("lote_id") is None else str(entry["lote_id"]),
             enabled=bool(entry.get("enabled", True)),
+            calibracao_id=entry.get("calibracao_id"),
+            source_key=None if entry.get("source_key") is None else str(entry["source_key"]),
+            label=None if entry.get("label") is None else str(entry["label"]),
             zones=None if entry.get("zones") is None else str(entry["zones"]),
         )
         if camera.id in seen:
@@ -85,6 +98,9 @@ def cameras_from_env(environ=os.environ) -> list[CameraSpec]:
                     "source": source,
                     "lote_id": environ.get("RAIAR_LOTE_ID") or None,
                     "zones": environ.get("RAIAR_ZONES") or None,
+                    "calibracao_id": environ.get("RAIAR_CALIBRACAO_ID") or None,
+                    "source_key": environ.get("RAIAR_CAMERA_KEY") or None,
+                    "label": environ.get("RAIAR_CAMERA_LABEL") or None,
                     "interval_seconds": environ.get("RAIAR_INTERVAL_SECONDS", MIN_INTERVAL_SECONDS),
                 }
             ]
@@ -113,8 +129,11 @@ class LatestFrameReader:
         self._backoff_start = backoff_start
         self._lock = threading.Lock()
         self._stop = threading.Event()
+        self._captured_at = None
         self._image = None
         self._seq = 0
+        self._connected = False
+        self._last_frame_monotonic = 0.0
         self.reconnects = 0
         self.last_error: str | None = None
         self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -131,6 +150,16 @@ class LatestFrameReader:
         """Devolve (sequência, imagem) do último quadro lido, ou (0, None)."""
         with self._lock:
             return self._seq, self._image
+
+    def latest_capture(self):
+        """Retorna a imagem e seu instante de leitura no nó numa mesma operação."""
+        with self._lock:
+            return self._seq, self._image, self._captured_at
+
+    def available(self):
+        """Exige quadro recente e stream conectado, inclusive se a leitura bloquear."""
+        with self._lock:
+            return self._connected and time.monotonic() - self._last_frame_monotonic < 15
 
     def _loop(self):
         backoff = self._backoff_start
@@ -149,9 +178,14 @@ class LatestFrameReader:
                     backoff = self._backoff_start
                     with self._lock:
                         self._image, self._seq = image, self._seq + 1
+                        self._captured_at = utc_now()
+                        self._connected = True
+                        self._last_frame_monotonic = time.monotonic()
             except Exception as exc:
                 self.last_error = redact_source(str(exc))
             finally:
+                with self._lock:
+                    self._connected = False
                 if capture is not None:
                     capture.release()
             if self._stop.is_set():
@@ -161,7 +195,7 @@ class LatestFrameReader:
             backoff = min(backoff * 2, BACKOFF_MAX_SECONDS)
 
 
-def make_frame(camera: CameraSpec, image) -> Frame:
+def make_frame(camera: CameraSpec, image, captured_at: str | None = None) -> Frame:
     digest = hashlib.sha256(image.tobytes()).hexdigest()
     metadata = {
         "arquivo_ref": redact_source(camera.source),
@@ -171,7 +205,7 @@ def make_frame(camera: CameraSpec, image) -> Frame:
         "sha256": digest,
         "offset_ms": None,
         "video_origem_ref": None,
-        "capturado_em": utc_now(),
+        "capturado_em": captured_at or utc_now(),
     }
     metadata["quadro_id"] = fingerprint(metadata)
     return Frame(image, metadata)
@@ -187,6 +221,7 @@ def run_cameras(
     backoff_start: float = BACKOFF_START_SECONDS,
     on_error=None,
     on_status=None,
+    on_readers=None,
 ) -> int:
     """Amostra cada câmera no seu intervalo e entrega o quadro a `process(frame)`.
 
@@ -206,6 +241,8 @@ def run_cameras(
     down = dict.fromkeys(readers, False)
     processed = 0
     try:
+        if on_readers:
+            on_readers(readers)
         while not stop.is_set() and (max_frames is None or processed < max_frames):
             now = clock()
             for camera in active:
@@ -218,7 +255,7 @@ def run_cameras(
                     )
                 if now < due[camera.id]:
                     continue
-                seq, image = reader.latest()
+                seq, image, captured_at = reader.latest_capture()
                 if image is None or seq == last_seq[camera.id]:
                     due[camera.id] = now + 1
                     continue
@@ -228,8 +265,8 @@ def run_cameras(
                     on_status(camera, "recuperada", "voltou a entregar quadros")
                 due[camera.id] = now + camera.interval_seconds
                 try:
-                    process(make_frame(camera, image))
-                    processed += 1
+                    if process(make_frame(camera, image, captured_at)) is not False:
+                        processed += 1
                 except Exception as exc:
                     if on_error:
                         on_error(camera, exc)

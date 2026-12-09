@@ -7,6 +7,7 @@ from conftest import FakeDetector
 from chicken_yolo.config import InferenceConfig
 from chicken_yolo.domain import Detection, Frame
 from chicken_yolo.pipeline import Pipeline
+from chicken_yolo.registration import bind_frame
 from chicken_yolo.storage import ResultStore
 
 
@@ -32,6 +33,16 @@ def test_empty_valid_frame_has_zero_counts_and_null_percentages(frame, zones):
     assert result["contagens_por_nivel"] == {"superior": 0, "inferior": 0}
     assert result["percentuais_por_nivel"] == {"superior": None, "inferior": None}
     assert result["status"] == "valido"
+
+
+def test_registered_camera_keeps_local_zone_calibration_and_backend_identity(frame, zones):
+    local_id = frame.metadata["camera_id"]
+    assert local_id == zones.camera_id
+    bind_frame(frame, 123)
+    result = Pipeline(InferenceConfig(), FakeDetector(), zones).process(frame)
+    assert result["status"] == "valido"
+    assert result["camera_id"] == "123"
+    assert "local_camera_id" not in result
 
 
 def test_failed_inference_is_not_a_zero_count(frame, zones):
@@ -83,3 +94,48 @@ def test_storage_idempotence_and_reprocessing_history(tmp_path, frame, zones):
     ]
     assert len(exported) == 2
     assert len((tmp_path / "export/counts.csv").read_text().splitlines()) == 5
+
+
+def test_spatial_points_require_calibration_and_capture_time(frame, detection):
+    detector = FakeDetector([detection])
+    cfg = InferenceConfig()
+    calibrated = Pipeline(cfg, detector, calibration_id="piso-v1")
+    assert "espacial" not in calibrated.process(frame)
+    frame.metadata["capturado_em"] = "2026-01-01T08:00:00Z"
+    assert "espacial" not in Pipeline(cfg, detector).process(frame)
+    assert calibrated.process(frame)["espacial"] == {
+        "calibracao_id": "piso-v1", "largura_px": 100, "altura_px": 100, "pontos": [[20, 30]]
+    }
+
+
+def test_spatial_zero_uses_empty_list_and_unmeasured_omits_it(frame):
+    frame.metadata["capturado_em"] = "2026-01-01T08:00:00Z"
+    pipeline = Pipeline(InferenceConfig(), FakeDetector(), calibration_id="piso-v1")
+    assert pipeline.process(frame)["espacial"]["pontos"] == []
+    assert "espacial" not in pipeline.process(frame, inference_error="erro de leitura")
+    frame.manual_quality = "nao_avaliavel"
+    assert "espacial" not in pipeline.process(frame)
+
+
+def test_spatial_requires_one_in_bounds_point_per_visible_detection(frame, detection):
+    frame.metadata["capturado_em"] = "2026-01-01T08:00:00Z"
+    outside = Detection((50, 80, 70, 101), 0.8, 0, "chicken")
+    detector = FakeDetector([detection, outside])
+    pipeline = Pipeline(InferenceConfig(), detector, calibration_id="piso-v1")
+    result = pipeline.process(frame)
+    assert result["quantidade_aves_visiveis"] == 2 and "espacial" not in result
+    assert result["motivo_sem_espacial"] == "caixa_fora_da_imagem"
+    # A borda inferior pertence à imagem; uma detecção abaixo do limiar não entra no mapa.
+    detector.detections = [
+        Detection((10.5, 80, 19, 100), 0.8, 0, "chicken"),
+        Detection((10, 10, 30, 30), 0.01, 0, "chicken"),
+    ]
+    assert pipeline.process(frame)["espacial"]["pontos"] == [[14.75, 100]]
+
+
+def test_excess_spatial_points_do_not_make_valid_count_partial(frame, detection):
+    frame.metadata["capturado_em"] = "2026-01-01T08:00:00Z"
+    detector = FakeDetector([detection] * 10001)
+    result = Pipeline(InferenceConfig(), detector, calibration_id="piso-v1").process(frame)
+    assert result["quantidade_aves_visiveis"] == 10001 and "espacial" not in result
+    assert result["motivo_sem_espacial"] == "limite_pontos_excedido"

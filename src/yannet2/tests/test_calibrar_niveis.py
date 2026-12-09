@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from yannet.calibrar_niveis import analisar_limiar, medir
+from yannet2.calibrar_niveis import analisar_limiar, medir
 
 
 def caso(classe, valores):

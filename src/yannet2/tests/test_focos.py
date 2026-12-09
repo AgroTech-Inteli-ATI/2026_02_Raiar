@@ -9,7 +9,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from yannet.explorar_grupos import LOCALIZACAO, calcular_candidatos, main, salvar_focos
+from yannet2.explorar_grupos import LOCALIZACAO, calcular_candidatos, main, salvar_focos
 
 
 class SeparacaoFocosTest(unittest.TestCase):
@@ -72,7 +72,7 @@ class SeparacaoFocosTest(unittest.TestCase):
                                       (["--preservar-separacao"], True)):
             with self.subTest(argumentos=argumentos):
                 with patch("sys.argv", ["yannet", *argumentos]):
-                    with patch("yannet.explorar_grupos.executar") as executar:
+                    with patch("yannet2.explorar_grupos.executar") as executar:
                         main()
                         self.assertIs(executar.call_args.kwargs["preservar_separacao"], esperado)
 

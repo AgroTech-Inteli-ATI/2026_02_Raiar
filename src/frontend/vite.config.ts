@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const apiBaseUrl = env.VITE_API_BASE_URL?.trim();
   const backendUrl = env.RAIAR_BACKEND_URL?.trim();
   const devToken = env.RAIAR_DEV_API_TOKEN?.trim();
 
@@ -17,7 +18,7 @@ export default defineConfig(({mode}) => {
 
   }
 
-  const proxy = backendUrl ? {
+  const proxy = apiBaseUrl && backendUrl ? {
       '/api': {
         target: backendUrl,
         changeOrigin: true,

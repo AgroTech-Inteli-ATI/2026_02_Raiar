@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from yannet.selecionar_nucleos import CONFIG_NUCLEOS, selecionar
+from yannet2.selecionar_nucleos import CONFIG_NUCLEOS, selecionar
 
 
 class NucleosTest(unittest.TestCase):

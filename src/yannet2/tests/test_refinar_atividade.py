@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import numpy as np
 
-from yannet.refinar_atividade import CONFIG_ATIVIDADE, refinar
+from yannet2.refinar_atividade import CONFIG_ATIVIDADE, refinar
 
 
 class RefinarAtividadeTest(unittest.TestCase):

@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from yannet.delimitar_grupos import CONFIG_DELIMITACAO, selecionar
+from yannet2.delimitar_grupos import CONFIG_DELIMITACAO, selecionar
 
 
 class DelimitacaoTest(unittest.TestCase):

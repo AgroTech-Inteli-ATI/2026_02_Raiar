@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from yannet.concentracao import (
+from yannet2.concentracao import (
     CAMERA,
     CONCENTRACAO,
     LINHAS,
@@ -18,8 +18,8 @@ from yannet.concentracao import (
     resumir_faixas,
     resumir_ocupacao,
 )
-from yannet.explorar_grupos import calcular_concentracao, extrair_focos, salvar_focos
-from yannet.preparar import poligonos_faixas
+from yannet2.explorar_grupos import calcular_concentracao, extrair_focos, salvar_focos
+from yannet2.preparar import poligonos_faixas
 
 
 class ConcentracaoTest(unittest.TestCase):
@@ -37,7 +37,7 @@ class ConcentracaoTest(unittest.TestCase):
         mascaras = mascaras_por_nivel(valores, np.ones(valores.shape, dtype=bool))
         self.assertEqual(int(mascaras["alto"].sum()), 1)
         self.assertFalse(mascaras["medio"].any())
-        with patch("yannet.explorar_grupos.calcular_candidatos", return_value=(
+        with patch("yannet2.explorar_grupos.calcular_candidatos", return_value=(
             valores, np.ones(valores.shape, dtype=bool)
         )):
             _, rotulos, focos = extrair_focos(valores, np.ones(valores.shape, dtype=bool))
@@ -118,7 +118,7 @@ class ConcentracaoTest(unittest.TestCase):
         self.assertFalse((mascaras["medio"] & mascaras["alto"]).any())
         self.assertFalse(mascaras["medio"][40:60, 95:125].any())
         self.assertFalse(mascaras["alto"][40:60, 95:125].any())
-        with patch("yannet.explorar_grupos.calcular_candidatos", return_value=(
+        with patch("yannet2.explorar_grupos.calcular_candidatos", return_value=(
             concentracao, suporte
         )):
             _, rotulos, focos = extrair_focos(concentracao, suporte)
@@ -134,7 +134,7 @@ class ConcentracaoTest(unittest.TestCase):
         suporte = np.ones(ocupacao.shape, dtype=bool)
         with tempfile.TemporaryDirectory() as pasta:
             saida = Path(pasta)
-            with patch("yannet.explorar_grupos.calcular_candidatos",
+            with patch("yannet2.explorar_grupos.calcular_candidatos",
                        return_value=(ocupacao, suporte)):
                 salvar_focos(saida, np.zeros((100, 100, 3), dtype=np.uint8),
                              np.ones(ocupacao.shape), suporte)

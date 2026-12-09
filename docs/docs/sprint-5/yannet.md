@@ -10,7 +10,7 @@ description: Ajustes de localização e concentração, comparação temporal en
 Nesta sprint, procuramos corrigir três problemas observados no **YanNet**:
 caixas que reuniam grupos distintos, dificuldade para separar concentrações
 médias e altas e variação das detecções entre quadros do vídeo. Partimos do
-protótipo descrito na [documentação da sprint 4](../sprint-4/yannet.md), que usa
+protótipo descrito na [documentação da sprint 4](../tecnico/yannet.mdx), que usa
 o mapa semântico do SAM 3 para localizar regiões com ocupação visual elevada.
 
 Os ajustes produziram caixas aprovadas visualmente em imagens selecionadas,

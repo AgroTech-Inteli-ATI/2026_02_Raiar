@@ -1,0 +1,87 @@
+---
+title: Como executar o painel
+description: Instruções PowerShell para executar o frontend em demonstração ou ligado ao backend local.
+---
+
+# Como executar o painel
+
+O arquivo `src/frontend/README.md` é o guia rápido. Esta página explica as duas formas de execução e o caminho das requisições.
+
+## Requisitos
+
+O frontend requer Node.js 20.19 ou superior e npm. Para iniciar o backend, são necessários Node.js 22 ou superior, npm e Docker Desktop com Docker Compose para o banco local. Use as dependências já instaladas na pasta correspondente ou instale-as antes de executar os comandos indicados nesta página.
+
+## Demonstração sem backend
+
+No PowerShell, a partir da raiz do repositório:
+
+```powershell
+Set-Location src/frontend
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+```
+
+Em `.env.local`, deixe `VITE_API_BASE_URL` vazia. Deixe também sem valor as variáveis `RAIAR_BACKEND_URL` e `RAIAR_DEV_API_TOKEN` para que o Vite não crie um proxy. Inicie o servidor:
+
+```powershell
+npm run dev
+```
+
+Abra `http://localhost:5173/`. Alertas, câmeras de demonstração, métricas e níveis do mapa serão exemplos locais. O aviso de demonstração informa quando os registros da aba Alertas são exemplos.
+
+## Integração com backend local
+
+Em um primeiro terminal, inicie o banco e o backend. Os valores de credenciais devem ser configurados somente no arquivo local, conforme `src/backend/README.md` e `src/backend/.env.exemplo`.
+
+```powershell
+Set-Location src/backend
+docker compose up -d database
+if (-not (Test-Path .env)) { Copy-Item .env.exemplo .env }
+```
+
+Depois de preencher `.env` com a conexão do banco e credenciais locais, execute as dependências e a migração conforme os scripts do backend:
+
+```powershell
+npm install
+npm run migrate
+npm run dev
+```
+
+Em outro terminal, configure o frontend:
+
+```powershell
+Set-Location src/frontend
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+```
+
+Configure os nomes abaixo em `.env.local`, sem incluir os valores nesta documentação:
+
+```dotenv
+VITE_API_BASE_URL=/api
+RAIAR_BACKEND_URL=http://127.0.0.1:3000
+RAIAR_DEV_API_TOKEN=
+```
+
+`RAIAR_DEV_API_TOKEN` recebe localmente o mesmo token configurado como `RAIAR_API_TOKEN` no backend. Em seguida, inicie o Vite:
+
+```powershell
+npm run dev
+```
+
+### Proxy e token local
+
+O navegador envia as chamadas para `/api`. Durante o desenvolvimento, o processo Node do Vite remove esse prefixo e encaminha as requisições para `RAIAR_BACKEND_URL`. Quando definido, o token local é adicionado pelo proxy ao cabeçalho `Authorization`. A variável do token não tem prefixo `VITE_`, não é lida pelo código do navegador e não deve ser exibida em terminal, captura de tela ou arquivo versionado.
+
+O proxy só é criado quando `VITE_API_BASE_URL` e `RAIAR_BACKEND_URL` estão preenchidas. A configuração valida que o destino é HTTP local e não aceita credenciais embutidas na URL. O build estático não contém esse proxy. Uma implantação precisa fornecer HTTPS, encaminhamento de mesma origem e autenticação apropriada.
+
+## Build e visualização local
+
+Na pasta `src/frontend`, os comandos abaixo verificam tipos, executam testes ou criam o build estático:
+
+```powershell
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+O build de produção fica em `src/frontend/dist/`. O preview atende em `http://localhost:4173/` e não inclui o proxy de desenvolvimento.

@@ -1,6 +1,6 @@
 import unittest
 
-from yannet.avaliar_caixas import avaliar
+from yannet2.avaliar_caixas import avaliar
 
 
 class AvaliarCaixasTest(unittest.TestCase):
