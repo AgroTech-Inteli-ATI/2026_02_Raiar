@@ -16,8 +16,9 @@ function connection(engine: Engine): Database {
   };
 }
 
-export function testDatabase() {
-  const engine = new PGlite({ parsers: { 1082: (value: string) => value } });
+export function testDatabase(dataDir?: string) {
+  const engine = dataDir ? new PGlite(dataDir, { parsers: { 1082: (value: string) => value } })
+    : new PGlite({ parsers: { 1082: (value: string) => value } });
   const db: Database = {
     ...connection(engine),
     transaction: (work) => engine.transaction((tx) => work(connection(tx))),

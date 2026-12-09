@@ -6,6 +6,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "map:verify": "tsx scripts/verify-map-calibration.ts",
+    "map:bench": "tsx scripts/spatial-bench.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/server.js",
     "migrate": "tsx scripts/migrate.ts",

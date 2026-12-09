@@ -1,0 +1,26 @@
+---
+title: Limitações e pendências técnicas
+description: Limites conhecidos do painel e condições necessárias para uma integração completa.
+---
+
+# Limitações e pendências técnicas
+
+## Dados e serviço
+
+O painel não recebe alertas do backend atual: `GET /alerts` não está registrado. A tabela de alertas existente não equivale a uma API de consulta, e a rota de análises tem outro contrato. A geração de alertas e seus critérios não são implementados pelo frontend.
+
+As rotas de métricas `/raspberry/metrics` e `/model/metrics` também não estão registradas. Seus cartões usam valores de exemplo até que o serviço forneça dados no formato esperado. O plugin de distribuição existe isoladamente, mas não é registrado em `app.ts`; os níveis atuais podem ser demonstrativos.
+
+O backend não serve imagens atuais das câmeras ao painel. A região destacada usa uma ilustração local identificada como exemplo. Não há login no frontend; a autenticação de usuário para uma implantação precisa ser fornecida pelo ambiente que publica o serviço.
+
+## Visualização e parâmetros
+
+A aba Mapa do aviário apresenta uma grade por câmera, não uma planta espacial. O esquema atual não usa coordenadas, área observada ou campo de visão. Os limites de concentração e as faixas de métricas são provisórios. Não há faixas aprovadas no código para latência e velocidade de processamento.
+
+A seleção de câmeras persiste apenas no armazenamento local do navegador. Ela não altera o serviço e não é compartilhada entre navegadores.
+
+## Publicação e validação
+
+O proxy e o token de desenvolvimento do Vite existem apenas no modo local. O build é estático e requer um ambiente de publicação com HTTPS, encaminhamento de API de mesma origem e autenticação adequada. O código tem testes automatizados, mas os testes não verificam a apresentação visual completa em navegador, dispositivo móvel ou tecnologia assistiva.
+
+As rotas esperadas, formatos e tratamentos estão detalhados em [Integração com o backend](./integracao-com-backend.mdx). As referências numéricas estão em [Faixas e limites provisórios](./faixas-e-limites.mdx).

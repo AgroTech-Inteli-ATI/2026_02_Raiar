@@ -62,7 +62,7 @@ npm run migrate
 npm run dev
 ```
 
-Espere o `pg_isready` informar `accepting connections` antes de migrar. O migrador cria o esquema inicial em um banco vazio e aplica as migrações `002` a `006` em ordem. Em uma instalação existente, faça backup antes da atualização. Use um usuário com permissão para alterar o esquema. Uma nova execução sobre o banco atualizado informa `Banco atualizado.`. Deixe a API em execução.
+Espere o `pg_isready` informar `accepting connections` antes de migrar. O migrador cria o esquema inicial em um banco vazio e aplica as migrações disponíveis em ordem. Em uma instalação existente, faça backup antes da atualização. Use um usuário com permissão para alterar o esquema. Uma nova execução sobre o banco atualizado informa `Banco atualizado.`. Deixe a API em execução.
 
 No **terminal 2**, na raiz, verifique tanto o processo HTTP quanto o acesso ao banco. O Node lê o segredo do arquivo e o PowerShell o mantém na variável usada pelo cabeçalho.
 
@@ -91,7 +91,7 @@ $camera = Novo-Cadastro 'cameras' @{ name = 'Camera de teste'; raspberry_id = $n
 $camera.id
 ```
 
-Guarde o **ID numérico da câmera**. A ingestão usa esse ID para localizar o aviário e consulta o histórico de ocupação no instante da captura para identificar o lote. Uma câmera física transferida para outro aviário precisa de um novo cadastro. Preserve o ID anterior até enviar a fila de capturas daquele local. [Cadastros e histórico de ocupação](../sprint-4/backend.md).
+Guarde o **ID numérico da câmera**. A ingestão usa esse ID para localizar o aviário e consulta o histórico de ocupação no instante da captura para identificar o lote. Uma câmera física transferida para outro aviário precisa de um novo cadastro. Preserve o ID anterior até enviar a fila de capturas daquele local. [Cadastros e histórico de ocupação](../tecnico/backend.mdx).
 
 ## Abrir o painel
 
@@ -109,19 +109,23 @@ Em `src/frontend/.env.local`, mantenha `VITE_API_BASE_URL=/api` e `RAIAR_BACKEND
 npm run dev
 ```
 
-Abra `http://localhost:5173/`. O indicador de conexão usa `/health`, e os filtros carregam aviários e câmeras da API. Confira se os nomes recém-cadastrados aparecem. A aba de alertas ainda exibe exemplos porque o backend não oferece `GET /alerts`. Para conferir uma captura real, use a consulta da próxima seção. [Dashboard e integração disponível](../sprint-4/dashboard.md).
+Abra `http://localhost:5173/`. O indicador de conexão usa `/health`, e os filtros carregam aviários e câmeras da API. Confira se os nomes recém-cadastrados aparecem. A aba de alertas ainda exibe exemplos porque o backend não oferece `GET /alerts`. Para conferir uma captura real, use a consulta da próxima seção. [Dashboard e integração disponível](../painel/visao-geral.mdx).
 
 ## Verificar uma análise de ponta a ponta
 
-Use o **terminal 2**, na raiz, com uma cópia de desenvolvimento do projeto. A sincronização envia as análises pendentes de `outputs/results.sqlite3` ao destino indicado. Para este ensaio, use uma fila de teste separada dos dados do aviário.
+Use o **terminal 2**, na raiz, com uma cópia de desenvolvimento do projeto. O ensaio cria uma fila SQLite separada para a imagem de teste e envia apenas essa fila ao destino indicado.
 
 ```powershell
 uv python install 3.12
 uv sync --frozen
 uv run --frozen chicken-yolo prepare-model
 $imagem = 'src/raiarnet/img/WhatsApp Image 2026-09-29 at 12.54.55.jpeg'
-$saida = 'outputs/teste-' + [guid]::NewGuid().ToString()
-uv run --frozen chicken-yolo predict --source "$imagem" --camera-id $camera.id --output "$saida"
+$ensaio = 'outputs/ensaio-' + [guid]::NewGuid().ToString()
+New-Item -ItemType Directory -Path $ensaio | Out-Null
+$config = "$ensaio/inference.yaml"
+(Get-Content src/chicken_yolo/configs/inference.yaml) -replace '^database:.*', "database: $ensaio/results.sqlite3" | Set-Content $config
+$saida = "$ensaio/resultado"
+uv run --frozen chicken-yolo predict --config "$config" --source "$imagem" --camera-id $camera.id --output "$saida"
 ```
 
 O modelo local padrão é **PoultryVision**. O resumo deve indicar um quadro processado. A pasta indicada em `$saida` contém `results.jsonl`, `counts.csv` e `annotated/`. Com zonas ainda sem calibração, o detector registra a contagem visível sem distribuí-la por nível. O exemplo omite a hora de captura porque o horário original da foto não foi confirmado. Para material com horário conhecido, informe `--captured-at` com data, hora e fuso.
@@ -129,7 +133,7 @@ O modelo local padrão é **PoultryVision**. O resumo deve indicar um quadro pro
 ```powershell
 $registro = Get-Content -Raw "$saida/results.jsonl" | ConvertFrom-Json
 $env:RAIAR_SYNC_TOKEN = node --env-file=src/backend/.env -p "process.env.RAIAR_SYNC_TOKEN"
-uv run --frozen chicken-yolo sync --database outputs/results.sqlite3 --url "$api/ingest-analyses"
+uv run --frozen chicken-yolo sync --database "$ensaio/results.sqlite3" --url "$api/ingest-analyses"
 Invoke-RestMethod "$api/analyses/$($registro.analise_id)" -Headers $headers |
     Select-Object id, camera_id, aviary_id, status, lot_association_status
 ```
@@ -138,7 +142,7 @@ Em uma fila nova com uma imagem válida, espere `sent: 1`, `accepted: 1` e `pend
 
 ## Configurar a captura contínua no nó de borda
 
-Para um Raspberry Pi novo, siga o procedimento do cartão e do primeiro boot. O roteiro identifica o disco que será formatado, prepara o Arch Linux ARM, habilita Docker e configura os grupos de acesso à câmera. As etapas seguintes começam com Docker operacional e uma cópia do repositório no nó. [Provisionamento do Raspberry Pi 4](../sprint-3/provisionamento-raspberry-pi.md).
+Para um Raspberry Pi novo, siga o procedimento do cartão e do primeiro boot. O roteiro identifica o disco que será formatado, prepara o Arch Linux ARM, habilita Docker e configura os grupos de acesso à câmera. As etapas seguintes começam com Docker operacional e uma cópia do repositório no nó. [Provisionamento do Raspberry Pi 4](../tecnico/dispositivo.mdx).
 
 Na raiz do projeto, prepare os diretórios persistentes. O processo do container usa UID e GID `1000`. Restrinja a leitura dos arquivos que contenham senhas e assegure que o UID 1000 consiga ler a configuração e gravar os resultados.
 
@@ -173,7 +177,7 @@ docker compose --profile captura --profile simulacao up -d dvr-sim dvr-sim-feed 
 docker compose --profile captura --profile simulacao logs -f vision
 ```
 
-Procure linhas com `camera=...`, `status=...` e `aves=...`. Uma contagem zero pode ser um resultado válido. Saia dos logs com `Ctrl+C` e confira `/opt/raiar/data/live/results.jsonl` e `/opt/raiar/data/results.sqlite3` se manteve o diretório padrão. Para encerrar a simulação antes de trocar de fonte, execute `docker compose --profile captura --profile simulacao down`. [Teste do DVR e significado dos logs](../sprint-3/dvr-simulado-e-teste-na-pratica.md).
+Procure linhas com `camera=...`, `status=...` e `aves=...`. Uma contagem zero pode ser um resultado válido. Saia dos logs com `Ctrl+C` e confira `/opt/raiar/data/live/results.jsonl` e `/opt/raiar/data/results.sqlite3` se manteve o diretório padrão. Para encerrar a simulação antes de trocar de fonte, execute `docker compose --profile captura --profile simulacao down`. [Teste do DVR e significado dos logs](../tecnico/captura-operacao.mdx).
 
 ### Usar um DVR real ou câmera USB
 
@@ -216,10 +220,10 @@ O serviço `sync` tenta enviar até 100 análises por ciclo, a cada 300 segundos
 | PostgreSQL remoto ou Supabase | Em `DATABASE_URL`, use uma conexão PostgreSQL direta ou um pooler em modo *session*. Defina `DATABASE_SSL=true`. Se o provedor exigir uma CA própria, configure `NODE_EXTRA_CA_CERTS` antes de executar as migrações e a API. |
 | Autenticação de usuários | Para aceitar JWT do Supabase, configure juntas `SUPABASE_URL` (HTTPS) e `SUPABASE_PUBLISHABLE_KEY` no backend. O papel vem de `app_metadata.role` e pode ser `gestor` ou `operador`. |
 | Painel estático | Em `src/frontend`, execute `npm ci` e `npm run build`. Publique `dist/` e configure `/api` na mesma origem para encaminhar as requisições ao backend, retirando o prefixo. O painel ainda não implementa login. Para expor consultas protegidas, integre autenticação de usuário no servidor e preserve as permissões. O token de gestor do proxy local dá acesso administrativo e deve ficar fora do navegador e de proxies públicos sem autenticação. |
-| Ingestão pela Edge Function | Como alternativa ao endpoint Node, aplique as migrações no banco do projeto Supabase, configure o segredo `RAIAR_SYNC_TOKEN` da função e publique `ingest-analyses` com validação do token próprio. No nó, use `https://PROJECT_REF.supabase.co/functions/v1/ingest-analyses`. A chave de serviço fica na função. [Publicação da função de ingestão](../sprint-3/integracao-no-banco.md#como-colocar-no-ar). |
+| Ingestão pela Edge Function | Como alternativa ao endpoint Node, aplique as migrações no banco do projeto Supabase, configure o segredo `RAIAR_SYNC_TOKEN` da função e publique `ingest-analyses` com validação do token próprio. No nó, use `https://PROJECT_REF.supabase.co/functions/v1/ingest-analyses`. A chave de serviço fica na função. [Publicação da função de ingestão](../tecnico/backend.mdx). |
 | Site da documentação | Em `docs`, execute `npm ci` e `npm run start -- --port 3001`. Abra `http://localhost:3001/2026_02_Raiar/`. A porta 3001 permite manter a API na 3000. `npm run build` gera o site estático em `docs/build/`. |
 
-Os notebooks e modelos experimentais têm dependências e dados próprios. Para abrir o notebook do detector, execute na raiz `uv sync --frozen --group notebooks` e `uv run --frozen --group notebooks jupyter lab src/chicken_yolo/notebooks/visualizar-deteccoes.ipynb`. A RaiarNet usa um checkpoint `best.pt` obtido separadamente. YOLOPIO e YanNet têm roteiros próprios para reproduzir os ensaios. [RaiarNet](../sprint-2/visao-computacional/modelo-identificacao-do-zero.md) · [YOLOPIO](../sprint-4/pos-processamento-yolopio.md#como-reproduzir) · [YanNet](../sprint-4/yannet.md#como-reproduzir-o-ensaio).
+Os notebooks e modelos experimentais têm dependências e dados próprios. Para abrir o notebook do detector, execute na raiz `uv sync --frozen --group notebooks` e `uv run --frozen --group notebooks jupyter lab src/chicken_yolo/notebooks/visualizar-deteccoes.ipynb`. A RaiarNet usa um checkpoint `best.pt` obtido separadamente. YOLOPIO e YanNet têm roteiros próprios para reproduzir os ensaios. [RaiarNet](../tecnico/raiarnet.mdx) · [YOLOPIO](../tecnico/pio.mdx) · [YanNet](../tecnico/yannet.mdx).
 
 ## Diagnóstico e encerramento
 

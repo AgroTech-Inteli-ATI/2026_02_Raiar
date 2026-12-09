@@ -1,0 +1,61 @@
+---
+title: Arquitetura do frontend
+description: Organização de pastas, componentes, repositórios e estados de interface do painel.
+---
+
+# Arquitetura do frontend
+
+O código da aplicação fica em `src/frontend/src`. A página principal coordena navegação e carregamento; componentes representam as áreas visuais; repositórios isolam os dados de demonstração e as chamadas HTTP.
+
+## Organização de pastas
+
+| Caminho | Função |
+| --- | --- |
+| `src/frontend/src/App.tsx` | Estado compartilhado, navegação entre abas e consultas de câmeras, aviários, saúde e alertas. |
+| `src/frontend/src/components/DashboardComponents.tsx` | Cabeçalho de conexão, cartões, filtros, métricas, configuração e mapa. |
+| `src/frontend/src/services/apiClient.ts` | Cliente HTTP, leitura JSON, erros tipados e paginação. |
+| `src/frontend/src/services/alertsRepository.ts` | Contrato de alerta, filtros, validação da resposta e exemplos de contingência. |
+| `src/frontend/src/services/dashboardRepository.ts` | Consultas de câmeras, aviários e estado de `/health`. |
+| `src/frontend/src/services/metricsRepository.ts` | Contratos e valores de exemplo das métricas do equipamento e do modelo. |
+| `src/frontend/src/services/distributionMapRepository.ts` | Contrato de resumo por câmera e níveis demonstrativos ou recebidos da API. |
+| `src/frontend/src/styles/dashboard-tokens.css` | Cores, tipografia, espaços e raios compartilhados. |
+| `src/frontend/src/styles/dashboard.module.css` | Layout e estilos dos componentes do painel. |
+| `src/frontend/src/tests/` | Testes dos repositórios e da interface. |
+
+## Caminho dos dados
+
+```mermaid
+flowchart LR
+  U[Navegador] --> A[App.tsx]
+  A --> C[Componentes das abas]
+  A --> R[Repositórios de dados]
+  C --> R
+  R --> D{API configurada?}
+  D -- Não --> E[Dados de exemplo]
+  D -- Sim --> H[apiClient.ts]
+  H --> V[Proxy local do Vite]
+  V --> B[Backend]
+  B --> H
+  H --> R
+  R --> C
+```
+
+Em produção, o proxy local do Vite não existe. A publicação precisa fornecer o encaminhamento de API de mesma origem descrito em [Como executar o painel](./como-rodar.mdx).
+
+## Repositórios e adaptadores
+
+`apiClient.ts` encapsula `fetch`, interpreta códigos HTTP e converte falhas em `ApiRequestError`. O método `getAllPages` percorre respostas `{data, pagination}` em blocos de até 100 itens. Os demais repositórios verificam campos essenciais e adaptam respostas à forma usada pelos componentes.
+
+`alertsRepository.ts` aceita tanto `{alerts: [...]}` quanto `{data: [...], pagination: {...}}`. Se a API não estiver configurada ou a consulta de alertas receber 404, fornece registros locais identificados como demonstração. Falhas de rede ou autenticação continuam como erro e são apresentadas na interface.
+
+O repositório de métricas consulta cada rota separadamente. Um 404 em uma métrica mantém seu valor demonstrativo; outros erros são apresentados ao usuário. O repositório do mapa associa o resumo por `camera_id` aos cadastros de câmera. Se `/distribution/cameras` não existir, usa níveis de exemplo.
+
+## Estados da interface
+
+As áreas de alertas, configuração e mapa mostram carregamento enquanto aguardam consultas. Erros apresentam mensagem e opção de tentar novamente. Listas vazias têm uma mensagem própria. No modo demonstrativo, alertas, métricas e níveis de mapa recebem indicação de que são exemplos.
+
+O estado do cabeçalho separa resposta de `GET /health` da disponibilidade de consultas protegidas de câmeras e aviários. O serviço pode responder em `/health` enquanto as rotas protegidas falham por autenticação.
+
+## Preferência local de câmera
+
+A seleção visual da aba Configuração é salva em `localStorage` sob a chave `raiar.dashboard.selectedCameras`. A leitura e a gravação têm tratamento para indisponibilidade do armazenamento. Essa preferência afeta apenas o navegador atual; não altera o cadastro do serviço.
