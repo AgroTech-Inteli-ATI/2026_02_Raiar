@@ -1,0 +1,8 @@
+{
+  "aviary_id": 1, "camera_id": 1, "calibracao_id": "bancada-v1", "tolerance_m": 0.2,
+  "references": [
+    {"image":[80,80], "plane":[2,10]},
+    {"image":[400,120], "plane":[10,9]},
+    {"image":[560,360], "plane":[14,3]}
+  ]
+}
