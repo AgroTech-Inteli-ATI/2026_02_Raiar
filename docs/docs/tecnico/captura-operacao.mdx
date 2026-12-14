@@ -5,17 +5,16 @@ description: "Teste com DVR simulado, captura das imagens e diagnóstico de falh
 
 # Captura e operação
 
+## Nó de borda e containers {#no-de-borda-e-containers}
 
-## Nó de borda e containers {#index-nó-de-borda-e-containers}
-
-Na Sprint 3, preparamos o nó de borda, o computador que executará os modelos no aviário, e o material para empacotar os modelos da Sprint 2 em containers. Um container é um pacote que leva o programa e tudo o que ele precisa, para funcionar igual em qualquer equipamento. O objetivo é que os modelos rodem no Raspberry Pi e enviem seus resultados ao backend. A origem das imagens segue a [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-arquitetura-preliminar-de-medição-por-nível), cujo acesso ao servidor de câmeras ainda será validado com a Raiar. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Na Sprint 3, preparamos o nó de borda, o computador que executará os modelos no aviário, e o material para empacotar os modelos da Sprint 2 em containers. Um container é um pacote que leva o programa e tudo o que ele precisa, para funcionar igual em qualquer equipamento. O objetivo é que os modelos rodem no Raspberry Pi e enviem seus resultados ao backend. A origem das imagens segue a [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-de-medicao-por-nivel), cujo acesso ao servidor de câmeras ainda será validado com a Raiar. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 
 Os scripts de provisionamento estão em `src/edge/`.
 
-## DVR simulado e teste na prática {#dvr-simulado-e-teste-na-pratica-dvr-simulado-e-teste-na-prática}
+## DVR simulado e teste na prática {#dvr-simulado-e-teste-na-pratica}
 
-Esta página explica de um jeito simples o que a equipe fez para testar a captura de imagens sem ter acesso ao DVR do aviário e o que ainda precisa ser feito para testar com as câmeras de verdade. Quem quiser ver os problemas que podem aparecer e onde corrigi-los deve ler também [Falhas e do teste para a produção](captura-operacao.mdx#falhas-e-do-teste-para-producao-falhas-e-do-teste-para-a-produção). Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Esta página explica de um jeito simples o que a equipe fez para testar a captura de imagens sem ter acesso ao DVR do aviário e o que ainda precisa ser feito para testar com as câmeras de verdade. Quem quiser ver os problemas que podem aparecer e onde corrigi-los deve ler também [Falhas e do teste para a produção](captura-operacao.mdx#falhas-e-do-teste-para-a-producao). Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 A Figura 1 mostra a ligação de rede proposta para o teste no aviário. O DVR real ainda precisa ser verificado; o esquema não registra uma montagem homologada.
 
@@ -74,7 +73,7 @@ flowchart LR
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-### O que a simulação provou e o que não provou {#dvr-simulado-e-teste-na-pratica-o-que-a-simulação-provou-e-o-que-não-provou}
+### O que a simulação provou e o que não provou {#o-que-a-simulacao-provou-e-o-que-nao-provou}
 
 A simulação respondeu a perguntas sobre o nosso código. Ela não respondeu a perguntas sobre o equipamento do aviário.
 
@@ -96,7 +95,7 @@ A simulação respondeu a perguntas sobre o nosso código. Ela não respondeu a 
 
 A elaboração se baseou nas execuções de 3 de novembro de 2026.
 
-### Como repetir a simulação {#dvr-simulado-e-teste-na-pratica-como-repetir-a-simulação}
+### Como repetir a simulação {#como-repetir-a-simulacao}
 
 Estes passos servem para qualquer pessoa que baixar o projeto. Eles exigem Docker com Compose e um terminal na raiz do repositório.
 
@@ -143,7 +142,7 @@ Estes passos servem para qualquer pessoa que baixar o projeto. Eles exigem Docke
 
    Os dados do histórico ficam na pasta `RAIAR_DATA` (por padrão, `/opt/raiar/data`) e não são apagados por esse comando.
 
-### Como testar na prática com o DVR de verdade {#dvr-simulado-e-teste-na-pratica-como-testar-na-prática-com-o-dvr-de-verdade}
+### Como testar na prática com o DVR de verdade {#como-testar-na-pratica-com-o-dvr-de-verdade}
 
 A diferença entre o teste e o aviário está em um único endereço: no lugar da URL do `dvr-sim`, o vigia recebe a URL de um canal do DVR real. Todo o resto depende de conseguir essa URL e de ela funcionar.
 
@@ -169,10 +168,10 @@ A diferença entre o teste e o aviário está em um único endereço: no lugar d
    docker compose --env-file .env --profile captura up -d
    ```
 
-5. **Conferir os três pontos de passagem.** Primeiro, as linhas `camera=... status=valido` nos logs do `vision`. Depois, o `sync` sem recusas. Por fim, as linhas na tabela `analysis` do banco. Se algum deles falhar, o [mapa de falhas](captura-operacao.mdx#falhas-e-do-teste-para-producao-mapa-de-falhas) diz onde olhar.
+5. **Conferir os três pontos de passagem.** Primeiro, as linhas `camera=... status=valido` nos logs do `vision`. Depois, o `sync` sem recusas. Por fim, as linhas na tabela `analysis` do banco. Se algum deles falhar, o [mapa de falhas](captura-operacao.mdx#mapa-de-falhas) diz onde olhar.
 6. **Só depois, acrescentar mais canais** (próxima seção) e deixar rodar por 24 horas para medir CPU, memória e temperatura, como pedem o RNF11 e o RNF12.
 
-### Escolher quais câmeras o Raspberry Pi usa {#dvr-simulado-e-teste-na-pratica-escolher-quais-câmeras-o-raspberry-pi-usa}
+### Escolher quais câmeras o Raspberry Pi usa {#escolher-quais-cameras-o-raspberry-pi-usa}
 
 A lista de câmeras que o vigia observa fica em um arquivo, `config/cameras.yaml`, dentro da pasta `RAIAR_CONFIG` do Raspberry Pi (por padrão, `/opt/raiar/config`). Se esse arquivo existir, ele vale no lugar de `RAIAR_CAMERA_SOURCE`.
 
@@ -226,11 +225,11 @@ Três limites desta etapa:
 - **O Raspberry Pi processa uma câmera por vez.** A inferência levou cerca de 2,7 s por quadro (percentil 95, modelo `coco`, imagem de 640 px, medida no nó). Com N câmeras, cada uma é atendida em intervalos de aproximadamente N × 2,7 s, ou seja, de 5 s só até duas câmeras. Com mais câmeras, aumente o `interval_seconds` ou espere a medição do nó com as câmeras reais.
 - **Cada câmera ligada decodifica vídeo o tempo todo.** O custo disso no Raspberry Pi ainda não foi medido.
 
-## Falhas e do teste para a produção {#falhas-e-do-teste-para-producao-falhas-e-do-teste-para-a-produção}
+## Falhas e do teste para a produção {#falhas-e-do-teste-para-a-producao}
 
-Esta página é para quem baixa o projeto pela primeira vez e precisa de três coisas: colocá-lo para funcionar no ambiente de teste, saber onde olhar quando algo der errado e saber exatamente o que trocar para ir ao aviário. Para entender a simulação do DVR com uma analogia simples, leia antes [DVR simulado e teste na prática](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-dvr-simulado-e-teste-na-prática). Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Esta página é para quem baixa o projeto pela primeira vez e precisa de três coisas: colocá-lo para funcionar no ambiente de teste, saber onde olhar quando algo der errado e saber exatamente o que trocar para ir ao aviário. Para entender a simulação do DVR com uma analogia simples, leia antes [DVR simulado e teste na prática](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica). Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
-### Do clone à primeira análise {#falhas-e-do-teste-para-producao-do-clone-à-primeira-análise}
+### Do clone à primeira análise {#do-clone-a-primeira-analise}
 
 1. **Instalar o necessário.** Docker com Compose para rodar o sistema. Para rodar os testes do código, Python de 3.11 a 3.13 e o `uv`, como indica o [README](https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar#readme).
 2. **Rodar os testes do código** na raiz do repositório. Eles não precisam de câmera nem de banco:
@@ -240,10 +239,10 @@ Esta página é para quem baixa o projeto pela primeira vez e precisa de três c
    uv run --frozen pytest
    ```
 
-3. **Subir a simulação do DVR**, seguindo [Como repetir a simulação](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-como-repetir-a-simulação). Ao fim, o log do `vision` mostra uma linha `camera=1 status=valido` a cada 5 s.
-4. **Preparar o banco**, se quiser testar o envio. Em um Postgres vazio, aplique `src/database/schema.sql` e `src/database/migrations/002_analises.sql`, cadastre um Raspberry Pi, um aviário e uma câmera, e use o `camera.id` em `RAIAR_CAMERA_ID`. O passo a passo no Supabase está em [Integração do nó de borda com o banco de dados](backend.mdx#integracao-no-banco-como-colocar-no-ar).
+3. **Subir a simulação do DVR**, seguindo [Como repetir a simulação](captura-operacao.mdx#como-repetir-a-simulacao). Ao fim, o log do `vision` mostra uma linha `camera=1 status=valido` a cada 5 s.
+4. **Preparar o banco**, se quiser testar o envio. Em um Postgres vazio, aplique `src/database/schema.sql` e `src/database/migrations/002_analises.sql`, cadastre um Raspberry Pi, um aviário e uma câmera, e use o `camera.id` em `RAIAR_CAMERA_ID`. O passo a passo no Supabase está em [Integração do nó de borda com o banco de dados](backend.mdx#como-colocar-no-ar).
 
-### Como ver o que está acontecendo {#falhas-e-do-teste-para-producao-como-ver-o-que-está-acontecendo}
+### Como ver o que está acontecendo {#como-ver-o-que-esta-acontecendo}
 
 Estes comandos mostram o estado do sistema sem alterar nada. Rode-os na pasta do repositório; troque `/opt/raiar/data` pelo valor de `RAIAR_DATA`, se for outro.
 
@@ -281,7 +280,7 @@ for row in c.execute('SELECT json_extract(a.payload, \"\$.camera_id\") AS camera
     print(row)"
 ```
 
-### Mapa de falhas {#falhas-e-do-teste-para-producao-mapa-de-falhas}
+### Mapa de falhas {#mapa-de-falhas}
 
 Cada linha traz a mensagem como ela aparece, a causa mais provável e o lugar onde corrigir. As mensagens do `vision` aparecem nos logs do container e as do `sync`, nos logs do serviço `sync`.
 
@@ -289,14 +288,14 @@ Cada linha traz a mensagem como ela aparece, a causa mais provável e o lugar on
 
 | Mensagem ou sintoma | Causa provável | Onde corrigir |
 | --- | --- | --- |
-| `camera=X queda: tentativa N: Fonte de vídeo não abriu: URL` | URL, usuário, senha ou canal errados; DVR desligado; rede fora; RTSP desabilitado no DVR. A senha não aparece na mensagem | `RAIAR_CAMERA_SOURCE` no `.env` ou `source` no `cameras.yaml`. Teste a URL com o `ffprobe` da página [DVR simulado](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-dvr-simulado-e-teste-na-prática) |
+| `camera=X queda: tentativa N: Fonte de vídeo não abriu: URL` | URL, usuário, senha ou canal errados; DVR desligado; rede fora; RTSP desabilitado no DVR. A senha não aparece na mensagem | `RAIAR_CAMERA_SOURCE` no `.env` ou `source` no `cameras.yaml`. Teste a URL com o `ffprobe` da página [DVR simulado](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica) |
 | `camera=X queda: ... Leitura falhou ou o stream terminou` | O stream abriu e depois caiu: rede instável ou DVR reiniciou | Rede e DVR. O vigia reconecta sozinho, com espera crescente de 1 s até 60 s |
 | `camera=X recuperada: voltou a entregar quadros` | Não é falha: a câmera voltou | Nada |
 | Container "Up", sem nenhuma linha `camera=` e sem `queda` | O modelo ainda está carregando (alguns segundos na partida) ou a câmera abriu, mas não entrega quadros novos | Aguarde; se persistir, `docker compose logs vision` e o teste com `ffprobe` |
 | Container reiniciando em loop, com `Erro:` nos logs | Erro de configuração, listado abaixo | O item da mensagem |
 | `Erro: Informe --cameras ou defina RAIAR_CAMERA_SOURCE.` | Não há `config/cameras.yaml` nem `RAIAR_CAMERA_SOURCE` | `.env` ou `/opt/raiar/config/cameras.yaml` |
 | `Erro: Câmera X: intervalo mínimo é 5 s` | `interval_seconds` ou `RAIAR_INTERVAL_SECONDS` menor que 5 | O valor do intervalo. O nó não acompanha menos que isso |
-| `Erro: Câmera repetida: X` / `Cada câmera precisa de 'id' e 'source'` / `cameras.yaml deve ter a lista 'cameras'...` | Erro de formato no `cameras.yaml` | Compare com o exemplo da página [DVR simulado](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-escolher-quais-câmeras-o-raspberry-pi-usa) |
+| `Erro: Câmera repetida: X` / `Cada câmera precisa de 'id' e 'source'` / `cameras.yaml deve ter a lista 'cameras'...` | Erro de formato no `cameras.yaml` | Compare com o exemplo da página [DVR simulado](captura-operacao.mdx#escolher-quais-cameras-o-raspberry-pi-usa) |
 | `Erro: Modelo não preparado. Execute: chicken-yolo prepare-model poultryvision` | `MODELO` é diferente do modelo com que a imagem foi construída | `MODELO` no `.env` e reconstrução com `--build-arg MODELO=...` |
 | Análises com `status=imagem_inadequada` e motivo `A câmera do quadro não corresponde à calibração das zonas.` | O `camera_id` do arquivo de zonas é diferente do `id` da câmera | `camera_id` dentro do arquivo de zonas |
 | `imagem_inadequada` com `Proporção da imagem diferente da referência das zonas.` | O DVR mudou a resolução ou o canal (por exemplo, trocou o *substream*) | Recalibrar as zonas para a imagem atual |
@@ -329,7 +328,7 @@ A elaboração se baseou em `src/chicken_yolo/sync.py`, `supabase/functions/inge
 
 Quando um lote traz mais de 10 recusas, o `sync` mostra os motivos das 10 primeiras e o total em `rejected_count`.
 
-### Do teste para a produção {#falhas-e-do-teste-para-producao-do-teste-para-a-produção}
+### Do teste para a produção {#do-teste-para-a-producao}
 
 A lista abaixo reúne tudo o que muda ao sair do notebook com o DVR simulado para o Raspberry Pi no aviário. Quem não trocar um item continua em modo de teste sem perceber.
 
@@ -349,7 +348,7 @@ A lista abaixo reúne tudo o que muda ao sair do notebook com o DVR simulado par
 | Banco | Postgres de teste | Supabase com `schema.sql`, `002_analises.sql`, Raspberry Pi, aviário e câmeras cadastrados | Painel ou SQL do Supabase |
 | Função de ingestão | Servidor de teste | Publicada com `--no-verify-jwt` | `supabase functions deploy` |
 | Pasta de dados | Qualquer pasta | `/opt/raiar/data`, de propriedade do usuário 1000, no cartão SD | `RAIAR_DATA` |
-| Arquitetura da imagem | `x86_64` do notebook | `arm64`, construída no próprio Raspberry Pi | [Entrega e atualização](servicos.mdx#integracao-containers-no-no-de-borda-entrega-e-atualização) |
+| Arquitetura da imagem | `x86_64` do notebook | `arm64`, construída no próprio Raspberry Pi | [Entrega e atualização](servicos.mdx#entrega-e-atualizacao) |
 | Câmera USB | Não usada | `/dev/video0` com `compose.usb.yaml` e `VIDEO_GID` | `.env` e o segundo arquivo do Compose |
 | Lote | Vazio | Opcional: o banco usa o lote atual do aviário | `RAIAR_LOTE_ID` |
 
@@ -357,9 +356,9 @@ A lista abaixo reúne tudo o que muda ao sair do notebook com o DVR simulado par
 
 A elaboração se baseou em `compose.yaml`, `.env.exemplo` e das páginas da Sprint 3.
 
-Depois de trocar os itens, repita os passos da seção "Como testar na prática com o DVR de verdade" da página [DVR simulado](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-como-testar-na-prática-com-o-dvr-de-verdade), começando com um único canal.
+Depois de trocar os itens, repita os passos da seção "Como testar na prática com o DVR de verdade" da página [DVR simulado](captura-operacao.mdx#como-testar-na-pratica-com-o-dvr-de-verdade), começando com um único canal.
 
-### Limites conhecidos {#falhas-e-do-teste-para-producao-limites-conhecidos}
+### Limites conhecidos {#limites-conhecidos}
 
 Estes pontos não são erros que aparecem em mensagem. Quem opera o sistema precisa conhecê-los.
 
@@ -369,4 +368,4 @@ Estes pontos não são erros que aparecem em mensagem. Quem opera o sistema prec
 - **A lista de câmeras só é lida na partida.** Mudou o `cameras.yaml`? Reinicie o `vision`.
 - **O lote da análise é o lote atual do aviário no momento do recebimento**, e não o de quando a imagem foi feita.
 - **As quedas de stream ficam no histórico, mas os eventos não são enviados ao banco.** Quem quiser vê-las precisa consultar o nó.
-- **O `raiarnet` não faz parte desta integração**, pelos motivos descritos em [Containers no nó de borda](servicos.mdx#integracao-containers-no-no-de-borda-limitações-do-raiarnet).
+- **O `raiarnet` não faz parte desta integração**, pelos motivos descritos em [Containers no nó de borda](servicos.mdx#limitacoes-do-raiarnet).

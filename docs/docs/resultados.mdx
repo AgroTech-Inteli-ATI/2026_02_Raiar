@@ -9,7 +9,7 @@ Cada experimento avaliou uma tarefa: detectar aves, estimar a contagem por níve
 
 | Abordagem | O que foi investigado | Onde conferir a evidência |
 | --- | --- | --- |
-| RaiarNet | Identificação e contagem direta por nível na câmera C1. | [Resultados, referências manuais e limitações](tecnico/raiarnet.mdx#contagem-por-nivel-resultados-no-teste). |
+| RaiarNet | Identificação e contagem direta por nível na câmera C1. | [Resultados, referências manuais e limitações](tecnico/raiarnet.mdx#resultados-no-teste). |
 | Detector YOLO | Uso de um detector e testes nas imagens recebidas da Raiar. | [Piloto e reprodução do detector](tecnico/yolo.mdx). |
 | PIOFlow e YOLOPIO | Treino na base PIO e adaptação de contagens às imagens da Raiar. | [Experimentos e pós-processamento](tecnico/pio.mdx). |
 | YannET | Segmentação de pintinhos e localização de regiões agrupadas na CAM 7. | [Ensaio, imagens e limites](tecnico/yannet.mdx). |
@@ -38,7 +38,7 @@ A imagem reúne resultados já documentados no ensaio da RaiarNet.  As cores del
 
 </div>
 
-A referência manual, as métricas e as limitações estão em [RaiarNet: método e reprodução](tecnico/raiarnet.mdx#contagem-por-nivel-resultados-no-teste).
+A referência manual, as métricas e as limitações estão em [RaiarNet: método e reprodução](tecnico/raiarnet.mdx#resultados-no-teste).
 
 **Figura 2: YOLOPIO: saída original e após o pós-processamento**
 
@@ -72,19 +72,19 @@ O ensaio utilizou a foto de referência da CAM 7 e o SAM 3 pré-treinado, sem aj
 
 Os parâmetros, o tempo de execução e os limites desse ensaio estão em [YannET: segmentação e agrupamentos](tecnico/yannet.mdx).
 
-## Modelos de detecção e contagem de aves {#index-modelos-de-detecção-e-contagem-de-aves}
+## Modelos de detecção e contagem de aves {#modelos-de-deteccao-e-contagem-de-aves}
 
 Na Sprint 2, a equipe desenvolveu três abordagens para identificar aves em imagens e vídeos da Raiar. Cada uma tem documentação própria, mantida como foi produzida por seu responsável. Esta página apenas as aproxima para consulta.
 
 | Modelo | Abordagem | Dados usados | Documentação |
 | --- | --- | --- | --- |
-| RaiarNet | Rede escrita do zero em PyTorch, com contagem direta nos níveis N0, N1 e N2 | Vídeos da Raiar, anotados pela equipe | [Modelo de visão computacional](resultados.mdx#index-modelo-de-visão-computacional-construído-do-zero) |
-| Detector de aves (`chicken_yolo`) | YOLO11 pré-treinado (PoultryVision e COCO), com inferência, avaliação e integração | Vídeos da Raiar, com opção de dataset próprio | [Detecção de aves com YOLO](tecnico/yolo.mdx#deteccao-de-aves-detecção-de-aves-com-yolo) |
-| PIOFlow e YOLOPIO | Rede experimental em TensorFlow/Keras com pesos aleatórios e YOLO11n ajustado | Base pública PIO (Zenodo) | [Detecção e contagem de galinhas](tecnico/pio.mdx#deteccao-e-contagem-de-galinhas-detecção-e-contagem-de-galinhas-em-imagens) |
+| RaiarNet | Rede escrita do zero em PyTorch, com contagem direta nos níveis N0, N1 e N2 | Vídeos da Raiar, anotados pela equipe | [Modelo de visão computacional](resultados.mdx#modelo-de-visao-computacional-construido-do-zero) |
+| Detector de aves (`chicken_yolo`) | YOLO11 pré-treinado (PoultryVision e COCO), com inferência, avaliação e integração | Vídeos da Raiar, com opção de dataset próprio | [Detecção de aves com YOLO](tecnico/yolo.mdx#deteccao-de-aves-com-yolo) |
+| PIOFlow e YOLOPIO | Rede experimental em TensorFlow/Keras com pesos aleatórios e YOLO11n ajustado | Base pública PIO (Zenodo) | [Detecção e contagem de galinhas](tecnico/pio.mdx#deteccao-e-contagem-de-galinhas-em-imagens) |
 
-Os resultados quantitativos de cada página foram obtidos em dados e protocolos diferentes. Por isso, não são diretamente comparáveis entre si. Os termos técnicos estão no [glossário](apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Os resultados quantitativos de cada página foram obtidos em dados e protocolos diferentes. Por isso, não são diretamente comparáveis entre si. Os termos técnicos estão no [glossário](apoio/glossario.mdx#glossario-em-linguagem-simples).
 
-## Modelo de visão computacional construído do zero {#index-modelo-de-visão-computacional-construído-do-zero}
+## Modelo de visão computacional construído do zero {#modelo-de-visao-computacional-construido-do-zero}
 
 Construímos do zero um modelo para identificar aves e contá-las diretamente em cada nível do Jump Start (N0 · piso, N1 · meio e N2 · plataforma) nas imagens da câmera C1. Partimos dos vídeos `.mp4` reais recebidos da Raiar, sem nenhuma imagem anotada e sem pesos pré-treinados.
 
@@ -99,6 +99,6 @@ flowchart LR
 ```
 
 
-O código fica em `src/raiarnet/` (`labeling`, `preprocessing`, `models`, `training`, `evaluation` e `baseline`) e os comandos `python -m` desta seção são executados de dentro dessa pasta; os dados, quadros, pesos e resultados de execução ficam fora do Git. Os termos técnicos estão no [glossário](apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+O código fica em `src/raiarnet/` (`labeling`, `preprocessing`, `models`, `training`, `evaluation` e `baseline`) e os comandos `python -m` desta seção são executados de dentro dessa pasta; os dados, quadros, pesos e resultados de execução ficam fora do Git. Os termos técnicos estão no [glossário](apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 No teste, o erro médio de contagem no nível intermediário (N1), parcialmente oculto, ficou em 0,62 ave (2,9%). No total da ROI, o erro foi de 8,7%, com subcontagem concentrada no fundo do piso (N0). Na identificação, o modelo atingiu mAP@50 de 0,41 e F1 de 0,54, a 3,5 quadros por segundo em CPU. A comparação com o Chicken-YOLO é o próximo passo.

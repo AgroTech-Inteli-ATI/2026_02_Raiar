@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "raiar-vision"
 version = "0.1.0"
 description = "Detecção de aves visíveis e distribuição por nível do Jump Start."
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [

@@ -27,7 +27,7 @@ root = Path.cwd()
 folder = Path(sys.argv[1])
 cfg = InferenceConfig(
     model="coco",
-    weights="src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/weights/best.pt",
+    weights="src/pio/resultados/treinos_yolo11/pio_yolo11n/weights/best.pt",
     allowed_classes=("galinha",), device="cpu", confidence=.25, iou=.6, imgsz=640,
     max_det=1000, slicing=SlicingConfig(enabled=True, height=640, width=640, overlap=.2),
 )

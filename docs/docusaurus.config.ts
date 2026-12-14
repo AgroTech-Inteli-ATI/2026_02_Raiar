@@ -2,26 +2,21 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
-// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
-
 const config: Config = {
-  title: 'Raiar',
-  tagline: 'Documentação',
+  title: 'Raiar Orgânicos',
+  tagline: 'Monitoramento da distribuição das aves na recria por visão computacional',
   favicon: 'img/favicon.ico',
 
-  // Set the production url of your site here
   url: 'https://agrotech-inteli-ati.github.io',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/2026_02_Raiar/',
   trailingSlash: false,
 
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
+  // Publicação no GitHub Pages.
   organizationName: 'AgroTech-Inteli-ATI',
   projectName: '2026_02_Raiar',
 
   onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
 
   // Habilita diagramas Mermaid (UML) nos .mdx via ```mermaid
   markdown: {
@@ -49,7 +44,7 @@ const config: Config = {
           routeBasePath: '/',
           sidebarPath: './sidebars.ts',
           editUrl:
-            'https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/edit/develop/docs/',
+            'https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/edit/main/docs/',
         },
         blog: false,
         theme: {
@@ -82,9 +77,9 @@ const config: Config = {
       },
     },
     navbar: {
-      title: 'Documentação',
+      title: 'Raiar Orgânicos',
       logo: {
-        alt: 'Logo',
+        alt: 'Logotipo da Raiar Orgânicos',
         src: 'img/logo.svg',
       },
       items: [
@@ -95,7 +90,6 @@ const config: Config = {
         },
       ],
     },
-    
     prism: {
       theme: prismThemes.github,
     },

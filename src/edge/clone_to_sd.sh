@@ -14,7 +14,7 @@
 #
 # O boot usa root=PARTUUID da partição 2 do dispositivo de boot (U-Boot) e o fstab
 # usa LABEL=BOOT; por isso nada precisa ser reescrito na cópia. Deixe só um
-# dispositivo com os rótulos BOOT/ROOT conectado ao iniciar. Nunca faz git push.
+# dispositivo com os rótulos BOOT/ROOT conectado ao iniciar.
 
 set -euo pipefail
 

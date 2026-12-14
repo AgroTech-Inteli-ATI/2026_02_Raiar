@@ -5,10 +5,9 @@ description: "Construção, atualização e validação dos containers no dispos
 
 # Execução e atualização dos serviços
 
+## Integração dos containers de visão computacional no nó de borda {#integracao-dos-containers-de-visao-computacional-no-no-de-borda}
 
-## Integração dos containers de visão computacional no nó de borda {#integracao-containers-no-no-de-borda-integração-dos-containers-de-visão-computacional-no-nó-de-borda}
-
-Esta seção define a proposta de execução dos containers no dispositivo descrito em [Nó de borda no Raspberry Pi](dispositivo.mdx#provisionamento-raspberry-pi-provisionamento-do-nó-de-borda-com-arch-linux-arm-no-raspberry-pi-4). O acordo cobre as responsabilidades de quem prepara o sistema e de quem empacota os modelos. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples), e quem nunca usou Docker encontra os conceitos e os exercícios no [Guia de Docker para iniciantes](../apoio/docker.mdx#guia-docker-para-iniciantes-guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar).
+Esta seção define a proposta de execução dos containers no dispositivo descrito em [Nó de borda no Raspberry Pi](dispositivo.mdx#provisionamento-do-no-de-borda-com-arch-linux-arm-no-raspberry-pi-4). O acordo cobre as responsabilidades de quem prepara o sistema e de quem empacota os modelos. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples), e quem nunca usou Docker encontra os conceitos e os exercícios no [Guia de Docker para iniciantes](../apoio/docker.mdx#guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar).
 
 ### Função do dispositivo e dos containers {#integracao-containers-no-no-de-borda-em-linguagem-simples}
 
@@ -16,11 +15,11 @@ O nó de borda é um pequeno computador instalado no aviário. Ele recebe as ima
 
 O container reúne o programa e suas dependências para repetir a execução nos dispositivos. O Docker executa esse pacote. Cada versão recebe uma etiqueta (*tag*), que também permite selecionar uma versão anterior.
 
-A versão do Compose e dos Dockerfiles que a equipe usa no nó é a da containerização, já integrada à `develop`: `compose.yaml`, `compose.usb.yaml` e `.env.exemplo` na raiz do repositório, e os Dockerfiles em `sprint-3/docker/`. Ela foi construída e validada no próprio Raspberry Pi, como registra a seção [Validação no nó](servicos.mdx#integracao-containers-no-no-de-borda-validacao-no-no). Os arquivos citados no restante desta página, em `src/edge/exemplos-docker/`, são o exemplo de referência que originou o combinado e diferem em detalhes da versão final, como o uso do `uv` e do `prepare-model` no Dockerfile.
+A versão do Compose e dos Dockerfiles que a equipe usa no nó é a da containerização, já integrada à `develop`: `compose.yaml`, `compose.usb.yaml` e `.env.exemplo` na raiz do repositório, e os Dockerfiles em `docker/`. Ela foi construída e validada no próprio Raspberry Pi, como registra a seção [Validação no nó](servicos.mdx#integracao-containers-no-no-de-borda-validacao-no-no). Os arquivos citados no restante desta página, em `src/edge/exemplos-docker/`, são o exemplo de referência que originou o combinado e diferem em detalhes da versão final, como o uso do `uv` e do `prepare-model` no Dockerfile.
 
-### Papel do nó e fluxo de dados {#integracao-containers-no-no-de-borda-papel-do-nó-e-fluxo-de-dados}
+### Papel do nó e fluxo de dados {#papel-do-no-e-fluxo-de-dados}
 
-O nó só executa containers que leem as câmeras, contam as aves em cada nível e enviam o resultado ao backend (o sistema central). Ele não guarda interface, treino nem dados históricos de longo prazo. O fluxo tem quatro etapas, e cada uma atende a um requisito já definido na [página de requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais).
+O nó só executa containers que leem as câmeras, contam as aves em cada nível e enviam o resultado ao backend (o sistema central). Ele não guarda interface, treino nem dados históricos de longo prazo. O fluxo tem quatro etapas, e cada uma atende a um requisito já definido na [página de requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais).
 
 **Figura 1 – Fluxo de dados do nó de borda**
 
@@ -42,9 +41,9 @@ A elaboração se baseou nos requisitos RF04 a RF06 e RNF01. Mostra o caminho pr
 | Fila local | O resultado é gravado em SQLite, um banco de dados guardado em um único arquivo, no próprio nó, mesmo sem rede | RNF01, RNF10 |
 | Sincronização | Lotes de resultados vão ao backend por HTTPS, a conexão protegida da internet, sem duplicar registros | RNF04 |
 
-A fila local guarda as análises até a confirmação do servidor. O detector grava cada análise em `outputs/results.sqlite3` com uma chave única, o `analise_id`, e o comando `raiar-vision sync` só retira da fila os identificadores que o servidor confirma, como descrito em [Detecção de aves com YOLO](yolo.mdx#deteccao-de-aves-detecção-de-aves-com-yolo). Assim, o nó pode ficar 24 horas sem rede e enviar tudo depois, uma única vez.
+A fila local guarda as análises até a confirmação do servidor. O detector grava cada análise em `outputs/results.sqlite3` com uma chave única, o `analise_id`, e o comando `raiar-vision sync` só retira da fila os identificadores que o servidor confirma, como descrito em [Detecção de aves com YOLO](yolo.mdx#deteccao-de-aves-com-yolo). Assim, o nó pode ficar 24 horas sem rede e enviar tudo depois, uma única vez.
 
-### Orçamento de recursos {#integracao-containers-no-no-de-borda-orçamento-de-recursos}
+### Orçamento de recursos {#orcamento-de-recursos}
 
 O orçamento de recursos mostra quanto o equipamento tem e quanto fica disponível para os modelos. O nó foi medido reiniciado, com o Docker ativo e nenhum container de modelo.
 
@@ -65,7 +64,7 @@ Também foi medido o pico de memória do detector ao processar um quadro de 640 
 
 Esses valores não incluem a captura ao vivo e podem ser diferentes em `arm64`, então servem só de ordem de grandeza. O RNF12 exige que a memória disponível fique em pelo menos 20% da RAM reconhecida, o que equivale a cerca de 763 MB. Descontada essa reserva, os containers podem somar aproximadamente 2,8 GB de RAM. O mesmo requisito limita a CPU a 80% da capacidade, em média, em janelas de cinco minutos.
 
-### Arquitetura proposta {#integracao-containers-no-no-de-borda-arquitetura-proposta}
+### Arquitetura proposta {#arquitetura-proposta}
 
 A proposta usa uma única imagem do projeto, executada por dois serviços do Docker Compose, a ferramenta que descreve vários containers em um só arquivo [1].
 
@@ -81,7 +80,7 @@ Os dois serviços compartilham a pasta `/opt/raiar/data`, onde fica o SQLite. A 
 - Falhas de rede não podem derrubar a inferência. Em serviços separados, o `sync` pode falhar e reiniciar sem tocar na captura.
 - O detector abre o SQLite no modo WAL, que permite ler enquanto outro processo escreve, o que cobre este uso [2].
 
-### Decisões e alternativas {#integracao-containers-no-no-de-borda-decisões-e-alternativas}
+### Decisões e alternativas {#decisoes-e-alternativas}
 
 | Decisão | Alternativa descartada | Motivo |
 | --- | --- | --- |
@@ -93,7 +92,7 @@ Os dois serviços compartilham a pasta `/opt/raiar/data`, onde fica o SQLite. A 
 | Resultado local primeiro | Envio direto ao backend | Sem uma fila durável, um corte de rede perderia resultados |
 | Sem Kubernetes | k3s ou similares | O custo de memória do orquestrador seria alto para três nós de 4 GB |
 
-### Imagem do container {#integracao-containers-no-no-de-borda-imagem-do-container}
+### Imagem do container {#imagem-do-container}
 
 O ponto de partida é uma imagem Python enxuta. O Dockerfile abaixo, em `src/edge/exemplos-docker/02-raiar-vision/`, foi construído e executado no notebook, com o modelo `coco`. Um Dockerfile é a receita da imagem, com um passo por linha.
 
@@ -145,7 +144,7 @@ O exemplo desta página ficou com cerca de 2,5 GB em `x86_64`, dos quais 1 GB é
 
 O `opencv-python` precisa das bibliotecas `libgl1` e `libglib2.0-0`, que arrastam componentes gráficos inúteis num nó sem tela. A versão `opencv-python-headless`, sem interface gráfica, as dispensa e reduz a imagem.
 
-### Composição dos serviços {#integracao-containers-no-no-de-borda-composição-dos-serviços}
+### Composição dos serviços {#composicao-dos-servicos}
 
 O arquivo abaixo, em `src/edge/exemplos-docker/02-raiar-vision/compose.yaml`, descreve os dois serviços. O `sync` foi executado no notebook contra um servidor de testes, enviou a análise e usou cerca de 1 MB de memória enquanto esperava. Este exemplo é anterior ao comando `raiar-vision run`: nele o `vision` não tinha captura ao vivo e por isso não deveria subir por padrão. No `compose.yaml` da raiz, o `vision` já executa o `run` e reinicia sozinho. Os valores de memória e CPU precisam ser confirmados no nó com o modelo carregado [6].
 
@@ -211,9 +210,9 @@ Seis pontos desse arquivo merecem explicação.
 - `cpus: 3.2` é 80% dos quatro núcleos e funciona como teto. O RNF12 trata da média em janelas de cinco minutos, então o teto não substitui a medição.
 - O `restart: unless-stopped` reinicia o container depois de uma falha ou de uma queda de energia, e só não o reinicia se alguém o parar de propósito.
 
-#### Alternativas se o DVR não puder ser usado {#integracao-containers-no-no-de-borda-alternativas-se-o-dvr-não-puder-ser-usado}
+#### Alternativas se o DVR não puder ser usado {#alternativas-se-o-dvr-nao-puder-ser-usado}
 
-A [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-arquitetura-preliminar-de-medição-por-nível) registra que as câmeras da Raiar não têm USB e que o servidor de câmeras tem uma porta USB, sem demonstrar que ela entrega vídeo. Por isso, o plano alternativo tem duas formas, e nenhuma delas exige mudar a imagem.
+A [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-de-medicao-por-nivel) registra que as câmeras da Raiar não têm USB e que o servidor de câmeras tem uma porta USB, sem demonstrar que ela entrega vídeo. Por isso, o plano alternativo tem duas formas, e nenhuma delas exige mudar a imagem.
 
 **Arquivos exportados pelo servidor.** Se o servidor só exportar gravações pela porta USB, o nó processa pastas de vídeos com `raiar-vision predict --source PASTA`, que o código já suporta. Perde-se a captura contínua: o processamento passa a ser em lotes e depende de alguém levar os arquivos ao nó, o que enfraquece o RF04 e o RNF01. Os arquivos precisam preservar horário e identificação da câmera.
 
@@ -235,20 +234,20 @@ O restante (imagem, SQLite, `sync`, limites) é idêntico. O código de captura 
 
 Os motivos para abandonar o DVR são: RTSP desabilitado ou protegido sem credencial disponível; servidor em rede que o nó não alcança; só haver H.265 em alta resolução, que pesa na CPU; ou limite de conexões simultâneas do servidor.
 
-### Entrega e atualização {#integracao-containers-no-no-de-borda-entrega-e-atualização}
+### Entrega e atualização {#entrega-e-atualizacao}
 
 Cada versão é uma imagem com *tag* única, como o hash curto do commit (um código que identifica a versão do código). Com isso, voltar atrás é trocar a *tag*.
 
 1. No notebook, uma única vez, instalar `qemu-user-static` e `qemu-user-static-binfmt`, que permitem emular `arm64`.
 2. Construir a imagem com `docker buildx build --platform linux/arm64 -t raiar-vision:TAG --load .` [8].
-   Se o notebook não tiver o `qemu-user-static` e não for possível instalá-lo, a alternativa usada na validação é construir direto no Raspberry Pi, que já é `arm64`: envia-se o contexto com `tar czf - ... | ssh raiar@IP_DO_NO 'tar xzf - -C /opt/raiar/src'` e roda-se `docker build -f sprint-3/docker/chicken-yolo/Dockerfile -t raiar/vision:0.1.0 .` no nó. Levou menos de 15 minutos na validação e dispensa a emulação, mas ocupa a CPU e o disco do nó durante o build, então convém fazê-lo antes de colocar os modelos para trabalhar.
+   Se o notebook não tiver o `qemu-user-static` e não for possível instalá-lo, a alternativa usada na validação é construir direto no Raspberry Pi, que já é `arm64`: envia-se o contexto com `tar czf - ... | ssh raiar@IP_DO_NO 'tar xzf - -C /opt/raiar/src'` e roda-se `docker build -f docker/chicken-yolo/Dockerfile -t raiar/vision:0.1.0 .` no nó. Levou menos de 15 minutos na validação e dispensa a emulação, mas ocupa a CPU e o disco do nó durante o build, então convém fazê-lo antes de colocar os modelos para trabalhar.
 3. Enviar ao nó por `docker save raiar-vision:TAG | gzip | ssh raiar@IP_DO_NO 'gunzip | docker load'`. Se a equipe adotar um registro de imagens, este passo vira `docker pull`.
 4. No nó, atualizar com `RAIAR_TAG=TAG docker compose up -d` e observar `docker compose logs`.
 5. Se algo falhar, repetir o passo 4 com a *tag* anterior.
 
 O envio por SSH exige uma senha ou chave para o usuário `raiar`, que ainda deve ser definida com `passwd raiar` e `ssh-copy-id`.
 
-### O que é preciso do nó e dos containers {#integracao-containers-no-no-de-borda-o-que-é-preciso-do-nó-e-dos-containers}
+### O que é preciso do nó e dos containers {#o-que-e-preciso-do-no-e-dos-containers}
 
 Este é o combinado mínimo entre as duas frentes.
 
@@ -266,7 +265,7 @@ Este é o combinado mínimo entre as duas frentes.
 
 O nó entrega Docker, Compose, `zram` e as ferramentas de câmera USB. A containerização entrega a imagem, o `compose.yaml` e um `.env` de exemplo, sem credenciais.
 
-### Pontos que ainda dependem de código ou de hardware {#integracao-containers-no-no-de-borda-pontos-que-ainda-dependem-de-código-ou-de-hardware}
+### Pontos que ainda dependem de código ou de hardware {#pontos-que-ainda-dependem-de-codigo-ou-de-hardware}
 
 O comando `raiar-vision run` implementa o laço de captura: ele lê uma ou mais câmeras (RTSP, USB ou arquivo), guarda só o quadro mais recente de cada uma, processa um quadro por câmera a cada intervalo (mínimo de 5 s, o que o nó aguenta, segundo a [validação](servicos.mdx#integracao-containers-no-no-de-borda-validacao-no-no)) e reconecta com espera crescente quando o stream cai. As quedas de stream aparecem nos logs e ficam registradas no histórico local como eventos `camera_queda` e `camera_recuperada`, com o motivo. Falta o sinal de funcionamento para um futuro `healthcheck`, uma verificação automática de que o serviço continua vivo.
 
@@ -303,7 +302,7 @@ O que esses números dizem:
 - **O modelo `coco` é só para validar a infraestrutura.** Ele não conta galinhas com a precisão do `poultryvision`, que ocupa mais memória (cerca de 509 MiB em `x86_64`) e ainda precisa ser medido no nó.
 - O `benchmark` mede reprodução de arquivos locais, e não a captura ao vivo nem a rede.
 
-#### Problemas encontrados na validação {#integracao-containers-no-no-de-borda-problemas-encontrados-na-validação}
+#### Problemas encontrados na validação {#problemas-encontrados-na-validacao}
 
 | Sintoma | Causa | Solução |
 | --- | --- | --- |
@@ -312,10 +311,10 @@ O que esses números dizem:
 | `Read-only file system: '/cache/...'` no `sync` | O `sync` também cria pastas de cache e precisa do volume `/cache` | Montar `vision-cache:/cache`, como o `compose.yaml` já faz |
 | O `sync` não alcança `http://127.0.0.1` de dentro do Compose | O `localhost` do container não é o do nó, e o `sync` só aceita HTTP em `localhost` | Para testes, usar `--network host`; em produção, usar a URL HTTPS do backend |
 | `python3: command not found` no nó | O sistema enxuto não instala o Python | Rodar o Python dentro de um container da própria imagem, ou analisar os relatórios no notebook |
-| O notebook não consegue construir para `arm64` | Falta o `qemu-user-static`, e instalá-lo exige `sudo` | Construir no nó (ver [Entrega e atualização](servicos.mdx#integracao-containers-no-no-de-borda-entrega-e-atualização)) |
+| O notebook não consegue construir para `arm64` | Falta o `qemu-user-static`, e instalá-lo exige `sudo` | Construir no nó (ver [Entrega e atualização](servicos.mdx#entrega-e-atualizacao)) |
 | O nó não tem `sudo`, e o `raiar` não consegue reiniciar o sistema | O sistema enxuto só tem o `root` com privilégios | Fazer o `reboot` como `root`, no teclado do nó |
 
-#### Ainda não validado {#integracao-containers-no-no-de-borda-ainda-não-validado}
+#### Ainda não validado {#ainda-nao-validado}
 
 Itens que dependem de hardware, de tempo ou do backend, e por isso seguem abertos:
 
@@ -324,7 +323,7 @@ Itens que dependem de hardware, de tempo ou do backend, e por isso seguem aberto
 - **Reinício após queda de energia (RNF01).** O Docker está habilitado no boot (`systemctl is-enabled docker` devolve `enabled`) e o `sync` tem `restart: unless-stopped`, e após um `reboot` o nó voltou sozinho, com SSH, Docker, `zram` e a imagem intactos. Falta confirmar o retorno de um container em execução, porque o `sync` de teste havia sido parado antes do reinício, e testar um corte de energia real.
 - **Temperatura e redução de frequência sob carga.** Em repouso o nó marcava 40 °C; a medição sob carga contínua fica para o teste de 24 horas.
 - **Modelo `poultryvision` no nó**, com tempo por quadro e memória.
-- **Banco de dados real.** O envio foi validado contra um Postgres local, mas a extensão do esquema (`src/database/migrations/002_analises.sql`) e a Edge Function ainda não foram aplicadas nem publicadas no Supabase da equipe. A [página de integração com o banco](backend.mdx#integracao-no-banco-integração-do-nó-de-borda-com-o-banco-de-dados) traz o passo a passo; o endereço e o token reais vão em `/opt/raiar/.env`.
+- **Banco de dados real.** O envio foi validado contra um Postgres local, mas a extensão do esquema (`src/database/migrations/002_analises.sql`) e a Edge Function ainda não foram aplicadas nem publicadas no Supabase da equipe. A [página de integração com o banco](backend.mdx#integracao-do-no-de-borda-com-o-banco-de-dados) traz o passo a passo; o endereço e o token reais vão em `/opt/raiar/.env`.
 
 #### Captura simulada e envio ao banco {#integracao-containers-no-no-de-borda-captura-simulada}
 
@@ -344,11 +343,11 @@ Sem acesso ao DVR, o perfil `simulacao` do `compose.yaml` faz o papel dele: o se
 
 A elaboração se baseou na execução local com um Postgres em container.
 
-O procedimento para repetir o teste está em [DVR simulado e teste na prática](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica-dvr-simulado-e-teste-na-prática). Dois limites desse teste: o `sync` falou com um servidor de teste que repete o contrato da Edge Function e chama a mesma função SQL, e não com a Edge Function publicada; e, como o vídeo de amostra não tem zonas calibradas, as contagens por nível saíram vazias e o modelo `coco` não detectou aves nele. O teste verificou o caminho dos dados. A qualidade da contagem exige avaliação com referência manual.
+O procedimento para repetir o teste está em [DVR simulado e teste na prática](captura-operacao.mdx#dvr-simulado-e-teste-na-pratica). Dois limites desse teste: o `sync` falou com um servidor de teste que repete o contrato da Edge Function e chama a mesma função SQL, e não com a Edge Function publicada; e, como o vídeo de amostra não tem zonas calibradas, as contagens por nível saíram vazias e o modelo `coco` não detectou aves nele. O teste verificou o caminho dos dados. A qualidade da contagem exige avaliação com referência manual.
 
-#### Limitações do `raiarnet` {#integracao-containers-no-no-de-borda-limitações-do-raiarnet}
+#### Limitações do `raiarnet` {#limitacoes-do-raiarnet}
 
-O `raiarnet`, o modelo construído do zero pela equipe, ficou de fora desta integração. Não foi construído nem executado no nó: os motivos abaixo vêm da leitura do código e da imagem em `sprint-3/docker/raiarnet/`, e a equipe ainda decide se tentará incluí-lo mais adiante.
+O `raiarnet`, o modelo construído do zero pela equipe, ficou de fora desta integração. Não foi construído nem executado no nó: os motivos abaixo vêm da leitura do código e da imagem em `docker/raiarnet/`, e a equipe ainda decide se tentará incluí-lo mais adiante.
 
 **Tabela 3 – Fatores que impedem a inclusão do `raiarnet`**
 
@@ -362,9 +361,9 @@ O `raiarnet`, o modelo construído do zero pela equipe, ficou de fora desta inte
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-A elaboração se baseou em `src/raiarnet/models/predict.py`, `.gitignore` e `sprint-3/docker/raiarnet/`.
+A elaboração se baseou em `src/raiarnet/models/predict.py`, `.gitignore` e `docker/raiarnet/`.
 
-### Validação antes de homologar {#integracao-containers-no-no-de-borda-validação-antes-de-homologar}
+### Validação antes de homologar {#validacao-antes-de-homologar}
 
 | Teste | Critério | Requisito |
 | --- | --- | --- |
@@ -379,7 +378,7 @@ A elaboração se baseou em `src/raiarnet/models/predict.py`, `.gitignore` e `sp
 | Falhas registradas | DVR fora do ar, câmera desconectada ou rede fora gera registro, sem perda silenciosa | RNF10 |
 | Troca de fonte | Trocar `RAIAR_CAMERA_SOURCE` entre RTSP, USB e pasta funciona sem reconstruir a imagem | RF04 |
 
-### Referências {#integracao-containers-no-no-de-borda-referencias}
+### Referências {#referencias}
 
 [1] DOCKER INC. **Compose file reference**. Disponível em: [https://docs.docker.com/reference/compose-file/](https://docs.docker.com/reference/compose-file/). Acesso em: 26 out. 2026.
 

@@ -5,12 +5,11 @@ description: "Significado dos termos de criação de aves, imagens e software us
 
 # Glossário
 
+## Glossário em linguagem simples {#glossario-em-linguagem-simples}
 
-## Glossário em linguagem simples {#glossario-glossário-em-linguagem-simples}
+Este glossário explica os termos usados na [proposta de solução](../index.mdx#proposta-de-solucao) e no [dicionário de dados](../tecnico/dados.mdx#dicionario-de-dados-e-coleta-inicial). Quando aparece um nome técnico, a ideia é dizer o que ele significa para este projeto.
 
-Este glossário explica os termos usados na [proposta de solução](../index.mdx#proposta-de-solucao-proposta-de-solução) e no [dicionário de dados](../tecnico/dados.mdx#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial). Quando aparece um nome técnico, a ideia é dizer o que ele significa para este projeto.
-
-### Aviário e criação {#glossario-aviário-e-criação}
+### Aviário e criação {#aviario-e-criacao}
 
 **Aviário:** o galpão onde as aves vivem. O termo identifica o edifício e sua localização. O equipamento Jump Start fica dentro do aviário.
 
@@ -26,7 +25,7 @@ Este glossário explica os termos usados na [proposta de solução](../index.mdx
 
 **Poleiro:** barra ou apoio onde as aves podem pousar e descansar.
 
-### Imagens e contagens {#glossario-imagens-e-contagens}
+### Imagens e contagens {#imagens-e-contagens}
 
 **Visão computacional:** uso de programas de computador para extrair informações de imagens. Aqui, a tarefa proposta é contar aves que aparecem em cada nível visível.
 
@@ -48,7 +47,7 @@ Este glossário explica os termos usados na [proposta de solução](../index.mdx
 
 **Limiar de confiança:** valor mínimo escolhido pelo projeto para aceitar uma identificação feita pelo modelo. Mudar esse valor pode alterar a quantidade de aves identificadas; por isso ele deve ficar registrado em cada resultado.
 
-### Dados e medidas {#glossario-dados-e-medidas}
+### Dados e medidas {#dados-e-medidas}
 
 **Metadados:** informações que explicam uma imagem, por exemplo a câmera, o horário, o aviário e o lote. Sem elas, pode ser difícil entender de onde veio uma contagem.
 
@@ -68,7 +67,7 @@ Este glossário explica os termos usados na [proposta de solução](../index.mdx
 
 **Agregação:** resumo de várias medidas de um período, por exemplo a média de percentuais de vários quadros durante uma hora. Os quadros e o horário incluídos no resumo devem ser identificáveis.
 
-### Software, identificação e validação {#glossario-software-identificação-e-validação}
+### Software, identificação e validação {#software-identificacao-e-validacao}
 
 **MVP, ou produto mínimo viável:** a menor versão funcional do projeto que permite verificar se a medição funciona e se tem utilidade para quem vai consultá-la. Não significa que o sistema já esteja pronto para instalação na Raiar.
 
@@ -116,7 +115,7 @@ Este glossário explica os termos usados na [proposta de solução](../index.mdx
 
 **RF e RNF:** abreviações de requisito funcional e requisito não funcional. RF descreve uma tarefa que o sistema deve realizar. RNF descreve uma condição de qualidade, por exemplo o tempo de resposta ou o que acontece quando a conexão cai. Os requisitos associados a esta proposta ainda são uma versão inicial.
 
-### Detecção e treinamento de aves {#glossario-detecção-e-treinamento-de-aves}
+### Detecção e treinamento de aves {#deteccao-e-treinamento-de-aves}
 
 **OCR:** reconhecimento automático de texto em imagens. Localizar galinhas é uma tarefa de detecção de objetos.
 
@@ -170,9 +169,9 @@ Este glossário explica os termos usados na [proposta de solução](../index.mdx
 
 **Kernel:** processo Python que executa as células de um notebook. Deve usar o ambiente `.venv` do projeto para ter acesso às mesmas dependências e ao detector.
 
-### Modelo de visão computacional construído do zero {#glossario-modelo-de-visão-computacional-construído-do-zero}
+### Modelo de visão computacional construído do zero {#modelo-de-visao-computacional-construido-do-zero}
 
-Os termos abaixo aparecem nas páginas do [modelo de visão computacional](../resultados.mdx#index-modelo-de-visão-computacional-construído-do-zero).
+Os termos abaixo aparecem nas páginas do [modelo de visão computacional](../resultados.mdx#modelo-de-visao-computacional-construido-do-zero).
 
 **N0, N1 e N2:** níveis observados pela câmera C1 no Jump Start. N0 é o piso de maravalha, N1 é o meio, parcialmente oculto sob a borda das mesas, e N2 é a plataforma superior.
 
@@ -230,9 +229,9 @@ Os termos abaixo aparecem nas páginas do [modelo de visão computacional](../re
 
 **Chicken-YOLO:** detector de galinhas baseado no YOLO11n, publicado em 2025, que será usado como referência de comparação na próxima etapa.
 
-### Nó de borda e Raspberry Pi {#glossario-nó-de-borda-e-raspberry-pi}
+### Nó de borda e Raspberry Pi {#no-de-borda-e-raspberry-pi}
 
-Os termos abaixo aparecem na página do [nó de borda no Raspberry Pi](../tecnico/dispositivo.mdx#provisionamento-raspberry-pi-provisionamento-do-nó-de-borda-com-arch-linux-arm-no-raspberry-pi-4).
+Os termos abaixo aparecem na página do [nó de borda no Raspberry Pi](../tecnico/dispositivo.mdx#provisionamento-do-no-de-borda-com-arch-linux-arm-no-raspberry-pi-4).
 
 **Nó de borda (*Edge Computing*):** computador instalado no próprio aviário que processa as imagens no local, sem enviá-las antes a um servidor remoto.
 
@@ -332,9 +331,9 @@ Os termos abaixo aparecem na página do [nó de borda no Raspberry Pi](../tecnic
 
 **DVR simulado:** servidor de vídeo de teste que publica um vídeo gravado em repetição, como se fosse uma câmera, para validar a captura sem o DVR real.
 
-### Backend e banco de dados {#glossario-backend-e-banco-de-dados}
+### Backend e banco de dados {#backend-e-banco-de-dados}
 
-Os termos abaixo apoiam a documentação do [backend da Sprint 4](../tecnico/backend.mdx#backend-backend-e-integração-com-o-banco-de-dados).
+Os termos abaixo apoiam a documentação do [backend da Sprint 4](../tecnico/backend.mdx#backend-e-integracao-com-o-banco-de-dados).
 
 **API HTTP:** conjunto de operações acessíveis por requisições pela rede. Nesta API, GET consulta dados, POST cadastra ou envia informações e PATCH atualiza campos de um registro.
 

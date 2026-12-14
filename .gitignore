@@ -40,18 +40,18 @@ data/annotations/*
 Arquivos/
 /src/arquivos/
 .ipynb_checkpoints/
-/src/modelos_PIO/midias/
+/src/pio/midias/
 # resultados/ continua ignorado (logs, caches .npz, gráficos do treino), exceto os pesos
 # treinados do YOLOPIO, que são versionados (best.pt, ~5,5 MB).
-/src/modelos_PIO/resultados/*
-!/src/modelos_PIO/resultados/treinos_yolo11/
-/src/modelos_PIO/resultados/treinos_yolo11/*
-!/src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/
-/src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/*
-!/src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/weights/
-/src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/weights/*
-!/src/modelos_PIO/resultados/treinos_yolo11/pio_yolo11n/weights/best.pt
-/src/modelos_PIO/pesos_iniciais/
+/src/pio/resultados/*
+!/src/pio/resultados/treinos_yolo11/
+/src/pio/resultados/treinos_yolo11/*
+!/src/pio/resultados/treinos_yolo11/pio_yolo11n/
+/src/pio/resultados/treinos_yolo11/pio_yolo11n/*
+!/src/pio/resultados/treinos_yolo11/pio_yolo11n/weights/
+/src/pio/resultados/treinos_yolo11/pio_yolo11n/weights/*
+!/src/pio/resultados/treinos_yolo11/pio_yolo11n/weights/best.pt
+/src/pio/pesos_iniciais/
 
 
 # Dados e artefatos de execução dentro de cada modelo

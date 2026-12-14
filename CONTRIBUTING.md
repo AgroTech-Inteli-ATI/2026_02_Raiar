@@ -9,12 +9,16 @@ docs/docs/
 ├── index.mdx                      # Solução e escopo
 ├── funcionamento.mdx
 ├── resultados.mdx
-├── painel.mdx
+├── painel/                        # Páginas do painel web
+├── mapa-cameras.mdx
+├── instalacao.md                  # Manual de instalação e configuração
+├── proximos-passos.md
 ├── tecnico/                       # Instalação, contratos e modelos
 └── apoio/                         # Perfis, estudos, glossário e histórico
 ```
 
 - A barra lateral em `docs/sidebars.ts` define o percurso principal, a referência técnica e o apoio.
+- Organize as páginas por assunto, e não por sprint. O histórico de cada sprint fica em `apoio/historico.mdx`.
 - Antes de criar uma página, procure o assunto existente. Use uma seção quando o conteúdo fizer parte da mesma tarefa de leitura.
 - Cada contrato, procedimento ou resultado detalhado tem uma página de referência; as demais páginas trazem uma síntese com link.
 - Ao consolidar documentos, preserve condições de teste, limitações, referências, figuras e contexto histórico. Não apresente proposta antiga como implementação atual.
@@ -55,6 +59,8 @@ description: Frase curta, terminada em ponto, usada em buscas e prévias de link
 - Seções com `##` e subseções com `###`; não pule níveis.
 - Letra maiúscula só no início e em nomes próprios: `## Escopo do MVP`, não `## ESCOPO DO MVP`.
 - Não numere títulos manualmente (`## 1 Introdução`); o sumário lateral já organiza as seções.
+- Não repita o título da página em um `##` logo abaixo do H1.
+- Quando um título precisar de âncora fixa, use `{#id}` em minúsculas, sem acentos e com hífens (`## Escopo do MVP {#escopo-do-mvp}`). A seção final de referências usa `{#referencias}`.
 
 ## Texto
 
@@ -112,5 +118,5 @@ Sistema numérico, com referências no formato NBR 6023.
 ## Fluxo de trabalho
 
 1. Crie uma branch a partir de `develop` com o prefixo `docs/` (por exemplo, `docs/requisitos-sprint-2`).
-2. Rode `npm run build` em `docs/` antes de abrir o pull request. O build falha com links ou imagens quebrados.
+2. Rode `npm run build` em `docs/` antes de abrir o pull request. O build falha com links, âncoras ou imagens quebrados.
 3. Abra o pull request para `develop`.

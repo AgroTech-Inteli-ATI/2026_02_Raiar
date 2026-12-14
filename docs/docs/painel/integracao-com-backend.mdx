@@ -15,6 +15,7 @@ O painel usa `/api` como base local quando a integração está configurada. O p
 | `/alerts` | GET | `limit`, `offset`, `camera_id`, `from`, `to`. As datas são `YYYY-MM-DD`; `to` é exclusivo. | Contrato paginado `{ "data": [...], "pagination": {...} }` ou formato legado `{ "alerts": [...] }`. Cada alerta tem `id`, `camera_id`, `aviary_id`, `datetime` e `alarm_type`; imagem é opcional. | Adaptador e testes existem no frontend. A rota não está registrada em `app.ts`; resposta 404 mantém exemplos identificados. |
 | `/raspberry/metrics` | GET | Nenhum. | `collected_at`, `temperature_c`, `cpu_usage_pct`, `memory_used_bytes`, `memory_total_bytes`. | Exemplo no frontend. A rota não está registrada em `app.ts`; 404 mantém métricas de exemplo. |
 | `/model/metrics` | GET | Nenhum. | `measured_at`, `model_version`, `inference_latency_p95_ms`, `processed_fps`, `target_fps`. | Exemplo no frontend. A rota não está registrada em `app.ts`; 404 mantém métricas de exemplo. |
+| `/aviaries/:id/spatial-map` | GET | `at` opcional, em ISO 8601 com fuso, para consultar uma captura anterior. | Câmeras do aviário com posições projetadas em metros, áreas cobertas e instantes disponíveis (`available_times`). | Integrada. Rota registrada por `spatialMap.ts`; usada pela planta da aba Mapa do aviário. |
 | `/distribution/cameras` | GET | O frontend envia `limit` e `offset`; o contrato do módulo também aceita `camera_id`, `aviary_id`, `from` e `to`. | `{ "data": [{ "camera_id", "average_visible_birds", "valid_analysis_count", "last_analysis_at", "concentration" }], "pagination": {...} }`. | Adaptador no frontend e plugin isolado no backend. O plugin não está registrado em `app.ts`; 404 mantém níveis de exemplo. |
 
 O status “integrada e testada” indica que a rota e seus testes estão no backend atual. Não significa que uma instância externa esteja em execução neste momento.
@@ -50,7 +51,7 @@ O plugin isolado `src/backend/src/distributionMap.ts` define a consulta `GET /ca
 
 ## Autenticação e falhas
 
-No backend, `GET /health` é pública. As demais rotas passam pela autenticação global e exigem bearer token; `/ingest-analyses` usa token de sincronização. O frontend não implementa tela de login. No desenvolvimento, o proxy do Vite acrescenta o token local apenas ao encaminhar a requisição.
+No backend, `GET /health` é pública. As demais rotas passam pela autenticação global e exigem bearer token; `/ingest-analyses` usa token de sincronização. O backend aceita a credencial de serviço `RAIAR_API_TOKEN` ou, quando configurado, o JWT de um usuário do Supabase Auth cujo `app_metadata.role` seja `gestor` ou `operador`. Nenhuma credencial deve usar prefixo `VITE_` nem entrar no bundle do navegador. O frontend não implementa tela de login. No desenvolvimento, o proxy do Vite acrescenta o token local apenas ao encaminhar a requisição.
 
 | Resposta ou falha | Comportamento do cliente |
 | --- | --- |

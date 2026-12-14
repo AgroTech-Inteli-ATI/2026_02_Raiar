@@ -5,8 +5,7 @@ description: "Testes do detector YOLO e comandos para processar imagens e vídeo
 
 # Detector YOLO: testes e reprodução
 
-
-## Piloto com o vídeo da Raiar {#piloto-video-raiar-piloto-com-o-vídeo-da-raiar}
+## Piloto com o vídeo da Raiar {#piloto-com-o-video-da-raiar}
 
 O vídeo fornecido foi utilizado para verificar a transferência do detector
 pré-treinado ao enquadramento real da câmera CAM16. O arquivo tem aproximadamente
@@ -14,15 +13,15 @@ pré-treinado ao enquadramento real da câmera CAM16. O arquivo tem aproximadame
 segundo. Uma cópia foi preservada e conferida por SHA-256. Os arquivos reais,
 quadros e resultados permanecem locais e excluídos do Git.
 
-O [guia do detector](yolo.mdx#deteccao-de-aves-detecção-de-aves-com-yolo) explica o pacote. O resultado deste
-piloto ainda não comprova a qualidade exigida nos [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais).
-Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+O [guia do detector](yolo.mdx#deteccao-de-aves-com-yolo) explica o pacote. O resultado deste
+piloto ainda não comprova a qualidade exigida nos [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais).
+Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 A identificação é automática: `predict` recebe o vídeo ou a imagem, carrega o
 YOLO pré-treinado e retorna as caixas e contagens. A execução não exige marcações
 manuais nem arquivos de rótulos.
 
-### Preparação dos quadros {#piloto-video-raiar-preparação-dos-quadros}
+### Preparação dos quadros {#preparacao-dos-quadros}
 
 Foram extraídos 30 quadros, um a cada 20 segundos, em PNG na resolução original.
 O PNG evita uma nova etapa de compressão com perda; não recupera informação já
@@ -41,7 +40,7 @@ Quadros da sessão ficam em `data/interim/raiar-cam16-video-01/`. Cada registro
 identifica origem, posição no vídeo, hashes e grupo de captura. Todos os quadros
 e recortes conservam um único grupo de origem.
 
-### Região próxima e detecção por blocos {#piloto-video-raiar-região-próxima-e-detecção-por-blocos}
+### Região próxima e detecção por blocos {#regiao-proxima-e-deteccao-por-blocos}
 
 Foi selecionada a região `[90, 330, 550, 500]` em pixels, correspondente a um
 recorte de 460 × 170 pixels da parte mais próxima do chão. Trata-se de uma região
@@ -73,7 +72,7 @@ Quando há uma ROI, `escopo_contagem` indica `regiao_configurada`. Essa contagem
 não representa o quadro inteiro. As caixas retornam às coordenadas originais
 para revisão. O NMS busca reduzir caixas duplicadas entre os blocos.
 
-### Resultado do piloto {#piloto-video-raiar-resultado-do-piloto}
+### Resultado do piloto {#resultado-do-piloto}
 
 Foram executadas 120 análises com PoultryVision YOLO11m, confiança mínima de
 0,25 e tamanho de inferência de 640 pixels. Cada método recebeu os mesmos 30
@@ -107,7 +106,7 @@ método, imagens anotadas, `comparison.csv`, `pilot-report.json`, inspeção da
 detecção isolada e montagem dos 30 quadros. O relatório textual versionado fica
 em `reports/raiar-video-pilot.md`.
 
-### Execução automática e consulta dos resultados {#piloto-video-raiar-execução-automática-e-consulta-dos-resultados}
+### Execução automática e consulta dos resultados {#execucao-automatica-e-consulta-dos-resultados}
 
 Para processar o vídeo com o modelo disponível, executar na raiz do repositório:
 
@@ -124,7 +123,7 @@ O estado `valido` confirma o processamento técnico do quadro; não comprova
 acerto do modelo. Uma execução com zero caixas deve registrar esse resultado,
 sem tratar a ausência de detecções como comprovação de ausência de aves.
 
-### Condições para treinamento e avaliação {#piloto-video-raiar-condições-para-treinamento-e-avaliação}
+### Condições para treinamento e avaliação {#condicoes-para-treinamento-e-avaliacao}
 
 O treinamento próprio é uma evolução posterior. As referências usadas para
 treinar e medir erros não são entradas obrigatórias de `predict`. Nenhum
@@ -136,27 +135,27 @@ grupos para criar treino, validação e teste; ainda são necessárias outras
 gravações e cobertura das condições relevantes.
 
 Depois das revisões e de novas sessões, consolidar os manifestos revisados e
-seguir o [fluxo de treinamento e comparação](yolo.mdx#deteccao-de-aves-detecção-de-aves-com-yolo). Se as aves
+seguir o [fluxo de treinamento e comparação](yolo.mdx#deteccao-de-aves-com-yolo). Se as aves
 continuarem indistinguíveis para anotação, será necessário rever a resolução
 ou o enquadramento. A instalação na Raspberry Pi também depende de ensaio no
 dispositivo, sem utilizar os tempos desta máquina como comprovação.
 
-### Referências {#piloto-video-raiar-referencias}
+### Referências {#referencias-1}
 
 [1] ULTRALYTICS. **Sliced inference with SAHI**. Disponível em: [https://docs.ultralytics.com/guides/sahi-tiled-inference/](https://docs.ultralytics.com/guides/sahi-tiled-inference/). Acesso em: 14 out. 2026.
 
-## Detecção de aves com YOLO {#deteccao-de-aves-detecção-de-aves-com-yolo}
+## Detecção de aves com YOLO {#deteccao-de-aves-com-yolo}
 
 O módulo `chicken_yolo` localiza aves visíveis em imagens e quadros de vídeos,
 produz contagens e permite ajustar o modelo com dados próprios. **Detecção de
 objetos** localiza animais por caixas delimitadoras; OCR reconhece texto. A tarefa
-deste projeto é detecção, de acordo com a [proposta de solução](../index.mdx#proposta-de-solucao-proposta-de-solução).
+deste projeto é detecção, de acordo com a [proposta de solução](../index.mdx#proposta-de-solucao).
 
 O processamento mantém a separação entre quadro vazio, imagem inadequada e falha.
 As contagens abrangem apenas as aves detectadas; aves ocultas e o total do lote
-não são estimados. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+não são estimados. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
-### Modelos e ambiente {#deteccao-de-aves-modelos-e-ambiente}
+### Modelos e ambiente {#modelos-e-ambiente}
 
 | Modelo registrado | Origem e classes | Uso inicial |
 | --- | --- | --- |
@@ -193,7 +192,7 @@ seguido do subcomando. A execução por `python -m chicken_yolo` e o comando
 Execute a partir da raiz. Para chamar o programa de outra pasta, use
 `chicken-yolo --root CAMINHO_DO_REPOSITORIO` antes do subcomando.
 
-### Organização do código e dos arquivos {#deteccao-de-aves-organização-do-código-e-dos-arquivos}
+### Organização do código e dos arquivos {#organizacao-do-codigo-e-dos-arquivos}
 
 | Pasta | Responsabilidade |
 | --- | --- |
@@ -212,7 +211,7 @@ Execute a partir da raiz. Para chamar o programa de outra pasta, use
 Dados, pesos, caches e saídas são excluídos do Git. A equipe pode versionar
 relatórios revisados em `reports/`, sem imagens ou metadados restritos.
 
-### Inferência em imagens e vídeos {#deteccao-de-aves-inferência-em-imagens-e-vídeos}
+### Inferência em imagens e vídeos {#inferencia-em-imagens-e-videos}
 
 O modelo pré-treinado detecta as aves automaticamente. A execução de `predict`
 recebe somente a imagem ou o vídeo e a configuração do detector, sem exigir
@@ -259,7 +258,7 @@ O comando retorna código de erro se houver falha de processamento. Brilho,
 resolução e desfoque são critérios configuráveis; essa triagem não confirma que
 os níveis físicos estejam visíveis e não substitui a revisão humana.
 
-### Visualização com notebook {#deteccao-de-aves-visualização-com-notebook}
+### Visualização com notebook {#visualizacao-com-notebook}
 
 O notebook `src/chicken_yolo/notebooks/visualizar-deteccoes.ipynb` executa o mesmo pipeline de
 detecção do comando `predict`. Ele oferece controles para entrada, modelo,
@@ -290,7 +289,7 @@ O notebook entregue para versionamento não contém saídas nem imagens
 incorporadas. A visualização facilita a exploração; não constitui treinamento
 nem medição de acurácia.
 
-### Exemplo no segundo vídeo da Raiar {#deteccao-de-aves-exemplo-no-segundo-vídeo-da-raiar}
+### Exemplo no segundo vídeo da Raiar {#exemplo-no-segundo-video-da-raiar}
 
 Em 15 de outubro de 2026, foram extraídos 12 quadros do segundo vídeo fornecido,
 um por segundo, em sua resolução original de 1024 × 576 pixels. A Figura 1
@@ -315,7 +314,7 @@ precisão, recall ou mAP. Não foi realizado treinamento próprio nesse ensaio.
 O frame ilustrativo integra a documentação. Os demais frames, vídeos, pesos e
 arquivos de execução continuam no armazenamento local, conforme o `.gitignore`.
 
-### Zonas do Jump Start {#deteccao-de-aves-zonas-do-jump-start}
+### Zonas do Jump Start {#zonas-do-jump-start}
 
 Copie `src/chicken_yolo/configs/cameras/camera-example.yaml` para uma configuração da instalação.
 Defina câmera, versão, dimensões da referência e polígonos normalizados entre 0 e
@@ -330,7 +329,7 @@ chicken-yolo predict --source data/raw/imagem.jpg --camera-id camera-01 --lote-i
 A regra usa o centro da borda inferior da caixa. Fronteiras, sobreposição de zonas
 e pontos fora das zonas resultam em nível indeterminado. Perspectiva inadequada
 exige rever a instalação e o protocolo, conforme o
-[dicionário de dados](dados.mdx#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial). O programa não resolve sozinho a
+[dicionário de dados](dados.mdx#dicionario-de-dados-e-coleta-inicial). O programa não resolve sozinho a
 ambiguidade entre uma zona desenhada e um nível físico.
 
 Percentuais usam a soma das aves atribuídas aos níveis. Total atribuído zero
@@ -338,7 +337,7 @@ produz percentuais nulos; uma imagem válida sem aves mantém contagens zero.
 Imagens inválidas têm contagens nulas. Não somar câmeras sobrepostas nem quadros
 sucessivos como se representassem aves distintas.
 
-### Preparação opcional de dados para treinamento {#deteccao-de-aves-preparação-opcional-de-dados-para-treinamento}
+### Preparação opcional de dados para treinamento {#preparacao-opcional-de-dados-para-treinamento}
 
 Esta etapa se aplica somente à criação de um dataset próprio para treinamento
 e avaliação. Para identificar aves com os pesos disponíveis, utilizar diretamente
@@ -353,7 +352,7 @@ chicken-yolo extract --source data/raw/video.mp4 --session-id sessao-01 --camera
 ```
 
 A extração salva PNG por padrão; `--image-format jpg` é uma alternativa. O lote
-pode ficar nulo quando desconhecido. O [piloto com o vídeo da Raiar](yolo.mdx#piloto-video-raiar-piloto-com-o-vídeo-da-raiar)
+pode ficar nulo quando desconhecido. O [piloto com o vídeo da Raiar](yolo.mdx#piloto-com-o-video-da-raiar)
 mostra a exportação de recortes e os testes automáticos com SAHI.
 
 Anotar todas as galinhas distinguíveis e exportar um `.txt` por imagem no formato
@@ -392,7 +391,7 @@ sobrescrita. Alterações ou arquivos extras são detectados antes do treino e d
 avaliação. Criar outra versão ao corrigir ou ampliar a base e preservar o teste
 reservado; a divisão não deve ser refeita para favorecer resultados.
 
-### Treinamento próprio e comparação {#deteccao-de-aves-treinamento-próprio-e-comparação}
+### Treinamento próprio e comparação {#treinamento-proprio-e-comparacao}
 
 `src/chicken_yolo/configs/training.yaml` começa com o YOLO11n pré-treinado para avaliar uma solução
 leve. Pode-se selecionar `poultryvision` para comparar outra inicialização. O
@@ -433,10 +432,10 @@ O relatório inclui erro de contagem total e por nível, erro de distribuição 
 pontos percentuais, falsos positivos e negativos, cobertura, rejeições e falhas.
 Previsões vazias continuam penalizadas na contagem; quadros sem denominador são
 excluídos apenas do cálculo percentual. As metas de 15% e 10 pontos percentuais
-dos [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais) continuam preliminares. Nenhum resultado do
+dos [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais) continuam preliminares. Nenhum resultado do
 ambiente de desenvolvimento comprova essas metas na Raiar.
 
-### Capacidade e exportação {#deteccao-de-aves-capacidade-e-exportação}
+### Capacidade e exportação {#capacidade-e-exportacao}
 
 O benchmark reproduz arquivos locais e mede duração, atrasos, CPU e memória:
 
@@ -462,7 +461,7 @@ e capacidade. A escolha do formato depende do ensaio na Raspberry Pi [8].
 Um arquivo de metadados `.raiar.json` preserva o hash do artefato exportado e
 a referência ao checkpoint de origem.
 
-### Contrato de sincronização e integração {#deteccao-de-aves-contrato-de-sincronização-e-integração}
+### Contrato de sincronização e integração {#contrato-de-sincronizacao-e-integracao}
 
 O histórico local serve de fila durável enquanto não há rede. Um backend
 configurado pode receber lotes de resultados por HTTPS:
@@ -493,7 +492,7 @@ dashboard, captura ao vivo, janelas operacionais e políticas de retenção ser�
 integrados conforme os requisitos e a infraestrutura disponíveis. CSV e JSON
 já oferecem um contrato para consulta e comparação.
 
-### Verificação e situação atual {#deteccao-de-aves-verificação-e-situação-atual}
+### Verificação e situação atual {#verificacao-e-situacao-atual}
 
 ```bash
 uv run --frozen pytest
@@ -507,7 +506,7 @@ integridade, referências manuais e confirmação de sincronização. Eles não 
 a qualidade do detector no aviário. O treino real depende de imagens e rótulos
 revisados, e a homologação depende da Raspberry Pi instalada.
 
-### Referências {#deteccao-de-aves-referencias}
+### Referências {#referencias}
 
 [2] ASSA, Stephane Williams Anderson. **PoultryVision**. Disponível em: [https://huggingface.co/Williamsanderson/PoultryVision](https://huggingface.co/Williamsanderson/PoultryVision). Acesso em: 14 out. 2026.
 

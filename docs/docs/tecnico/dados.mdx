@@ -7,17 +7,17 @@ description: "Campos, unidades e regras propostos para coleta, anotação e arma
 
 Este dicionário registra os campos e as perguntas da coleta inicial. Parte deles ainda é proposta e não corresponde a funções implementadas. O contrato efetivo da API e a evolução do banco estão em [Backend e armazenamento](backend.mdx).
 
-## Dicionário de dados e coleta inicial {#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial}
+## Dicionário de dados e coleta inicial {#dicionario-de-dados-e-coleta-inicial}
 
 ### Dados para iniciar a coleta {#dicionario-de-dados-resumo-executivo}
 
 A primeira etapa é verificar se as imagens disponíveis permitem contar as aves visíveis em cada nível do Jump Start. Para isso, o pedido inicial à Raiar reúne uma pequena amostra de imagens, identificação do lote e da câmera, data e horário, idade das aves e uma foto ou desenho que mostre os níveis. Também é preciso combinar o uso dos arquivos e entender quanto histórico de gravações existe e se a posição das câmeras muda entre lotes. Após examinar a amostra, será possível ajustar a coleta piloto. Dados de sensores e registros de manejo são complementares.
 
-O detalhamento abaixo apoia a [proposta de solução](../index.mdx#proposta-de-solucao-proposta-de-solução). Para uma explicação dos termos técnicos, consulte o [glossário em linguagem simples](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+O detalhamento abaixo apoia a [proposta de solução](../index.mdx#proposta-de-solucao). Para uma explicação dos termos técnicos, consulte o [glossário em linguagem simples](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 As tabelas abaixo descrevem as informações previstas para o projeto; ainda não representam um banco de dados construído. Nomes, formatos e quantidades são propostas a confirmar com a equipe e com a Raiar. O envio, os prazos e o tempo de armazenamento das imagens também dependem de acordo.
 
-### Dados iniciais a solicitar {#dicionario-de-dados-dados-iniciais-a-solicitar}
+### Dados iniciais a solicitar {#dados-iniciais-a-solicitar}
 
 **P0** é necessário para avaliar a medição e montar a base anotada. **P1** apoia contexto ou operação e pode ser obtido após a primeira inspeção. A identificação existente no parceiro pode ser convertida para os IDs internos pela equipe; não é necessário que a Raiar já possua este esquema.
 
@@ -34,13 +34,13 @@ As tabelas abaixo descrevem as informações previstas para o projeto; ainda nã
 
 Os itens D01 a D05 são o pacote de entrada. D08 será produzido pela equipe após o recebimento, sem pressupor que a Raiar já tenha imagens anotadas. A falta de D07 não impede a primeira avaliação visual, mas impede validar a integração ambiental.
 
-### Plano inicial de amostragem e envio {#dicionario-de-dados-plano-inicial-de-amostragem-e-envio}
+### Plano inicial de amostragem e envio {#plano-inicial-de-amostragem-e-envio}
 
-#### Inspeção antes da coleta maior {#dicionario-de-dados-inspeção-antes-da-coleta-maior}
+#### Inspeção antes da coleta maior {#inspecao-antes-da-coleta-maior}
 
 O primeiro pacote proposto contém 30 quadros de uma câmera candidata, distribuídos entre horários e condições de iluminação disponíveis, junto a D02 a D05. Esse número foi proposto para uma triagem pequena, sem representatividade estatística garantida. A análise por dois integrantes deverá verificar se as aves e os níveis são reconhecíveis, registrar ambiguidades e indicar se o enquadramento permite continuar. Esses quadros podem integrar a remessa posterior, sem contagem duplicada.
 
-#### Pacote piloto para exploração e anotação {#dicionario-de-dados-pacote-piloto-para-exploração-e-anotação}
+#### Pacote piloto para exploração e anotação {#pacote-piloto-para-exploracao-e-anotacao}
 
 Após a triagem, o pacote piloto proposto contém 270 quadros de rotina por câmera, obtidos em três dias distintos, três janelas horárias por dia e 30 quadros por janela. Uma forma inicial de obter cada grupo é amostrar a cada 20 segundos em um trecho de dez minutos, nos instantes de 0 a 580 segundos. Os dias devem pertencer à janela de idade acordada. Os horários devem ser escolhidos com o parceiro, incluindo diferenças reais de iluminação e ocupação.
 
@@ -56,7 +56,7 @@ Esse volume é um mínimo operacional proposto para o piloto, não uma amostra c
 | Ocupação e oclusão | Incluir cenas vazias avaliáveis e cenas difíceis, diferenciadas por qualidade |
 | Sessão de captura | Preservar a sessão de origem para evitar que quadros vizinhos apareçam no treino e no teste |
 
-#### Cronograma a pactuar {#dicionario-de-dados-cronograma-a-pactuar}
+#### Cronograma a pactuar {#cronograma-a-pactuar}
 
 | Marco proposto | Responsabilidade | Prazo relativo proposto | Estado |
 | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ Esse volume é um mínimo operacional proposto para o piloto, não uma amostra c
 
 Após o acordo com a Raiar, os prazos relativos deverão ser substituídos por datas, com registro de responsável, quantidade recebida, quantidade utilizável e pendências por remessa. Nenhum envio foi confirmado até esta versão.
 
-### Convenções do dicionário {#dicionario-de-dados-convenções-do-dicionário}
+### Convenções do dicionário {#convencoes-do-dicionario}
 
 - **Obrigatório (S):** necessário para um registro aceito. **Opcional (N):** pode ser `null`. **Condicional (C):** obrigatório na condição indicada. Campo ausente não deve virar zero.
 - **ID:** texto estável e único, como `camera_01`; deve manter seu significado entre remessas. Referências precisam apontar para cadastros existentes.
@@ -77,9 +77,9 @@ Após o acordo com a Raiar, os prazos relativos deverão ser substituídos por d
 - **Número:** decimal com ponto no intercâmbio; unidades explícitas. Exemplos são fictícios e não representam medições da Raiar.
 - Dados recebidos incompletos podem ficar em triagem com a causa da pendência; só entram na avaliação quando os campos obrigatórios estiverem resolvidos. Nunca inventar horário, lote ou idade para completar um registro.
 
-### Cadastros e configuração {#dicionario-de-dados-cadastros-e-configuração}
+### Cadastros e configuração {#cadastros-e-configuracao}
 
-#### Aviário e lote {#dicionario-de-dados-aviário-e-lote}
+#### Aviário e lote {#aviario-e-lote}
 
 **Granularidade:** um registro por aviário e um por lote. **Origem:** Raiar; normalização pela AgroTech. **Atualização:** cadastro inicial e correções rastreáveis. Não sobrescrever a origem de medições antigas se um lote mudar de aviário.
 
@@ -95,7 +95,7 @@ Após o acordo com a Raiar, os prazos relativos deverão ser substituídos por d
 | `lote.quantidade_alojada` | Inteiro, aves | N | Contexto do lote, positivo quando conhecido; não é denominador da distribuição visual | `1000` |
 | `lote.linhagem` | Texto | N | Contexto a usar apenas se fornecido | `null` |
 
-#### Instalação, coleta e zonas {#dicionario-de-dados-instalação-coleta-e-zonas}
+#### Instalação, coleta e zonas {#instalacao-coleta-e-zonas}
 
 **Granularidade:** uma instalação por associação vigente entre dispositivo, câmera, aviário e lote; uma configuração por versão; uma zona por nível visível nessa configuração. **Origem:** cadastro técnico, validado com a Raiar. **Atualização:** na instalação ou mudança, preservando versões anteriores.
 
@@ -118,9 +118,9 @@ Após o acordo com a Raiar, os prazos relativos deverão ser substituídos por d
 
 A chave de uma zona é `(instalacao_id, zonas_versao, nivel_id)`. Mudanças de posição, resolução ou recorte exigem conferir os polígonos e criar nova versão antes de processar. A associação de câmera ao lote deve valer no momento da captura, não apenas no momento do envio. Alterações de frequência ou janelas encerram a vigência da configuração anterior e abrem uma nova versão; a previsão de quadros deve considerar os trechos de vigência de cada versão dentro do período consultado.
 
-### Imagens e anotações {#dicionario-de-dados-imagens-e-anotações}
+### Imagens e anotações {#imagens-e-anotacoes}
 
-#### Quadro e manifesto de recebimento {#dicionario-de-dados-quadro-e-manifesto-de-recebimento}
+#### Quadro e manifesto de recebimento {#quadro-e-manifesto-de-recebimento}
 
 **Granularidade:** uma imagem capturada ou extraída de vídeo. **Origem:** Raiar ou dispositivo de captura. **Frequência:** por quadro amostrado; exportação por remessa. O manifesto é a tabela que relaciona cada arquivo aos seus metadados.
 
@@ -141,7 +141,7 @@ A chave de uma zona é `(instalacao_id, zonas_versao, nivel_id)`. Mudanças de p
 
 JPEG e PNG são formatos propostos para quadros; vídeos devem preservar o arquivo e formato originais, cuja leitura será testada na triagem. Os horários eventualmente gravados sobre a imagem deverão ser comparados com o relógio informado. Horário desconhecido impede inclusão na série temporal, embora o arquivo possa ser útil para explorar qualidade visual.
 
-#### Anotação de referência {#dicionario-de-dados-anotação-de-referência}
+#### Anotação de referência {#anotacao-de-referencia}
 
 **Granularidade:** uma versão de anotação por quadro, com objetos marcados e totais revisados por nível. **Origem:** anotadores da AgroTech, com orientação da Raiar para os níveis. **Frequência:** por quadro selecionado e revisão. Esta é a referência manual usada para medir os erros do modelo.
 
@@ -164,9 +164,9 @@ A revisão inicial dos 30 quadros de triagem deverá envolver dois anotadores in
 
 A divisão dos dados deverá considerar sessões completas e agrupar trechos próximos do mesmo dia e câmera. Quadros vizinhos não devem ser distribuídos entre treino e teste. A divisão deverá ser fixada antes do ajuste do modelo, com grupos completos reservados para validação e teste. Na ausência de grupos suficientes ou de cobertura dos níveis em cada conjunto, serão necessários mais dados; até lá, a análise ficará limitada à exploração. Um teste de um único lote não comprova generalização para outros lotes.
 
-### Resultados produzidos pelo sistema {#dicionario-de-dados-resultados-produzidos-pelo-sistema}
+### Resultados produzidos pelo sistema {#resultados-produzidos-pelo-sistema}
 
-#### Contagem por quadro e nível {#dicionario-de-dados-contagem-por-quadro-e-nível}
+#### Contagem por quadro e nível {#contagem-por-quadro-e-nivel}
 
 **Granularidade:** um resultado por quadro, execução de análise e nível configurado. **Origem:** modelo e cálculo da aplicação. **Frequência:** após processar cada quadro. Um reprocessamento cria nova análise e preserva a anterior.
 
@@ -186,7 +186,7 @@ A divisão dos dados deverá considerar sessões completas e agrupar trechos pr�
 
 A chave única é `(analise_id, nivel_id)`. A análise referencia um único quadro e uma única configuração. Reenvio da mesma chave deve ser idempotente, isto é, não criar outra linha. Uma nova versão do modelo gera outro `analise_id`. Comparações temporais devem explicitar versões distintas.
 
-#### Fórmulas e agregação {#dicionario-de-dados-fórmulas-e-agregação}
+#### Fórmulas e agregação {#formulas-e-agregacao}
 
 Para um quadro avaliável, seja `n_k` a contagem no nível `k` e `N = soma(n_k)` nos níveis configurados:
 
@@ -206,7 +206,7 @@ Usar o mesmo conjunto de quadros válidos com `N > 0` para todos os níveis. Pre
 
 Quadros válidos vazios participam da cobertura da coleta, mas não da média percentual. Quadro faltante ou inválido não é preenchido com zero. Exibir a cobertura como `100 × quadros avaliáveis / quadros previstos`, com `null` quando nenhum quadro estiver previsto. Esse cálculo exige a configuração de coleta vigente e as janelas pactuadas. Agregações são derivadas; os registros por quadro continuam sendo a referência.
 
-#### Métricas para validar a medição {#dicionario-de-dados-métricas-para-validar-a-medição}
+#### Métricas para validar a medição {#metricas-para-validar-a-medicao}
 
 No conjunto de teste, comparar contagens previstas `pred` e referências manuais `ref` por quadro e nível, incluindo contagens manuais zero:
 
@@ -220,9 +220,9 @@ MAE é expresso em aves; o erro agregado, em porcentagem; a diferença de distri
 
 O relatório de avaliação deverá apresentar cobertura, rejeições e falhas de processamento junto aos erros, para evitar a análise exclusiva dos melhores quadros. As metas preliminares do RNF08 devem ser pactuadas com essa definição antes do teste final, mantendo a fórmula definida previamente.
 
-### Dados complementares e operação {#dicionario-de-dados-dados-complementares-e-operação}
+### Dados complementares e operação {#dados-complementares-e-operacao}
 
-#### Telemetria e eventos de contexto {#dicionario-de-dados-telemetria-e-eventos-de-contexto}
+#### Telemetria e eventos de contexto {#telemetria-e-eventos-de-contexto}
 
 **Granularidade:** uma leitura por sensor, variável e instante; um evento por ocorrência informada. **Origem:** módulo de sensores ou registros do parceiro. **Frequência:** configurável por sensor; eventos por ocorrência.
 
@@ -241,11 +241,11 @@ O relatório de avaliação deverá apresentar cobertura, rejeições e falhas d
 
 Não há lista de sensores confirmada para o recorte da recria. O TAP original cita variáveis ambientais, mas sua presença nos arquivos ou no novo protótipo precisa ser verificada. A ausência de leitura não equivale a zero. A associação temporal entre imagem e telemetria deverá registrar a diferença entre os horários e usar uma tolerância definida após a verificação dos intervalos reais. Sem correspondência aceitável, a associação ficará vazia.
 
-#### Falhas, acesso e retenção {#dicionario-de-dados-falhas-acesso-e-retenção}
+#### Falhas, acesso e retenção {#falhas-acesso-e-retencao}
 
 Registrar falhas com `evento_id` (texto único), `dispositivo_id` (texto), `ocorrido_em` (instante), `etapa` (`captura`, `processamento` ou `sincronizacao`) e `codigo_erro` (texto). Todos são obrigatórios. `quadro_id` é opcional quando a falha impedir a criação da imagem. A fila deve preservar os IDs originais e registrar confirmação de recebimento para testar reenvio sem duplicação.
 
-O dicionário de domínio não inclui credenciais ou tokens. A política inicial prevê acesso às imagens apenas pela equipe autorizada; métricas, revisões e exportações seguem os perfis a validar nos [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais). Imagens reais não deverão ser publicadas em Git, exemplos da documentação ou links públicos.
+O dicionário de domínio não inclui credenciais ou tokens. A política inicial prevê acesso às imagens apenas pela equipe autorizada; métricas, revisões e exportações seguem os perfis a validar nos [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais). Imagens reais não deverão ser publicadas em Git, exemplos da documentação ou links públicos.
 
 | Categoria | Uso | Retenção e condição pendente |
 | --- | --- | --- |
@@ -257,7 +257,7 @@ O dicionário de domínio não inclui credenciais ou tokens. A política inicial
 
 Arquivar um lote não significa excluir seus dados. Exclusões definitivas e a conservação de referências devem seguir a política pactuada com o parceiro. Na expiração de uma imagem, o painel deve informar que o arquivo não está mais disponível, preservando apenas os metadados autorizados. Remessas com pessoas identificáveis exigem tratamento e acesso acordados antes do uso.
 
-### Perguntas para a visita {#dicionario-de-dados-perguntas-para-a-visita}
+### Perguntas para a visita {#perguntas-para-a-visita}
 
 1. Qual lote, faixa de idade e parte do Jump Start devem ser acompanhados primeiro? Quais são os nomes físicos dos níveis?
 2. Quais níveis podem ser distinguidos nas câmeras existentes? Há obstáculos ou áreas fora da imagem? A posição ou o ângulo da câmera muda entre lotes? Essas mudanças são registradas?
@@ -271,9 +271,9 @@ Arquivar um lote não significa excluir seus dados. Exclusões definitivas e a c
 10. Onde os arquivos podem ser armazenados, quem pode acessá-los e por quanto tempo? Há pessoas ou informações restritas nas gravações?
 11. Qual erro de contagem ainda permite usar a informação? A equipe aceita validar primeiro a medição sem classificar comportamento ou recomendar manejo?
 
-### Critérios de aceite desta definição {#dicionario-de-dados-critérios-de-aceite-desta-definição}
+### Critérios de aceite desta definição {#criterios-de-aceite-desta-definicao}
 
-A documentação da Sprint 1 estará pronta para orientar a coleta quando cada dado P0 tiver finalidade, origem e regra de validação; a [proposta](../index.mdx#proposta-de-solucao-proposta-de-solução) e os [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais) usarem a mesma unidade de medição; e as pendências de acesso, qualidade, idade e cronograma estiverem identificadas. O aceite do pacote real exigirá executar o seguinte roteiro, ainda pendente de recebimento:
+A documentação da Sprint 1 estará pronta para orientar a coleta quando cada dado P0 tiver finalidade, origem e regra de validação; a [proposta](../index.mdx#proposta-de-solucao) e os [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais) usarem a mesma unidade de medição; e as pendências de acesso, qualidade, idade e cronograma estiverem identificadas. O aceite do pacote real exigirá executar o seguinte roteiro, ainda pendente de recebimento:
 
 | Verificação | Sinal observável | Decisão em caso de falha |
 | --- | --- | --- |
@@ -284,4 +284,4 @@ A documentação da Sprint 1 estará pronta para orientar a coleta quando cada d
 | Conferir cálculos com exemplo conhecido | Caso 12/8 gera 60%/40%; vazio e inválido mantêm semânticas distintas | Corrigir cálculo antes da avaliação do modelo |
 | Conferir autorização e armazenamento | Destino restrito, responsáveis e política de retenção registrados | Resolver condições antes de transferir ou utilizar arquivos reais |
 
-Cada remessa deve registrar as quantidades recebidas, aceitas e rejeitadas, os motivos, os responsáveis e o próximo pedido. Esse roteiro verifica se os dados estão preparados para uso. O desempenho do modelo e do hardware e a utilidade operacional exigem outros testes. As referências e a relação com os RF/RNF estão na [proposta de solução](../index.mdx#proposta-de-solucao-referencias).
+Cada remessa deve registrar as quantidades recebidas, aceitas e rejeitadas, os motivos, os responsáveis e o próximo pedido. Esse roteiro verifica se os dados estão preparados para uso. O desempenho do modelo e do hardware e a utilidade operacional exigem outros testes. As referências e a relação com os RF/RNF estão na [proposta de solução](../index.mdx#referencias-1).

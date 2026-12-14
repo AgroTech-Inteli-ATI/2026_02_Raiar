@@ -1,7 +1,6 @@
 ---
 title: Manual de instalação e configuração
 sidebar_label: Instalação e configuração
-sidebar_position: 1
 description: Guia para instalar o painel, a API e o detector da Raiar, configurar as câmeras e verificar a chegada das análises ao banco.
 ---
 
@@ -91,7 +90,7 @@ $camera = Novo-Cadastro 'cameras' @{ name = 'Camera de teste'; raspberry_id = $n
 $camera.id
 ```
 
-Guarde o **ID numérico da câmera**. A ingestão usa esse ID para localizar o aviário e consulta o histórico de ocupação no instante da captura para identificar o lote. Uma câmera física transferida para outro aviário precisa de um novo cadastro. Preserve o ID anterior até enviar a fila de capturas daquele local. [Cadastros e histórico de ocupação](../tecnico/backend.mdx).
+Guarde o **ID numérico da câmera**. A ingestão usa esse ID para localizar o aviário e consulta o histórico de ocupação no instante da captura para identificar o lote. Uma câmera física transferida para outro aviário precisa de um novo cadastro. Preserve o ID anterior até enviar a fila de capturas daquele local. [Cadastros e histórico de ocupação](tecnico/backend.mdx).
 
 ## Abrir o painel
 
@@ -100,7 +99,7 @@ No **terminal 3**, prepare o frontend.
 ```powershell
 cd src/frontend
 npm ci
-if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (!(Test-Path .env.local)) { Copy-Item .env.exemplo .env.local }
 ```
 
 Em `src/frontend/.env.local`, mantenha `VITE_API_BASE_URL=/api` e `RAIAR_BACKEND_URL=http://127.0.0.1:3000`. Copie o valor de `RAIAR_API_TOKEN` do backend para `RAIAR_DEV_API_TOKEN`. O proxy do Vite acrescenta esse token ao encaminhar a chamada para a API. Reserve o prefixo `VITE_` para valores públicos, pois essas variáveis podem entrar no código entregue ao navegador.
@@ -109,7 +108,7 @@ Em `src/frontend/.env.local`, mantenha `VITE_API_BASE_URL=/api` e `RAIAR_BACKEND
 npm run dev
 ```
 
-Abra `http://localhost:5173/`. O indicador de conexão usa `/health`, e os filtros carregam aviários e câmeras da API. Confira se os nomes recém-cadastrados aparecem. A aba de alertas ainda exibe exemplos porque o backend não oferece `GET /alerts`. Para conferir uma captura real, use a consulta da próxima seção. [Dashboard e integração disponível](../painel/visao-geral.mdx).
+Abra `http://localhost:5173/`. O indicador de conexão usa `/health`, e os filtros carregam aviários e câmeras da API. Confira se os nomes recém-cadastrados aparecem. A aba de alertas ainda exibe exemplos porque o backend não oferece `GET /alerts`. Para conferir uma captura real, use a consulta da próxima seção. [Dashboard e integração disponível](painel/visao-geral.mdx).
 
 ## Verificar uma análise de ponta a ponta
 
@@ -142,7 +141,7 @@ Em uma fila nova com uma imagem válida, espere `sent: 1`, `accepted: 1` e `pend
 
 ## Configurar a captura contínua no nó de borda
 
-Para um Raspberry Pi novo, siga o procedimento do cartão e do primeiro boot. O roteiro identifica o disco que será formatado, prepara o Arch Linux ARM, habilita Docker e configura os grupos de acesso à câmera. As etapas seguintes começam com Docker operacional e uma cópia do repositório no nó. [Provisionamento do Raspberry Pi 4](../tecnico/dispositivo.mdx).
+Para um Raspberry Pi novo, siga o procedimento do cartão e do primeiro boot. O roteiro identifica o disco que será formatado, prepara o Arch Linux ARM, habilita Docker e configura os grupos de acesso à câmera. As etapas seguintes começam com Docker operacional e uma cópia do repositório no nó. [Provisionamento do Raspberry Pi 4](tecnico/dispositivo.mdx).
 
 Na raiz do projeto, prepare os diretórios persistentes. O processo do container usa UID e GID `1000`. Restrinja a leitura dos arquivos que contenham senhas e assegure que o UID 1000 consiga ler a configuração e gravar os resultados.
 
@@ -177,7 +176,7 @@ docker compose --profile captura --profile simulacao up -d dvr-sim dvr-sim-feed 
 docker compose --profile captura --profile simulacao logs -f vision
 ```
 
-Procure linhas com `camera=...`, `status=...` e `aves=...`. Uma contagem zero pode ser um resultado válido. Saia dos logs com `Ctrl+C` e confira `/opt/raiar/data/live/results.jsonl` e `/opt/raiar/data/results.sqlite3` se manteve o diretório padrão. Para encerrar a simulação antes de trocar de fonte, execute `docker compose --profile captura --profile simulacao down`. [Teste do DVR e significado dos logs](../tecnico/captura-operacao.mdx).
+Procure linhas com `camera=...`, `status=...` e `aves=...`. Uma contagem zero pode ser um resultado válido. Saia dos logs com `Ctrl+C` e confira `/opt/raiar/data/live/results.jsonl` e `/opt/raiar/data/results.sqlite3` se manteve o diretório padrão. Para encerrar a simulação antes de trocar de fonte, execute `docker compose --profile captura --profile simulacao down`. [Teste do DVR e significado dos logs](tecnico/captura-operacao.mdx).
 
 ### Usar um DVR real ou câmera USB
 
@@ -220,10 +219,10 @@ O serviço `sync` tenta enviar até 100 análises por ciclo, a cada 300 segundos
 | PostgreSQL remoto ou Supabase | Em `DATABASE_URL`, use uma conexão PostgreSQL direta ou um pooler em modo *session*. Defina `DATABASE_SSL=true`. Se o provedor exigir uma CA própria, configure `NODE_EXTRA_CA_CERTS` antes de executar as migrações e a API. |
 | Autenticação de usuários | Para aceitar JWT do Supabase, configure juntas `SUPABASE_URL` (HTTPS) e `SUPABASE_PUBLISHABLE_KEY` no backend. O papel vem de `app_metadata.role` e pode ser `gestor` ou `operador`. |
 | Painel estático | Em `src/frontend`, execute `npm ci` e `npm run build`. Publique `dist/` e configure `/api` na mesma origem para encaminhar as requisições ao backend, retirando o prefixo. O painel ainda não implementa login. Para expor consultas protegidas, integre autenticação de usuário no servidor e preserve as permissões. O token de gestor do proxy local dá acesso administrativo e deve ficar fora do navegador e de proxies públicos sem autenticação. |
-| Ingestão pela Edge Function | Como alternativa ao endpoint Node, aplique as migrações no banco do projeto Supabase, configure o segredo `RAIAR_SYNC_TOKEN` da função e publique `ingest-analyses` com validação do token próprio. No nó, use `https://PROJECT_REF.supabase.co/functions/v1/ingest-analyses`. A chave de serviço fica na função. [Publicação da função de ingestão](../tecnico/backend.mdx). |
+| Ingestão pela Edge Function | Como alternativa ao endpoint Node, aplique as migrações no banco do projeto Supabase, configure o segredo `RAIAR_SYNC_TOKEN` da função e publique `ingest-analyses` com validação do token próprio. No nó, use `https://PROJECT_REF.supabase.co/functions/v1/ingest-analyses`. A chave de serviço fica na função. [Publicação da função de ingestão](tecnico/backend.mdx). |
 | Site da documentação | Em `docs`, execute `npm ci` e `npm run start -- --port 3001`. Abra `http://localhost:3001/2026_02_Raiar/`. A porta 3001 permite manter a API na 3000. `npm run build` gera o site estático em `docs/build/`. |
 
-Os notebooks e modelos experimentais têm dependências e dados próprios. Para abrir o notebook do detector, execute na raiz `uv sync --frozen --group notebooks` e `uv run --frozen --group notebooks jupyter lab src/chicken_yolo/notebooks/visualizar-deteccoes.ipynb`. A RaiarNet usa um checkpoint `best.pt` obtido separadamente. YOLOPIO e YanNet têm roteiros próprios para reproduzir os ensaios. [RaiarNet](../tecnico/raiarnet.mdx) · [YOLOPIO](../tecnico/pio.mdx) · [YanNet](../tecnico/yannet.mdx).
+Os notebooks e modelos experimentais têm dependências e dados próprios. Para abrir o notebook do detector, execute na raiz `uv sync --frozen --group notebooks` e `uv run --frozen --group notebooks jupyter lab src/chicken_yolo/notebooks/visualizar-deteccoes.ipynb`. A RaiarNet usa um checkpoint `best.pt` obtido separadamente. YOLOPIO e YanNet têm roteiros próprios para reproduzir os ensaios. [RaiarNet](tecnico/raiarnet.mdx) · [YOLOPIO](tecnico/pio.mdx) · [YanNet](tecnico/yannet.mdx).
 
 ## Diagnóstico e encerramento
 

@@ -11,7 +11,7 @@ RUN apt-get update \
     && apt-get install --no-install-recommends -y ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-COPY sprint-3/docker/raiarnet/requirements.txt /tmp/requirements.txt
+COPY docker/raiarnet/requirements.txt /tmp/requirements.txt
 RUN pip install --index-url https://download.pytorch.org/whl/cpu \
         torch==2.14.1 \
     && pip install -r /tmp/requirements.txt \

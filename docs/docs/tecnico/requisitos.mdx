@@ -5,12 +5,11 @@ description: "Comportamento esperado, critérios de aceitação e metas de quali
 
 # Requisitos e critérios de aceitação
 
-
-## Requisitos funcionais e não funcionais {#requisitos-requisitos-funcionais-e-não-funcionais}
+## Requisitos funcionais e não funcionais {#requisitos-funcionais-e-nao-funcionais}
 
 Os requisitos definem o que esperamos do sistema de acompanhamento da distribuição das aves no Jump Start. Esta é a primeira versão: as tabelas registram o comportamento esperado e as metas de qualidade; o texto explica o alcance de cada requisito.
 
-### Requisitos funcionais {#requisitos-requisitos-funcionais}
+### Requisitos funcionais {#requisitos-funcionais}
 
 A tabela reúne dez requisitos funcionais. Cada item informa o ID, o comportamento esperado, o ator e o critério de aceitação. As decisões que delimitam esses requisitos estão explicadas depois da tabela.
 
@@ -27,7 +26,7 @@ A tabela reúne dez requisitos funcionais. Cada item informa o ID, o comportamen
 | RF09 | O sistema deve permitir a exportação e a revisão dos resultados. | Gestor e operador | O gestor consegue exportar os dados em CSV e consultar imagens representativas; resultados duvidosos podem ser sinalizados para análise técnica. |
 | RF10 | O sistema deve aplicar políticas de retenção e gerenciamento do ciclo de vida dos dados. | Gestor e sistema | Dados são mantidos conforme sua categoria; lotes podem ser arquivados e restaurados; exclusões definitivas exigem confirmação e ficam registradas. |
 
-Nos RF01 e RF02, gestor e operador técnico são perfis provisórios enquanto as [personas](../apoio/perfis.mdx#index-personas-acompanhamento-da-recria) são detalhadas. O cadastro trata o dispositivo completo, formado por Raspberry Pi 4 Model B de 4 GB de RAM, câmera e sensores padronizados, e o associa ao aviário e ao lote. O acompanhamento é feito por lote, sem identificar aves individualmente. O gestor consulta resultados e administra os dados; o operador configura a coleta e acompanha os dispositivos.
+Nos RF01 e RF02, gestor e operador técnico são perfis provisórios enquanto as [personas](../apoio/perfis.mdx#personas-acompanhamento-da-recria) são detalhadas. O cadastro trata o dispositivo completo, formado por Raspberry Pi 4 Model B de 4 GB de RAM, câmera e sensores padronizados, e o associa ao aviário e ao lote. O acompanhamento é feito por lote, sem identificar aves individualmente. O gestor consulta resultados e administra os dados; o operador configura a coleta e acompanha os dispositivos.
 
 Nos RF03 a RF05, a câmera pode captar vídeo continuamente, mas salva quadros de forma periódica nas janelas configuradas pelo operador. Os níveis são delimitados manualmente sobre uma imagem de referência. Mudanças na posição da câmera ou na estrutura exigem uma nova versão das zonas, preservando a configuração associada aos resultados anteriores. No RF05, os quadros recebidos pelo módulo de processamento são analisados de forma assíncrona no dispositivo; a plataforma web concentra a consulta, o histórico e a exportação. Durante falhas de conexão, o dispositivo mantém os registros localmente e os sincroniza depois.
 
@@ -35,7 +34,7 @@ Nos RF06 a RF08, contagem e porcentagem se referem às aves visíveis em cada n�
 
 Nos RF09 e RF10, a exportação em CSV e a consulta de imagens representativas compõem o núcleo do MVP. A sinalização de resultados duvidosos e o reprocessamento são desejáveis; uma nova análise depende da existência dos quadros amostrados e deve preservar o resultado anterior. A retenção terá prazos diferentes para imagens, métricas, telemetria e metadados. O gestor poderá arquivar e restaurar lotes, enquanto a exclusão definitiva exigirá confirmação, justificativa e registro de auditoria.
 
-### Requisitos não funcionais e forma de verificação {#requisitos-requisitos-não-funcionais-e-forma-de-verificação}
+### Requisitos não funcionais e forma de verificação {#requisitos-nao-funcionais-e-forma-de-verificacao}
 
 Os requisitos não funcionais definem os critérios de qualidade e indicam quais funcionalidades afetam. Alguns valores ainda são propostas a validar.
 
@@ -58,7 +57,7 @@ As metas de 24 horas sem conexão, três dispositivos, carregamento em 3 e 5 seg
 
 Para verificar os RNF11 e RNF12, o teste deve registrar a memória reconhecida e a versão do sistema operacional, a versão do modelo de visão computacional, a resolução das imagens, o menor intervalo de amostragem autorizado, a câmera, os sensores, a fonte de alimentação e as condições térmicas da case. O tempo de inferência deve ser medido por quadro; CPU e memória, ao longo de toda a execução. O [fabricante informa que o aquecimento pode reduzir a frequência do processador](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html). Os percentuais de 80%, 95% e 20% são metas iniciais deste projeto, sujeitas aos resultados dos testes no dispositivo escolhido.
 
-### Validação dos requisitos {#requisitos-conclusão}
+### Validação dos requisitos {#validacao-dos-requisitos}
 
 Esta versão consolida dez requisitos funcionais e doze não funcionais. Os RFs descrevem o fluxo desde a configuração e a coleta até o processamento, o cálculo da distribuição das aves visíveis, a consulta histórica e o gerenciamento dos dados. Os RNFs estabelecem condições de operação, desempenho na Raspberry Pi 4 de 4 GB, segurança, compatibilidade, qualidade da medição, proteção física e rastreabilidade, vinculadas às funcionalidades que afetam. Esses critérios orientam a implementação e os testes de aceitação.
 

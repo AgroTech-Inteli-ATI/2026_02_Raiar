@@ -9,20 +9,22 @@ const sidebars: SidebarsConfig = {
       type: 'category', label: 'Painel',
       link: {type: 'doc', id: 'painel/visao-geral'},
       items: [
-        'painel/visao-geral', 'painel/como-rodar', 'painel/arquitetura',
+        'painel/como-rodar', 'painel/arquitetura',
         'painel/integracao-com-backend', 'painel/alertas', 'painel/configuracao',
         'painel/mapa-do-aviario', 'painel/faixas-e-limites',
         'painel/testes-e-qualidade', 'painel/limitacoes-e-pendencias',
       ],
     },
     'mapa-cameras',
+    'instalacao',
+    'proximos-passos',
     {
       type: 'category', label: 'Referência técnica',
       link: {type: 'generated-index', slug: '/guia/referencia', description: 'Procedimentos, contratos e reprodução dos experimentos para a equipe técnica.'},
       items: [
-        'sprint-5/manual_instalacao', 'sprint-5/proximos_passos', 'sprint-5/reestruturacao-analise-financeira', 'tecnico/dispositivo', 'tecnico/captura-operacao', 'tecnico/servicos',
+        'tecnico/dispositivo', 'tecnico/captura-operacao', 'tecnico/servicos',
         'tecnico/backend', 'tecnico/dados', 'tecnico/requisitos',
-        'tecnico/raiarnet', 'tecnico/yolo', 'tecnico/pio', 'tecnico/yannet', 'sprint-5/yannet',
+        'tecnico/raiarnet', 'tecnico/yolo', 'tecnico/pio', 'tecnico/yannet',
       ],
     },
     {

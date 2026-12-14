@@ -7,24 +7,24 @@ description: "Tutorial de Docker com exemplos de execução dos modelos do proje
 
 Material de apoio para a equipe que vai construir e executar os containers. O tutorial e os exemplos estão reunidos nesta página; não é uma etapa obrigatória para entender a solução. Para o procedimento operacional do projeto, consulte [Execução e atualização dos serviços](../tecnico/servicos.mdx).
 
-## Exemplo de containers para o nó de borda {#index-exemplo-de-containers-para-o-nó-de-borda}
+## Exemplo de containers para o nó de borda {#exemplo-de-containers-para-o-no-de-borda}
 
-Esta seção reúne o material de apoio para quem vai containerizar os modelos e rodá-los no Raspberry Pi. Ela parte de dois exemplos testados em um notebook (`x86_64`), sem o Raspberry Pi e sem a câmera. Um deles é didático (um contador simples) e o outro empacota o detector de aves da Raiar. Os termos técnicos estão no [glossário](glossario.mdx#glossario-glossário-em-linguagem-simples).
+Esta seção reúne o material de apoio para quem vai containerizar os modelos e rodá-los no Raspberry Pi. Ela parte de dois exemplos testados em um notebook (`x86_64`), sem o Raspberry Pi e sem a câmera. Um deles é didático (um contador simples) e o outro empacota o detector de aves da Raiar. Os termos técnicos estão no [glossário](glossario.mdx#glossario-em-linguagem-simples).
 
 | Material | O que contém |
 | --- | --- |
-| [Guia de Docker para quem nunca usou](docker.mdx#guia-docker-para-iniciantes-guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar) | Conceitos, exercícios, a containerização do projeto passo a passo e o caminho até o Raspberry Pi. |
-| [Exemplos de código](docker.mdx#exemplos-de-codigo-exemplos-de-código-dos-containers) | Os arquivos dos exemplos `01-contador` e `02-raiar-vision`, com a função de cada um. |
+| [Guia de Docker para quem nunca usou](docker.mdx#guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar) | Conceitos, exercícios, a containerização do projeto passo a passo e o caminho até o Raspberry Pi. |
+| [Exemplos de código](docker.mdx#exemplos-de-codigo-dos-containers) | Os arquivos dos exemplos `01-contador` e `02-raiar-vision`, com a função de cada um. |
 
-Os arquivos ficam em `src/edge/exemplos-docker/`, e a proposta de arquitetura que eles sustentam está em [Containers no nó de borda](../tecnico/servicos.mdx#integracao-containers-no-no-de-borda-integração-dos-containers-de-visão-computacional-no-nó-de-borda).
+Os arquivos ficam em `src/edge/exemplos-docker/`, e a proposta de arquitetura que eles sustentam está em [Containers no nó de borda](../tecnico/servicos.mdx#integracao-dos-containers-de-visao-computacional-no-no-de-borda).
 
-## Guia de Docker para quem nunca usou: containerizando os modelos da Raiar {#guia-docker-para-iniciantes-guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar}
+## Guia de Docker para quem nunca usou: containerizando os modelos da Raiar {#guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar}
 
 Este guia leva você de "nunca abri um container" até "a imagem dos modelos da Raiar roda no Raspberry Pi 4 e envia os resultados ao backend". Ele foi escrito para a tarefa Conteinerização dos modelos e para a tarefa Aplicação dos modelos na Raspberry + setup da Raspberry.
 
 Os exercícios e os exemplos foram executados de verdade antes de serem escritos. Quando você vir uma saída de terminal, ela é a saída real obtida nos testes.
 
-### Como usar este guia {#guia-docker-para-iniciantes-como-usar-este-guia}
+### Como usar este guia {#como-usar-este-guia}
 
 | Parte | Assunto | Tempo aproximado |
 | --- | --- | --- |
@@ -42,21 +42,21 @@ Você vai ver dois tipos de aviso:
 
 > **No projeto:** como o assunto se liga à Raiar.
 
-### Parte 1: a ideia em cinco minutos {#guia-docker-para-iniciantes-parte-1-a-ideia-em-cinco-minutos}
+### Parte 1: a ideia em cinco minutos {#parte-1-a-ideia-em-cinco-minutos}
 
-#### O problema {#guia-docker-para-iniciantes-o-problema}
+#### O problema {#o-problema}
 
 Você escreve um programa no seu notebook e ele funciona. Seu colega o roda no notebook dele e dá erro: a versão do Python é outra, falta uma biblioteca do sistema, o caminho de uma pasta é diferente. É o famoso "na minha máquina funciona".
 
 Agora imagine que o programa vai rodar em vários Raspberry Pi espalhados por aviários, que ninguém vai abrir toda semana para instalar coisas à mão. Você precisa que o programa chegue pronto, igual em todos, e que dê para atualizar e voltar atrás se algo der errado.
 
-#### A solução: o container {#guia-docker-para-iniciantes-a-solução-o-container}
+#### A solução: o container {#a-solucao-o-container}
 
 Pense num contêiner de navio. Não importa o que há dentro (bananas, peças de carro), ele tem o mesmo tamanho e encaixa em qualquer navio, caminhão ou guindaste. O porto não precisa saber o conteúdo.
 
 Um container de software funciona igual: você empacota o programa com tudo de que ele precisa (a versão do Python, as bibliotecas, os arquivos de configuração) numa caixa padronizada. Qualquer computador com Docker consegue abrir essa caixa e rodar o programa do mesmo jeito.
 
-#### Container não é máquina virtual {#guia-docker-para-iniciantes-container-não-é-máquina-virtual}
+#### Container não é máquina virtual {#container-nao-e-maquina-virtual}
 
 | | Máquina virtual | Container |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Isso importa para nós: o Raspberry Pi 4 tem 4 GB de RAM. Uma máquina virtual o
 
 > **No projeto:** o nó de borda (o Raspberry Pi do aviário) só roda containers: leem a câmera, contam as aves por nível e enviam o resultado ao backend. O sistema do Pi foi deixado o mais enxuto possível justamente para sobrar memória para eles.
 
-### Parte 2: o vocabulário {#guia-docker-para-iniciantes-parte-2-o-vocabulário}
+### Parte 2: o vocabulário {#parte-2-o-vocabulario}
 
 Decore estas sete palavras. Todo o resto do guia usa elas.
 
@@ -99,9 +99,9 @@ Duas ideias que evitam muita confusão:
 1. **Você pode criar vários containers da mesma imagem.** A imagem não muda; cada container é uma execução independente.
 2. **Tudo o que um container grava em seu próprio interior some quando ele é apagado.** Por isso existem volumes (Parte 5).
 
-### Parte 3: instalação e os primeiros comandos {#guia-docker-para-iniciantes-parte-3-instalação-e-os-primeiros-comandos}
+### Parte 3: instalação e os primeiros comandos {#parte-3-instalacao-e-os-primeiros-comandos}
 
-#### Instalar {#guia-docker-para-iniciantes-instalar}
+#### Instalar {#instalar}
 
 - **Windows ou macOS:** instale o Docker Desktop (veja a documentação oficial [1]).
 - **Linux:** instale o Docker Engine pelo gerenciador de pacotes da sua distribuição [1].
@@ -121,7 +121,7 @@ docker --version
 docker compose version
 ```
 
-#### Exercício 1: o primeiro container {#guia-docker-para-iniciantes-exercício-1-o-primeiro-container}
+#### Exercício 1: o primeiro container {#exercicio-1-o-primeiro-container}
 
 ```bash
 docker run --rm hello-world
@@ -129,7 +129,7 @@ docker run --rm hello-world
 
 O que acontece, em ordem: o Docker procura a imagem `hello-world` no seu computador, não acha, baixa do Docker Hub, cria um container, executa, mostra uma mensagem e termina. O `--rm` apaga o container no fim.
 
-#### Exercício 2: olhar o que existe {#guia-docker-para-iniciantes-exercício-2-olhar-o-que-existe}
+#### Exercício 2: olhar o que existe {#exercicio-2-olhar-o-que-existe}
 
 ```bash
 docker images        # as imagens baixadas
@@ -137,7 +137,7 @@ docker ps            # os containers rodando agora
 docker ps -a         # todos, inclusive os parados
 ```
 
-#### Exercício 3: entrar num container {#guia-docker-para-iniciantes-exercício-3-entrar-num-container}
+#### Exercício 3: entrar num container {#exercicio-3-entrar-num-container}
 
 ```bash
 docker run --rm -it python:3.12-slim python
@@ -147,7 +147,7 @@ Isso abre um Python dentro de um container, com a versão exata da imagem (`3.12
 
 Os dois sinalizadores: `-i` mantém a entrada aberta e `-t` simula um terminal. Juntos, `-it` deixam você interagir.
 
-#### Exercício 4: o ciclo de vida {#guia-docker-para-iniciantes-exercício-4-o-ciclo-de-vida}
+#### Exercício 4: o ciclo de vida {#exercicio-4-o-ciclo-de-vida}
 
 ```bash
 docker run -d --name teste --rm python:3.12-slim sleep 300   # roda em segundo plano
@@ -166,9 +166,9 @@ docker stop teste                                            # para (e --rm apag
 | `docker stop NOME` | Pede para parar |
 | `docker rm NOME` | Apaga um container parado |
 
-### Parte 4: construindo a sua própria imagem {#guia-docker-para-iniciantes-parte-4-construindo-a-sua-própria-imagem}
+### Parte 4: construindo a sua própria imagem {#parte-4-construindo-a-sua-propria-imagem}
 
-#### O Dockerfile, linha por linha {#guia-docker-para-iniciantes-o-dockerfile-linha-por-linha}
+#### O Dockerfile, linha por linha {#o-dockerfile-linha-por-linha}
 
 Vamos empacotar um programinha que conta quantas vezes foi executado. O código está em `src/edge/exemplos-docker/01-contador/app/contador.py`:
 
@@ -200,7 +200,7 @@ CMD ["python", "contador.py"]
 | `COPY app/contador.py .` | Copia o arquivo do seu computador para dentro da imagem |
 | `CMD [...]` | O comando que roda quando o container inicia |
 
-#### Exercício 5: construir e rodar {#guia-docker-para-iniciantes-exercício-5-construir-e-rodar}
+#### Exercício 5: construir e rodar {#exercicio-5-construir-e-rodar}
 
 Dentro de `src/edge/exemplos-docker/01-contador`, depois de salvar o `Dockerfile.v1`, construa:
 
@@ -219,7 +219,7 @@ Olá! Esta é a execução número 1. Sou o usuário 0.
 
 "Usuário 0" é o `root`. Guarde isso, vai importar daqui a pouco. O tamanho da imagem ficou em **179 MB** (`docker images`).
 
-#### As camadas e o cache {#guia-docker-para-iniciantes-as-camadas-e-o-cache}
+#### As camadas e o cache {#as-camadas-e-o-cache}
 
 Cada linha do Dockerfile vira uma camada, e o Docker guarda cada camada pronta. Se você reconstruir sem mudar nada, ele reaproveita tudo:
 
@@ -231,7 +231,7 @@ Procure a palavra `CACHED` na saída: é o Docker dizendo "essa etapa eu já fiz
 
 A regra de ouro: coloque no topo o que muda pouco e embaixo o que muda muito. Se você mudar uma linha do Dockerfile, essa camada e todas as de baixo são refeitas. Por isso, no projeto da Raiar, instalamos as bibliotecas (que raramente mudam) antes de copiar o código (que muda toda hora).
 
-#### O `.dockerignore` {#guia-docker-para-iniciantes-o-dockerignore}
+#### O `.dockerignore` {#o-dockerignore}
 
 O `docker build` envia o contexto inteiro (a pasta) ao Docker. Se a pasta tiver dados pesados, `build` fica lento. O arquivo `.dockerignore` lista o que não deve entrar:
 
@@ -243,9 +243,9 @@ outputs
 **/*.ipynb
 ```
 
-### Parte 5: dados que sobrevivem {#guia-docker-para-iniciantes-parte-5-dados-que-sobrevivem}
+### Parte 5: dados que sobrevivem {#parte-5-dados-que-sobrevivem}
 
-#### O que acontece sem volume {#guia-docker-para-iniciantes-o-que-acontece-sem-volume}
+#### O que acontece sem volume {#o-que-acontece-sem-volume}
 
 ```bash
 docker run --rm contador:1
@@ -261,7 +261,7 @@ Olá! Esta é a execução número 1. Sou o usuário 0.
 
 Os dois dizem "número 1". Cada container começou do zero, e o arquivo gravado dentro dele sumiu junto.
 
-#### Exercício 6: volume nomeado {#guia-docker-para-iniciantes-exercício-6-volume-nomeado}
+#### Exercício 6: volume nomeado {#exercicio-6-volume-nomeado}
 
 ```bash
 docker volume create dados
@@ -280,7 +280,7 @@ Olá! Esta é a execução número 3. Sou o usuário 0.
 
 Agora a contagem sobrevive. O `-v dados:/dados` significa "ligue o volume `dados` à pasta `/dados` do container".
 
-#### Três formas de ligar pastas {#guia-docker-para-iniciantes-três-formas-de-ligar-pastas}
+#### Três formas de ligar pastas {#tres-formas-de-ligar-pastas}
 
 | Tipo | Exemplo | Quando usar |
 | --- | --- | --- |
@@ -290,7 +290,7 @@ Agora a contagem sobrevive. O `-v dados:/dados` significa "ligue o volume `dados
 
 > **No projeto:** o banco `results.sqlite3` (a fila de resultados) fica num bind mount, `/opt/raiar/data`, para sobreviver a reinícios. Os quadros da câmera ficam em `tmpfs`: gravar uma imagem a cada intervalo no cartão SD o desgastaria, então eles vivem só na memória [3][4].
 
-### Parte 6: a armadilha das permissões {#guia-docker-para-iniciantes-parte-6-a-armadilha-das-permissões}
+### Parte 6: a armadilha das permissões {#parte-6-a-armadilha-das-permissoes}
 
 Esta é a causa mais comum de erro de quem começa, e vai aparecer no projeto.
 
@@ -308,7 +308,7 @@ PermissionError: [Errno 13] Permission denied: '/dados/contagem.txt'
 
 **Por quê?** O volume `dados` foi criado antes, por um container que rodava como `root`, então os arquivos pertencem ao `root`. Agora o container roda como o usuário 1000, que não tem permissão para escrever ali.
 
-#### A correção {#guia-docker-para-iniciantes-a-correção}
+#### A correção {#a-correcao}
 
 Crie a pasta já com o dono certo dentro da imagem. Um volume novo herda esse dono. O Dockerfile corrigido (é o que está em `src/edge/exemplos-docker/01-contador/Dockerfile`):
 
@@ -340,7 +340,7 @@ Olá! Esta é a execução número 2. Sou o usuário 1000.
 
 Funciona, mesmo com `--read-only`, porque `/dados` é um volume (gravável) e o resto da imagem é só leitura.
 
-#### Com bind mount de uma pasta do computador {#guia-docker-para-iniciantes-com-bind-mount-de-uma-pasta-do-computador}
+#### Com bind mount de uma pasta do computador {#com-bind-mount-de-uma-pasta-do-computador}
 
 Aqui o dono vem do computador, não da imagem:
 
@@ -354,11 +354,11 @@ O arquivo aparece em `dados-host/contagem.txt`, com dono `1000`. Isso funciona p
 
 > **No projeto:** no Raspberry Pi, a pasta `/opt/raiar/data` pertence ao usuário `raiar` (uid 1000). Por isso o container roda como `1000:1000`.
 
-### Parte 7: o Docker Compose {#guia-docker-para-iniciantes-parte-7-o-docker-compose}
+### Parte 7: o Docker Compose {#parte-7-o-docker-compose}
 
 Rodar `docker run` com dez sinalizadores é cansativo e fácil de errar. O Compose descreve tudo num arquivo `compose.yaml` e sobe com um comando [5].
 
-#### Exercício 7: dois containers conversando por um volume {#guia-docker-para-iniciantes-exercício-7-dois-containers-conversando-por-um-volume}
+#### Exercício 7: dois containers conversando por um volume {#exercicio-7-dois-containers-conversando-por-um-volume}
 
 O arquivo `src/edge/exemplos-docker/01-contador/compose.yaml` define dois serviços: o `escritor` grava uma linha a cada 2 segundos e o `leitor` conta as linhas. Trecho do `escritor`:
 
@@ -429,7 +429,7 @@ O `leitor` monta o volume com `:ro` (somente leitura). Se ele tentar escrever, f
 sh: 1: cannot create /dados/saida.txt: Read-only file system
 ```
 
-#### Os dados sobrevivem a recriar os containers {#guia-docker-para-iniciantes-os-dados-sobrevivem-a-recriar-os-containers}
+#### Os dados sobrevivem a recriar os containers {#os-dados-sobrevivem-a-recriar-os-containers}
 
 ```bash
 docker compose down
@@ -440,11 +440,11 @@ Contei as linhas antes e depois: o arquivo continuou crescendo (6 linhas antes, 
 
 > **Armadilha:** se você usar uma imagem que **não tem** a pasta `/dados` (por exemplo, a `python:3.12-slim` pura), o Docker cria o volume com dono `root` e o container sem privilégios falha com `Permission denied`, ficando num ciclo de reinício (`Restarting (1)`). Foi exatamente o que aconteceu no meu primeiro teste. A correção é a da Parte 6.
 
-### Parte 8: limites de recurso e o que acontece ao estourar {#guia-docker-para-iniciantes-parte-8-limites-de-recurso-e-o-que-acontece-ao-estourar}
+### Parte 8: limites de recurso e o que acontece ao estourar {#parte-8-limites-de-recurso-e-o-que-acontece-ao-estourar}
 
 O Raspberry Pi tem pouca memória. Se um container tentar usar mais do que o limite, o Linux o mata. É o chamado OOM (*out of memory*), e o código de saída é 137.
 
-#### Exercício 8: ver o OOM acontecer {#guia-docker-para-iniciantes-exercício-8-ver-o-oom-acontecer}
+#### Exercício 8: ver o OOM acontecer {#exercicio-8-ver-o-oom-acontecer}
 
 ```bash
 docker run --rm --memory 32m --memory-swap 32m python:3.12-slim \
@@ -458,7 +458,7 @@ Saída:
 código de saída: 137
 ```
 
-#### Reinício automático {#guia-docker-para-iniciantes-reinício-automático}
+#### Reinício automático {#reinicio-automatico}
 
 Com `--restart=on-failure:3`, o Docker tenta de novo, no máximo 3 vezes, quando o programa sai com erro:
 
@@ -478,7 +478,7 @@ estado=exited saída=1 reinícios=3
 
 > **No projeto:** o RNF12 pede que a memória disponível do nó fique em pelo menos 20% durante 24 horas, e o RNF10 pede que toda falha gere registro. Os limites de memória protegem o nó: se o modelo "vazar" memória, só o container dele morre e reinicia, em vez de derrubar o Pi inteiro.
 
-### Parte 9: arquiteturas de processador {#guia-docker-para-iniciantes-parte-9-arquiteturas-de-processador}
+### Parte 9: arquiteturas de processador {#parte-9-arquiteturas-de-processador}
 
 A imagem do container precisa corresponder à arquitetura do processador em que será executada.
 
@@ -491,7 +491,7 @@ A imagem do container precisa corresponder à arquitetura do processador em que 
 
 Quando você usa `FROM python:3.12-slim`, o Docker escolhe sozinho a variante da sua arquitetura (essa imagem oficial existe para as duas). O problema aparece quando você constrói no notebook para rodar no Pi.
 
-#### Construir para o Pi no seu notebook {#guia-docker-para-iniciantes-construir-para-o-pi-no-seu-notebook}
+#### Construir para o Pi no seu notebook {#construir-para-o-pi-no-seu-notebook}
 
 O caminho que a documentação oficial descreve é o *build* multiplataforma com o `buildx` [7]:
 
@@ -510,7 +510,7 @@ docker image inspect raiar-vision:TAG --format '{{.Architecture}}'
 
 Deve mostrar `arm64`.
 
-#### Levar a imagem até o Pi {#guia-docker-para-iniciantes-levar-a-imagem-até-o-pi}
+#### Levar a imagem até o Pi {#levar-a-imagem-ate-o-pi}
 
 Sem um registro de imagens, o jeito mais simples é "empacotar" a imagem em um arquivo e abri-la no Pi, pelo SSH:
 
@@ -520,15 +520,15 @@ docker save raiar-vision:TAG | gzip | ssh raiar@IP_DO_PI 'gunzip | docker load'
 
 Com um registro (Docker Hub, GitHub Container Registry), o caminho é `docker push` no notebook e `docker pull` no Pi.
 
-### Parte 10: conhecendo o projeto {#guia-docker-para-iniciantes-parte-10-conhecendo-o-projeto}
+### Parte 10: conhecendo o projeto {#parte-10-conhecendo-o-projeto}
 
-#### O que a Raiar precisa {#guia-docker-para-iniciantes-o-que-a-raiar-precisa}
+#### O que a Raiar precisa {#o-que-a-raiar-precisa}
 
 A Raiar Orgânicos cria galinhas em um aviário com uma estrutura chamada Jump Start, que tem três níveis para as aves: N0 (o piso), N1 (o meio) e N2 (a plataforma superior). Uma câmera filma a estrutura, e o sistema precisa dizer quantas aves há em cada nível, ao longo do tempo. O resultado vai para um backend e aparece num dashboard.
 
 O Raspberry Pi 4 (4 GB de RAM) é o nó de borda: fica no aviário, perto da câmera, e processa as imagens ali mesmo.
 
-#### O fluxo de dados {#guia-docker-para-iniciantes-o-fluxo-de-dados}
+#### O fluxo de dados {#o-fluxo-de-dados}
 
 ```text
  Câmera USB ─▶ [ captura ] ─▶ [ modelo conta aves por nível ] ─▶ fila local (SQLite)
@@ -545,14 +545,14 @@ O Raspberry Pi 4 (4 GB de RAM) é o nó de borda: fica no aviário, perto da câ
 
 A fila local guarda os resultados durante uma queda de internet. A meta é suportar 24 horas sem conexão e enviar os registros depois, sem duplicação.
 
-#### Quem faz o quê {#guia-docker-para-iniciantes-quem-faz-o-quê}
+#### Quem faz o quê {#quem-faz-o-que}
 
 | Quem | Responsabilidade |
 | --- | --- |
 | **Containerização** (quem recebe este guia) | A imagem, o `compose.yaml` e o teste dos containers |
 | **Responsável pelo nó** | O sistema do Raspberry Pi, o Docker instalado, o Wi-Fi, a câmera e a entrega dos containers no nó |
 
-#### O código {#guia-docker-para-iniciantes-o-código}
+#### O código {#o-codigo}
 
 O código fica na pasta `src/chicken_yolo`. O programa tem um conjunto de comandos:
 
@@ -569,11 +569,11 @@ Dois modelos estão disponíveis: `poultryvision` (maior, padrão) e `coco` (men
 
 > **Armadilha importante:** o programa tem dois nomes de comando, `chicken-yolo` e `raiar-vision`. **Use sempre `raiar-vision` em Linux.** Veja a Parte 11, Passo 2.
 
-### Parte 11: containerizando o projeto, passo a passo {#guia-docker-para-iniciantes-parte-11-containerizando-o-projeto-passo-a-passo}
+### Parte 11: containerizando o projeto, passo a passo {#parte-11-containerizando-o-projeto-passo-a-passo}
 
 Tudo desta parte foi construído e executado em um notebook (`x86_64`).
 
-#### Passo 1: preparar a pasta {#guia-docker-para-iniciantes-passo-1-preparar-a-pasta}
+#### Passo 1: preparar a pasta {#passo-1-preparar-a-pasta}
 
 ```bash
 git clone URL_DO_REPOSITORIO
@@ -583,7 +583,7 @@ git switch -c feat/containerizacao
 
 Os arquivos de apoio estão em `src/edge/exemplos-docker/02-raiar-vision/`: `Dockerfile`, `.dockerignore`, `compose.yaml` e `backend_falso.py`.
 
-#### Passo 2: as três descobertas que mudam o Dockerfile {#guia-docker-para-iniciantes-passo-2-as-três-descobertas-que-mudam-o-dockerfile}
+#### Passo 2: as três descobertas que mudam o Dockerfile {#passo-2-as-tres-descobertas-que-mudam-o-dockerfile}
 
 Antes de olhar o Dockerfile, conheça os três problemas encontrados. Cada linha dele existe por causa de um deles.
 
@@ -600,7 +600,7 @@ raiar-vision predict ...  →  "valido": 1                (funciona)
 
 **Descoberta 3: o usuário sem privilégios não consegue baixar os pesos.** O `prepare-model` grava em `src/chicken_yolo/models/pretrained`. Se o container roda como usuário comum, não consegue escrever ali. A solução é baixar os pesos **durante o `build`**, como `root`, antes de trocar de usuário. Como bônus, o nó não depende da internet para iniciar.
 
-#### Passo 3: o Dockerfile, linha por linha {#guia-docker-para-iniciantes-passo-3-o-dockerfile-linha-por-linha}
+#### Passo 3: o Dockerfile, linha por linha {#passo-3-o-dockerfile-linha-por-linha}
 
 ```dockerfile
 FROM python:3.12-slim
@@ -642,7 +642,7 @@ CMD ["--help"]
 
 > **Atenção à reprodutibilidade:** o `pip install .` resolve as versões pelas faixas do `pyproject.toml`, **não** pelo `uv.lock`. No teste, o lock fixa `ultralytics 8.4.177` e a imagem instalou `8.4.190`. Funcionou, mas versões podem mudar entre builds. Uma melhoria futura é gerar uma lista de requisitos com `uv export` e filtrar as bibliotecas NVIDIA.
 
-#### Passo 4: construir {#guia-docker-para-iniciantes-passo-4-construir}
+#### Passo 4: construir {#passo-4-construir}
 
 Da raiz do repositório (o contexto precisa enxergar `pyproject.toml` e `src/`):
 
@@ -655,7 +655,7 @@ Para o `.dockerignore` valer, copie o arquivo de `src/edge/exemplos-docker/02-ra
 
 Resultado: uma imagem de cerca de 2,5 GB em `x86_64`, dos quais cerca de 1 GB é o PyTorch para CPU. Esse é o maior risco de armazenamento do nó, e a Parte 13 mostra como reduzir. Confira também que a imagem não carrega CUDA (a tecnologia de placas NVIDIA, inútil no Raspberry Pi): `python -c "import torch; print(torch.version.cuda)"` deve imprimir `None`. Misturar o índice da CPU com o PyPI como índice extra faz o `uv` instalar a versão CUDA, e a imagem passa de 6 GB.
 
-#### Passo 5: rodar a detecção {#guia-docker-para-iniciantes-passo-5-rodar-a-detecção}
+#### Passo 5: rodar a detecção {#passo-5-rodar-a-deteccao}
 
 Crie uma imagem de teste. O código abaixo gera uma imagem cinza com três manchas escuras (não tem aves de verdade, então o resultado esperado é "válido, 0 aves"). Para ver detecções, use uma foto ou um vídeo real que a equipe tenha.
 
@@ -693,7 +693,7 @@ Saída:
 }
 ```
 
-#### Passo 6: entender o que foi gravado {#guia-docker-para-iniciantes-passo-6-entender-o-que-foi-gravado}
+#### Passo 6: entender o que foi gravado {#passo-6-entender-o-que-foi-gravado}
 
 Na pasta `saida/` apareceu:
 
@@ -714,7 +714,7 @@ Cada quadro recebe um dos três estados:
 
 Uma falha não é escondida: ela vira registro. É assim que o RNF10 é cumprido.
 
-#### Passo 7: enviar ao backend (com um backend de mentira) {#guia-docker-para-iniciantes-passo-7-enviar-ao-backend-com-um-backend-de-mentira}
+#### Passo 7: enviar ao backend (com um backend de mentira) {#passo-7-enviar-ao-backend-com-um-backend-de-mentira}
 
 Como ainda não há backend real, uso o `backend_falso.py`, que aceita tudo e confirma os IDs recebidos. O contrato do `sync` é: `POST` com `{"schema_version":1,"analyses":[...]}`, e o servidor responde `{"accepted_analysis_ids":[...]}`. Só os IDs confirmados saem da fila.
 
@@ -752,7 +752,7 @@ E o backend de mentira imprimiu: `[backend] recebi 1 análise(s); token=Bearer s
 
 > **Armadilha de segurança:** o token vai por variável de ambiente, nunca dentro da imagem nem no repositório.
 
-#### Passo 8: o Compose do projeto {#guia-docker-para-iniciantes-passo-8-o-compose-do-projeto}
+#### Passo 8: o Compose do projeto {#passo-8-o-compose-do-projeto}
 
 O arquivo `src/edge/exemplos-docker/02-raiar-vision/compose.yaml` define dois serviços a partir de uma única imagem:
 
@@ -783,7 +783,7 @@ Resposta nos logs: `{"sent":1,"accepted":1,"pending":0}`.
 
 O serviço `vision` está pronto como esqueleto, mas falta o laço de captura ao vivo, que ainda não existe no código. Veja a Parte 12.
 
-#### Passo 9: medir {#guia-docker-para-iniciantes-passo-9-medir}
+#### Passo 9: medir {#passo-9-medir}
 
 Dois comandos que respondem "quanto custa?":
 
@@ -809,9 +809,9 @@ Resultados que obtive, processando um quadro de 640 x 480, em `x86_64`:
 
 > **Atenção:** em `arm64` os números podem ser diferentes e o **tempo por quadro** deve ser medido no Pi. O RNF11 exige que a inferência termine em até 80% do intervalo entre quadros, e isso só se confirma no equipamento.
 
-### Parte 12: indo para o Raspberry Pi {#guia-docker-para-iniciantes-parte-12-indo-para-o-raspberry-pi}
+### Parte 12: indo para o Raspberry Pi {#parte-12-indo-para-o-raspberry-pi}
 
-#### O que o responsável pelo nó entrega {#guia-docker-para-iniciantes-o-que-o-responsável-pelo-nó-entrega}
+#### O que o responsável pelo nó entrega {#o-que-o-responsavel-pelo-no-entrega}
 
 O nó já está pronto: Arch Linux ARM enxuto, Docker 29 e Compose instalados, swap comprimido na RAM (`zram`), Wi-Fi configurado e o usuário `raiar`. Os detalhes estão na documentação do Docusaurus, nas páginas Nó de borda no Raspberry Pi e Containers no nó de borda.
 
@@ -826,12 +826,12 @@ O nó já está pronto: Arch Linux ARM enxuto, Docker 29 e Compose instalados, s
 
 **Orçamento de memória.** O RNF12 exige 20% de RAM livre (cerca de 763 MB). Sobram aproximadamente **2,8 GB** para os containers. Os modelos medidos (309 a 509 MB) cabem com folga, mas a captura ao vivo e o pico de uso ainda precisam ser medidos.
 
-#### O que você precisa pedir ao responsável pelo nó {#guia-docker-para-iniciantes-o-que-você-precisa-pedir-ao-responsável-pelo-nó}
+#### O que você precisa pedir ao responsável pelo nó {#o-que-voce-precisa-pedir-ao-responsavel-pelo-no}
 
 1. O **IP** do Pi na rede e uma **senha ou chave SSH** para o usuário `raiar`. Hoje esse usuário está **sem senha** (conta travada), então o responsável pelo nó precisa defini-la e instalar a sua chave.
 2. Para saber o número do grupo `video` no nó: `getent group video`. No nó, é **983**.
 
-#### Entregar e subir {#guia-docker-para-iniciantes-entregar-e-subir}
+#### Entregar e subir {#entregar-e-subir}
 
 ```bash
 # no notebook: construir para arm64 e enviar
@@ -864,11 +864,11 @@ docker compose logs -f
 
 **Voltar atrás** é subir a versão anterior: `RAIAR_TAG=v0 docker compose up -d`. É por isso que cada versão tem uma *tag* diferente.
 
-#### A câmera {#guia-docker-para-iniciantes-a-câmera}
+#### A câmera {#a-camera}
 
 A fonte principal é o DVR do aviário, lido por RTSP pela rede. Não há dispositivo para passar ao container: a URL fica em `RAIAR_CAMERA_SOURCE` no `.env`, e o Pi precisa alcançar o DVR (`nc -zv IP_DO_DVR 554`). Peça o *substream* em H.264 e use cabo de rede. A câmera USB continua como alternativa (veja abaixo) e se escolhe só por configuração.
 
-##### Alternativa: câmera USB {#guia-docker-para-iniciantes-alternativa-câmera-usb}
+##### Alternativa: câmera USB {#alternativa-camera-usb}
 
 Defina `RAIAR_CAMERA_SOURCE=/dev/video0` e `VIDEO_GID=$(getent group video | cut -d: -f3)` no `.env`, leve também o `compose.usb.yaml` e suba com `docker compose -f compose.yaml -f compose.usb.yaml up -d`. Conecte a câmera e confira no Pi:
 
@@ -885,7 +885,7 @@ docker run --rm --device /dev/video0 --group-add "$(getent group video | cut -d:
 
 > **Armadilha:** dentro de uma imagem Debian, o grupo `video` tem outro número (44) que no sistema do Pi (983). Se você escrever `--group-add video`, o Docker resolve o nome **dentro da imagem** e o container sem privilégios não consegue abrir a câmera. Use sempre o número do grupo do **Pi**.
 
-#### O que ainda falta construir {#guia-docker-para-iniciantes-o-que-ainda-falta-construir}
+#### O que ainda falta construir {#o-que-ainda-falta-construir}
 
 O código atual lê arquivos (imagem, vídeo, pasta). Falta o programa que fica em laço: ler um quadro da câmera a cada intervalo, guardar em `/frames` (memória), chamar a detecção e gravar no SQLite. A forma mais simples de começar é:
 
@@ -895,7 +895,7 @@ O código atual lê arquivos (imagem, vídeo, pasta). Falta o programa que fica 
 
 Quem escreve esse laço é uma decisão do time. O que o nó oferece: câmera, 2,8 GB de RAM, o SQLite e o `sync`.
 
-### Parte 13: reduzir o tamanho da imagem {#guia-docker-para-iniciantes-parte-13-reduzir-o-tamanho-da-imagem}
+### Parte 13: reduzir o tamanho da imagem {#parte-13-reduzir-o-tamanho-da-imagem}
 
 A imagem tem cerca de 2,5 GB. Se o cartão tiver espaço livre suficiente, isso cabe, mas cada versão nova ocupa espaço. A proposta é reduzir em fases, sempre medindo antes de avançar:
 
@@ -907,7 +907,7 @@ A imagem tem cerca de 2,5 GB. Se o cartão tiver espaço livre suficiente, isso 
 
 Outras reduções pequenas: trocar `opencv-python` por `opencv-python-headless` (dispensa `libgl1`, que arrasta componentes gráficos), e usar *multi-stage build* [12].
 
-### Parte 14: solução de problemas {#guia-docker-para-iniciantes-parte-14-solução-de-problemas}
+### Parte 14: solução de problemas {#parte-14-solucao-de-problemas}
 
 Os erros marcados com ✔ foram reproduzidos de verdade.
 
@@ -927,7 +927,7 @@ Os erros marcados com ✔ foram reproduzidos de verdade.
 
 Para investigar qualquer container: `docker logs NOME`, `docker inspect NOME` e `docker exec -it NOME sh`.
 
-### Parte 15: consulta rápida {#guia-docker-para-iniciantes-parte-15-consulta-rápida}
+### Parte 15: consulta rápida {#parte-15-consulta-rapida}
 
 ```bash
 # Imagens
@@ -964,7 +964,7 @@ docker image prune                      # apaga imagens sem uso
 
 > **Cuidado com `docker system prune -a`:** apaga **todas** as imagens sem container ativo, inclusive as de outros projetos seus. Prefira apagar pelo nome.
 
-### Parte 16: boas práticas, em uma página {#guia-docker-para-iniciantes-parte-16-boas-práticas-em-uma-página}
+### Parte 16: boas práticas, em uma página {#parte-16-boas-praticas-em-uma-pagina}
 
 1. **Um processo principal por container.** Mais fácil de reiniciar, medir e depurar.
 2. **Não rode como `root`.** Use `USER` e `--user`.
@@ -977,7 +977,7 @@ docker image prune                      # apaga imagens sem uso
 9. **Logs na saída padrão** (`print`), não em arquivos. O Docker os recolhe e o `daemon.json` do nó limita o tamanho.
 10. **Meça antes de otimizar.** Os números deste guia vieram de medir, e três deles mudaram o Dockerfile.
 
-### Parte 17: teste o que aprendeu {#guia-docker-para-iniciantes-parte-17-teste-o-que-aprendeu}
+### Parte 17: teste o que aprendeu {#parte-17-teste-o-que-aprendeu}
 
 1. Qual a diferença entre imagem e container?
 2. Por que os dados sumiram no exercício sem volume?
@@ -992,7 +992,7 @@ docker image prune                      # apaga imagens sem uso
 
 **Respostas.** (1) A imagem é o pacote imutável; o container é uma execução dela. (2) O arquivo foi gravado dentro do container, que foi apagado; só um volume sobrevive. (3) O volume foi criado por `root`, e o usuário 1000 não tem permissão. (4) O container passou do limite de memória e foi morto. (5) Os processadores têm arquiteturas diferentes (`amd64` e `arm64`). (6) Para o `pip` não baixar a versão com CUDA, cerca de 2,7 GB inúteis no Pi. (7) O nome terminado em `yolo` faz o Ultralytics devolver `None` no `predict`. (8) Para a rede cair sem afetar a captura, e para ter um único build. (9) Nada se perde se a internet cair; tudo é enviado depois, sem duplicar. (10) No container, o nome `video` aponta para outro número que o do Pi.
 
-### Parte 18: o que ainda está em aberto {#guia-docker-para-iniciantes-parte-18-o-que-ainda-está-em-aberto}
+### Parte 18: o que ainda está em aberto {#parte-18-o-que-ainda-esta-em-aberto}
 
 | Ponto | Quem decide | Observação |
 | --- | --- | --- |
@@ -1003,7 +1003,7 @@ docker image prune                      # apaga imagens sem uso
 | Relógio do Pi | Hardware | O Pi não tem relógio próprio; sem rede após um reinício, a hora fica errada. Sugiro um módulo RTC |
 | Corrigir o nome `chicken-yolo` | Quem mantém o código | Hoje só `raiar-vision` funciona em Linux |
 
-### Referências {#guia-docker-para-iniciantes-referências}
+### Referências {#referencias-1}
 
 [1] DOCKER INC. **Get started**. Disponível em: [https://docs.docker.com/get-started/](https://docs.docker.com/get-started/). Acesso em: 27 out. 2026.
 
@@ -1029,15 +1029,15 @@ docker image prune                      # apaga imagens sem uso
 
 [12] DOCKER INC. **Building best practices**. Disponível em: [https://docs.docker.com/build/building/best-practices/](https://docs.docker.com/build/building/best-practices/). Acesso em: 27 out. 2026.
 
-## Exemplos de código dos containers {#exemplos-de-codigo-exemplos-de-código-dos-containers}
+## Exemplos de código dos containers {#exemplos-de-codigo-dos-containers}
 
-Os arquivos abaixo estão em `src/edge/exemplos-docker/`. O primeiro exemplo ensina os conceitos do Docker; o segundo containeriza o detector da Raiar. O [guia](docker.mdx#guia-docker-para-iniciantes-guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar) explica cada linha.
+Os arquivos abaixo estão em `src/edge/exemplos-docker/`. O primeiro exemplo ensina os conceitos do Docker; o segundo containeriza o detector da Raiar. O [guia](docker.mdx#guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar) explica cada linha.
 
-### Exemplo 01: contador {#exemplos-de-codigo-exemplo-01-contador}
+### Exemplo 01: contador {#exemplo-01-contador}
 
 Programa mínimo que conta quantas vezes o container rodou e guarda o número em um volume. Serve para treinar imagem, volume, permissões e Compose.
 
-#### `01-contador/app/contador.py` {#exemplos-de-codigo-01-contadorappcontadorpy}
+#### `01-contador/app/contador.py` {#01-contador-app-contador-py}
 
 ```python
 """Conta quantas vezes o container rodou e guarda o número em /dados."""
@@ -1051,7 +1051,7 @@ arquivo.write_text(str(n))
 print(f"Olá! Esta é a execução número {n}. Sou o usuário {os.getuid()}.")
 ```
 
-#### `01-contador/Dockerfile` {#exemplos-de-codigo-01-contadordockerfile}
+#### `01-contador/Dockerfile` {#01-contador-dockerfile}
 
 ```dockerfile
 FROM python:3.12-slim
@@ -1063,7 +1063,7 @@ USER 1000:1000
 CMD ["python", "contador.py"]
 ```
 
-#### `01-contador/compose.yaml` {#exemplos-de-codigo-01-contadorcomposeyaml}
+#### `01-contador/compose.yaml` {#01-contador-compose-yaml}
 
 ```yaml
 name: contador
@@ -1112,11 +1112,11 @@ volumes:
   dados:
 ```
 
-### Exemplo 02: imagem do nó de borda (`raiar-vision`) {#exemplos-de-codigo-exemplo-02-imagem-do-nó-de-borda-raiar-vision}
+### Exemplo 02: imagem do nó de borda (`raiar-vision`) {#exemplo-02-imagem-do-no-de-borda-raiar-vision}
 
-Containeriza o módulo `chicken_yolo`, descrito em [Detecção de aves com YOLO](../tecnico/yolo.mdx#deteccao-de-aves-detecção-de-aves-com-yolo). A imagem usa PyTorch só para CPU, embute os pesos e roda sem privilégios. O Compose separa a captura e a sincronização em dois serviços.
+Containeriza o módulo `chicken_yolo`, descrito em [Detecção de aves com YOLO](../tecnico/yolo.mdx#deteccao-de-aves-com-yolo). A imagem usa PyTorch só para CPU, embute os pesos e roda sem privilégios. O Compose separa a captura e a sincronização em dois serviços.
 
-#### `02-raiar-vision/Dockerfile` {#exemplos-de-codigo-02-raiar-visiondockerfile}
+#### `02-raiar-vision/Dockerfile` {#02-raiar-vision-dockerfile}
 
 ```dockerfile
 # Imagem do nó de borda Raiar. Construa a partir da RAIZ do repositório:
@@ -1155,7 +1155,7 @@ ENTRYPOINT ["raiar-vision"]
 CMD ["--help"]
 ```
 
-#### `02-raiar-vision/compose.yaml` {#exemplos-de-codigo-02-raiar-visioncomposeyaml}
+#### `02-raiar-vision/compose.yaml` {#02-raiar-vision-compose-yaml}
 
 ```yaml
 # Ponto de partida para o nó de borda. Suba com:  RAIAR_TAG=dev docker compose up -d
@@ -1212,7 +1212,7 @@ services:
     cpus: 0.5
 ```
 
-#### `02-raiar-vision/compose.usb.yaml` {#exemplos-de-codigo-02-raiar-visioncomposeusbyaml}
+#### `02-raiar-vision/compose.usb.yaml` {#02-raiar-vision-compose-usb-yaml}
 
 Alternativa para câmera USB; o padrão é o DVR por RTSP.
 
@@ -1226,7 +1226,7 @@ services:
     group_add: ["${VIDEO_GID:-983}"]
 ```
 
-#### `02-raiar-vision/.dockerignore` {#exemplos-de-codigo-02-raiar-visiondockerignore}
+#### `02-raiar-vision/.dockerignore` {#02-raiar-vision-dockerignore}
 
 ```text
 .git
@@ -1236,7 +1236,7 @@ data
 outputs
 docs
 src/raiarnet
-src/modelos_PIO
+src/pio
 **/*.ipynb
 ```
 

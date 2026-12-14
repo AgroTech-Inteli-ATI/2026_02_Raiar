@@ -4,9 +4,10 @@ const routes = require('../../legacy-routes.json');
 module.exports = function legacyRoutes(context) {
   const additional = [
     ['/guia/solucao', '/'], ['/guia/funcionamento', '/funcionamento'],
-    ['/guia/modelos', '/resultados'], ['/guia/painel', '/painel'],
+    ['/guia/modelos', '/resultados'], ['/guia/painel', '/painel/visao-geral'],
     ['/guia/operacao', '/tecnico/captura-operacao'],
     ['/category/sprint-1', '/apoio/historico'], ['/category/sprint-4', '/apoio/historico'],
+    ['/category/sprint-5', '/apoio/historico'],
   ].map(([from, to]) => ({from, to, hashes: {}}));
   return {
     name: 'raiar-legacy-routes',
