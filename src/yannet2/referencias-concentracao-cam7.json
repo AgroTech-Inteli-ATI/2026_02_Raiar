@@ -1,0 +1,723 @@
+{
+  "estado": "referencias_de_calibracao; nao_e_teste_independente",
+  "resposta_usuario": {
+    "A": "grupo superior direito e logo abaixo da escada, ambos médios",
+    "B": "sem marcação",
+    "C": "concentração média",
+    "alto": "usar o grupo central sintético como referência exploratória"
+  },
+  "casos": [
+    {
+      "id": "A",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-120s/entrada.png",
+      "sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "caixa_xyxy": [
+        160,
+        405,
+        745,
+        810
+      ],
+      "tipo": "real",
+      "esperado": "dois_focos_medios",
+      "regioes_aproximadas": [
+        [
+          590,
+          405,
+          745,
+          575
+        ],
+        [
+          185,
+          550,
+          475,
+          790
+        ]
+      ],
+      "nota": "As caixas internas são interpretação aproximada da descrição textual, não contornos anotados."
+    },
+    {
+      "id": "B",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-120s/entrada.png",
+      "sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "caixa_xyxy": [
+        815,
+        480,
+        1210,
+        810
+      ],
+      "tipo": "real",
+      "esperado": "sem_marcacao"
+    },
+    {
+      "id": "C",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-120s/entrada.png",
+      "sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "caixa_xyxy": [
+        1255,
+        565,
+        1490,
+        815
+      ],
+      "tipo": "real",
+      "esperado": "um_foco_medio"
+    },
+    {
+      "id": "sintetico-alto",
+      "arquivo": "outputs/sinteticos-cam7/amontoamento-sintetico-02-v3.png",
+      "sha256": "027a7e9187a3f226a3193c36618820e85890029e3f0e720606a400fc3952b546",
+      "caixa_xyxy": [
+        800,
+        480,
+        1200,
+        740
+      ],
+      "tipo": "sintetico",
+      "esperado": "um_foco_alto",
+      "nota": "Referência exploratória autorizada; não valida amontoamento real."
+    },
+    {
+      "id": "C-840s",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-840s/entrada.png",
+      "sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+      "caixa_xyxy": [
+        1255,
+        565,
+        1490,
+        815
+      ],
+      "tipo": "real",
+      "esperado": "um_foco_medio",
+      "nota": "Classe média e limites do foco 4 confirmados pelo usuário na revisão de 840s. A caixa de inspeção original foi preservada.",
+      "caixa_grupo_aprovada_xyxy": [
+        1294,
+        652,
+        1469,
+        817
+      ],
+      "localizacao_aprovada": true
+    },
+    {
+      "id": "D-caixa-3-120s",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-120s/entrada.png",
+      "sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "caixa_xyxy": [
+        1758,
+        579,
+        1909,
+        800
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Classe média e caixa automática 3 aprovadas pelo usuário na prévia de 120s; referência derivada da saída revisada, sem validação independente."
+    },
+    {
+      "id": "420s-foco-1",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-420s/entrada.png",
+      "sha256": "4a9c63fa6482ad49f52b3f7acd3ce024fe389bb1060ac19fe21be5122b22ebc0",
+      "caixa_xyxy": [
+        208,
+        598,
+        519,
+        817
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Grupo médio e caixa automática aprovados visualmente em 420s, mantendo parâmetros; não é medição independente de precisão ou recall."
+    },
+    {
+      "id": "420s-foco-2",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-420s/entrada.png",
+      "sha256": "4a9c63fa6482ad49f52b3f7acd3ce024fe389bb1060ac19fe21be5122b22ebc0",
+      "caixa_xyxy": [
+        1300,
+        625,
+        1478,
+        817
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Grupo médio e caixa automática aprovados visualmente em 420s, mantendo parâmetros; não é medição independente de precisão ou recall."
+    },
+    {
+      "id": "840s-foco-1",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-840s/entrada.png",
+      "sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+      "caixa_xyxy": [
+        871,
+        460,
+        1059,
+        666
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Classe e caixa automática aprovadas visualmente em 840s; referência derivada da saída revisada, sem validação independente."
+    },
+    {
+      "id": "840s-foco-2",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-840s/entrada.png",
+      "sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+      "caixa_xyxy": [
+        624,
+        476,
+        723,
+        600
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Classe e caixa automática aprovadas visualmente em 840s; referência derivada da saída revisada, sem validação independente."
+    },
+    {
+      "id": "840s-foco-3",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-840s/entrada.png",
+      "sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+      "caixa_xyxy": [
+        210,
+        615,
+        436,
+        817
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Classe e caixa automática aprovadas visualmente em 840s; referência derivada da saída revisada, sem validação independente."
+    },
+    {
+      "id": "840s-foco-4",
+      "arquivo": "outputs/consolidacao-localizacao-cam7/real-840s/entrada.png",
+      "sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+      "caixa_xyxy": [
+        1294,
+        652,
+        1469,
+        817
+      ],
+      "tipo": "real",
+      "esperado": "concentracao_media",
+      "localizacao_aprovada": true,
+      "nota": "Classe e caixa automática aprovadas visualmente em 840s; referência derivada da saída revisada, sem validação independente."
+    }
+  ],
+  "revisao_nucleos_temporais_v1": {
+    "estado": "reprovado_por_localizacao_e_classificacao",
+    "arquivo_revisado": "outputs/nucleos-temporais-cam7/real-120s/focos.jpg",
+    "caixas": [
+      {
+        "id": 1,
+        "avaliacao": "parcial",
+        "correcao_usuario": "muito grande e um pouco fora de centro"
+      },
+      {
+        "id": 2,
+        "avaliacao": "incorreta",
+        "correcao_usuario": "um pouco mais para a esquerda e para baixo"
+      },
+      {
+        "id": 4,
+        "avaliacao": "parcial",
+        "correcao_usuario": "muito fechada; ampliar para abranger todo o grupo"
+      },
+      {
+        "id": 3,
+        "avaliacao": "nao_revisada"
+      }
+    ],
+    "comparacao_usuario": "o uso do modelo na sprint 4 estava melhor",
+    "nota": "Não converter descrições de deslocamento em caixas exatas ou contornos anotados."
+  },
+  "revisao_delimitacao_espacial_v3": {
+    "estado": "caixas_1_e_4_automaticas_aprovadas; referencia_manual_caixa_2_aprovada; ajuste_automatico_pendente",
+    "resposta_usuario": "falei a caixa errada, seria a 2, mas o que falta é ajustar o tamanho, deixando menor, e a posição dela, deixando mais para a direita e um pouco para baixo",
+    "escopo": "Resposta à revisão das caixas 1, 2 e 4; não aprova a caixa 3 nem outros instantes ou classes.",
+    "arquivo_revisado": "outputs/delimitacao-espacial-v3-cam7/real-120s/focos.jpg",
+    "previa_sha256": "48619b4004783653cc36a8f353bd318092e8b876a12f8090fbc9c81fc62df46c",
+    "resultado_sha256": "c34eb9c75fe4384e6a591ba3f109f05144e25c7b4d68e22ea95d32d0549b1fe2",
+    "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+    "versao_configuracao": "delimitacao-espacial-v3",
+    "caixas": [
+      {
+        "id": 1,
+        "caixa_xyxy": [
+          576,
+          338,
+          739,
+          547
+        ],
+        "avaliacao": "aprovada_nesta_previa"
+      },
+      {
+        "id": 2,
+        "caixa_xyxy": [
+          174,
+          461,
+          348,
+          735
+        ],
+        "avaliacao": "ajuste_pendente",
+        "correcao_usuario": "menor, mais à direita e um pouco para baixo"
+      },
+      {
+        "id": 3,
+        "caixa_xyxy": [
+          1758,
+          579,
+          1909,
+          800
+        ],
+        "avaliacao": "nao_revisada"
+      },
+      {
+        "id": 4,
+        "caixa_xyxy": [
+          1295,
+          605,
+          1478,
+          817
+        ],
+        "avaliacao": "aprovada_nesta_previa"
+      }
+    ],
+    "validacao_independente": false,
+    "resposta_anterior_retificada": "somente a caixa 1",
+    "nota_retificacao": "A resposta anterior não aprova a caixa 2. Caixas 1 e 4 estão aprovadas na prévia de 120s; caixa 3 não revisada.",
+    "proposta_manual_caixa_2": {
+      "tipo": "referencia_manual_proposta; nao_e_saida_do_detector",
+      "estado": "referencia_manual_aprovada_pelo_usuario",
+      "id_caixa": 2,
+      "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+      "caixa_automatica_xyxy": [
+        174,
+        461,
+        348,
+        735
+      ],
+      "caixa_proposta_xyxy": [
+        230,
+        570,
+        350,
+        720
+      ],
+      "nota": "Recorte proposto pelo assistente e aprovado visualmente pelo usuário; é referência de calibração no quadro 120s, não saída automática ou teste independente.",
+      "previa": "outputs/revisao-caixa-2-cam7/referencia-proposta.jpg",
+      "centro_antes_xy": [
+        261.0,
+        598.0
+      ],
+      "centro_proposto_xy": [
+        290.0,
+        645.0
+      ],
+      "caixas_preservadas": {
+        "1": [
+          576,
+          338,
+          739,
+          547
+        ],
+        "3": [
+          1758,
+          579,
+          1909,
+          800
+        ],
+        "4": [
+          1295,
+          605,
+          1478,
+          817
+        ]
+      },
+      "confirmacao_usuario": "Sim, esse é o recorte"
+    }
+  },
+  "refinamento_atividade_v1": {
+    "estado": "saida_automatica_aprovada_pelo_usuario_em_120s; sem_validacao_independente",
+    "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+    "config_sha256": "cf66ec081d8bb78f277558f3c1b9218744cae48d410a077ae486d649ca6152f6",
+    "referencias_sha256_usadas": "3ada729b7ec654231ebbefb128b41589e980918bcd620d14d7203b4f75322780",
+    "resultado_sha256": "7f6887e156b103d5f8457e7b56c53cc1eb5cc18347568e0524b26ded27a0b1cb",
+    "arquivo_resultado": "outputs/refinamento-atividade-v1-cam7/real-120s/focos.json",
+    "arquivo_previa": "outputs/refinamento-atividade-v1-cam7/real-120s/focos.jpg",
+    "caixa_2_automatica_xyxy": [
+      228,
+      576,
+      349,
+      727
+    ],
+    "iou_caixa_2": 0.8955317481055657,
+    "iou_anterior_caixa_2": 0.3689344672336168,
+    "caixas_1_e_4_preservadas": true,
+    "regiao_B_sem_marcacao": true,
+    "testes_tecnicos": 38,
+    "validacao_independente": false,
+    "criterio": "Refinamento de propostas verticais alongadas por atividade média, com dimensões relativas à perspectiva calibradas no recorte aprovado.",
+    "limites": "O centro refinado depende do movimento. O ensaio não valida grupos parados nem a classe alto.",
+    "confirmacao_usuario": "Sim, está adequada",
+    "escopo_aprovacao": "Delimitação automática da caixa 2 na prévia de 120s, comparada à referência manual aprovada; não valida outros quadros ou a classificação de níveis.",
+    "item_checklist": "ajuste_automatico_da_caixa_2_concluido_na_imagem_de_calibracao"
+  },
+  "revisao_caixa_3_120s": {
+    "estado": "classe_media_e_limites_da_caixa_aprovados_em_120s",
+    "fonte_resultado": "outputs/refinamento-atividade-v1-cam7/real-120s/focos.json",
+    "resultado_sha256": "7f6887e156b103d5f8457e7b56c53cc1eb5cc18347568e0524b26ded27a0b1cb",
+    "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95",
+    "id_foco": 3,
+    "caixa_xyxy": [
+      1758,
+      579,
+      1909,
+      800
+    ],
+    "recorte_contexto_xyxy": [
+      1600,
+      450,
+      1920,
+      840
+    ],
+    "nivel_emitido_pelo_experimento": "medio_provisorio",
+    "rotulo_humano": "medio",
+    "localizacao_aprovada": true,
+    "nota": "Classe e limites aprovados visualmente para a saída mostrada em 120s; não é validação independente.",
+    "validacao_independente": false,
+    "resposta_usuario": "média",
+    "resposta_limites": "Sim, estão adequados"
+  },
+  "revisao_420s": {
+    "estado": "focos_1_e_2_medios_com_caixas_aprovadas_em_420s",
+    "fonte_resultado": "outputs/refinamento-atividade-v1-cam7/real-420s/focos.json",
+    "resultado_sha256": "f1bc1845533aa9a55ed0ff3282c0d6b55f0e3d0c81ce85bc4dcac55e813ef752",
+    "foto_sha256": "4a9c63fa6482ad49f52b3f7acd3ce024fe389bb1060ac19fe21be5122b22ebc0",
+    "config_sha256": "cf66ec081d8bb78f277558f3c1b9218744cae48d410a077ae486d649ca6152f6",
+    "regioes": [
+      {
+        "id_foco_local": 1,
+        "caixa_xyxy": [
+          208,
+          598,
+          519,
+          817
+        ],
+        "recorte_contexto_xyxy": [
+          120,
+          510,
+          620,
+          840
+        ],
+        "rotulo_humano": "medio",
+        "localizacao_aprovada": true
+      },
+      {
+        "id_foco_local": 2,
+        "caixa_xyxy": [
+          1300,
+          625,
+          1478,
+          817
+        ],
+        "recorte_contexto_xyxy": [
+          1200,
+          520,
+          1590,
+          840
+        ],
+        "rotulo_humano": "medio",
+        "localizacao_aprovada": true
+      }
+    ],
+    "numeracao": "IDs locais ao quadro de 420s; não são identidades persistentes do vídeo.",
+    "validacao_independente": false,
+    "nota": "Verificação visual adicional com parâmetros fixos; esses instantes já foram inspecionados durante o desenvolvimento.",
+    "resposta_usuario": "1: médio, caixa adequada, 2: médio, caixa adequada"
+  },
+  "revisao_840s": {
+    "estado": "quatro_focos_medios_com_caixas_aprovadas_em_840s",
+    "fonte_resultado": "outputs/refinamento-atividade-v1-cam7/real-840s/focos.json",
+    "resultado_sha256": "31b135072c079a093b3a9cf0eb139f2fea6298184db2ff1e3f1efb53f92c335f",
+    "foto_sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd",
+    "config_sha256": "cf66ec081d8bb78f277558f3c1b9218744cae48d410a077ae486d649ca6152f6",
+    "regioes": [
+      {
+        "id_foco_local": 1,
+        "caixa_xyxy": [
+          871,
+          460,
+          1059,
+          666
+        ],
+        "recorte_contexto_xyxy": [
+          780,
+          370,
+          1160,
+          750
+        ],
+        "rotulo_humano": "medio",
+        "origem_rotulo": "Revisão humana dos quatro focos mostrados em 840s.",
+        "localizacao_aprovada": true
+      },
+      {
+        "id_foco_local": 2,
+        "caixa_xyxy": [
+          624,
+          476,
+          723,
+          600
+        ],
+        "recorte_contexto_xyxy": [
+          520,
+          350,
+          780,
+          700
+        ],
+        "rotulo_humano": "medio",
+        "origem_rotulo": "Revisão humana dos quatro focos mostrados em 840s.",
+        "localizacao_aprovada": true
+      },
+      {
+        "id_foco_local": 3,
+        "caixa_xyxy": [
+          210,
+          615,
+          436,
+          817
+        ],
+        "recorte_contexto_xyxy": [
+          120,
+          520,
+          550,
+          840
+        ],
+        "rotulo_humano": "medio",
+        "origem_rotulo": "Revisão humana dos quatro focos mostrados em 840s.",
+        "localizacao_aprovada": true
+      },
+      {
+        "id_foco_local": 4,
+        "caixa_xyxy": [
+          1294,
+          652,
+          1469,
+          817
+        ],
+        "recorte_contexto_xyxy": [
+          1200,
+          540,
+          1550,
+          840
+        ],
+        "rotulo_humano": "medio",
+        "origem_rotulo": "Revisão humana dos quatro focos mostrados em 840s.",
+        "localizacao_aprovada": true
+      }
+    ],
+    "numeracao": "IDs locais ao quadro de 840s; não indicam identidade persistente no vídeo.",
+    "validacao_independente": false,
+    "nota": "Verificação adicional das saídas já produzidas com parâmetros fixos; esses instantes já foram inspecionados no desenvolvimento.",
+    "resposta_usuario": "todos os itens são médios e estão adequados",
+    "escopo_aprovacao": "Classe média e limites das quatro propostas apresentadas. Não avalia concentrações que o algoritmo possa ter omitido."
+  },
+  "resumo_revisao_visual_atividade_v1": {
+    "estado": "revisao_qualitativa_das_10_propostas_concluida",
+    "total_propostas_revisadas": 10,
+    "quadros": [
+      {
+        "segundo": 120,
+        "focos_aprovados": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "classe_revisada": "medio",
+        "arquivo_resultado": "outputs/refinamento-atividade-v1-cam7/real-120s/focos.json",
+        "resultado_sha256": "7f6887e156b103d5f8457e7b56c53cc1eb5cc18347568e0524b26ded27a0b1cb",
+        "foto_sha256": "09d3e21c321216977c31ed5c49ef411c7a31be0d2518bc74c5f3796379619a95"
+      },
+      {
+        "segundo": 420,
+        "focos_aprovados": [
+          1,
+          2
+        ],
+        "classe_revisada": "medio",
+        "arquivo_resultado": "outputs/refinamento-atividade-v1-cam7/real-420s/focos.json",
+        "resultado_sha256": "f1bc1845533aa9a55ed0ff3282c0d6b55f0e3d0c81ce85bc4dcac55e813ef752",
+        "foto_sha256": "4a9c63fa6482ad49f52b3f7acd3ce024fe389bb1060ac19fe21be5122b22ebc0"
+      },
+      {
+        "segundo": 840,
+        "focos_aprovados": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "classe_revisada": "medio",
+        "arquivo_resultado": "outputs/refinamento-atividade-v1-cam7/real-840s/focos.json",
+        "resultado_sha256": "31b135072c079a093b3a9cf0eb139f2fea6298184db2ff1e3f1efb53f92c335f",
+        "foto_sha256": "a4841b20916afae9ce1b845d1323d40902c9890c85dd638842a1f6c439c3cabd"
+      }
+    ],
+    "validacao_independente": false,
+    "escopo": "Aprovação dos focos apresentados e de seus limites; não mede falsos negativos, precisão, recall ou acerto da regra de classes.",
+    "regra_alto_validada": false,
+    "proximo_item": "Calibrar a distinção entre médio e alto, usando o sintético apenas como referência exploratória."
+  },
+  "calibracao_niveis_v1": {
+    "estado": "alto_nao_calibrado_registrado; avaliacao_temporal_inicial_concluida",
+    "arquivo_auditoria": "outputs/calibracao-medio-alto-cam7/calibracao.json",
+    "auditoria_sha256": "3b62304838c30be3a8bb5fa05c49de258a9a16caec4fdf3a79c51da545813468",
+    "medios_reais": 10,
+    "altos_sinteticos": 1,
+    "indicadores_testados": 7,
+    "separacao_estavel_por_indicador": {
+      "ocupacao_local_mediana": false,
+      "cobertura_retangulo": false,
+      "preenchimento_convexo": false,
+      "compacidade_contorno": false,
+      "fracao_buracos": false,
+      "fracao_cor_quente": false,
+      "densidade_bordas": false
+    },
+    "consultas_auxiliares_sam3": {
+      "arquivo": "outputs/calibracao-niveis-piso-cam7/resultados.json",
+      "protocolo": "Seis recortes numa montagem sem rótulos visíveis, pesos locais sem treinamento.",
+      "prompts": [
+        "bare ground",
+        "floor",
+        "chicks"
+      ],
+      "conclusao": "Consultas de piso não fornecem um sinal consistente de menos chão visível na referência alta; não adotadas."
+    },
+    "classificador_alto_alterado": false,
+    "caixas_aprovadas_preservadas": true,
+    "testes_tecnicos": 44,
+    "validacao_independente": false,
+    "evidencia_contraria": "Um foco real médio tem ocupação local mediana de aproximadamente 0.958; a referência sintética alta tem aproximadamente 0.653.",
+    "limites": [
+      "A auditoria rejeita os indicadores e limiares examinados; não prova que toda combinação de características seja impossível.",
+      "Somente uma referência alta sintética está autorizada; não há amostras reais altas revisadas.",
+      "A classe alto continua não calibrada. A localização revisada e a saída média provisória foram preservadas."
+    ],
+    "decisao_usuario": "Registrar alto como não calibrado e avaliar o vídeo",
+    "proximo_item": "Avaliação de consistência temporal por amostragem, com parâmetros fixos e sem métricas de acurácia."
+  },
+  "avaliacao_temporal_v1": {
+    "estado": "avaliacao_inicial_por_amostragem_concluida; instabilidade_observada",
+    "alto": "nao_calibrado",
+    "video_sha256": "aa694db3ccfbb56041f34a21304c438f433b041efee1155ab31be8ed84ea515b",
+    "config_sha256": "cf66ec081d8bb78f277558f3c1b9218744cae48d410a077ae486d649ca6152f6",
+    "amostras": 15,
+    "passo_alvo_s": 2,
+    "duracao_janela_s": 8,
+    "janelas": [
+      {
+        "centro_s": 120,
+        "contagens_focos_sinalizados": [
+          2,
+          2,
+          4,
+          3,
+          3
+        ],
+        "sinais_revisao_geometrica": 3,
+        "alternancias_refinamento": 2
+      },
+      {
+        "centro_s": 420,
+        "contagens_focos_sinalizados": [
+          0,
+          2,
+          2,
+          0,
+          0
+        ],
+        "sinais_revisao_geometrica": 0,
+        "alternancias_refinamento": 0
+      },
+      {
+        "centro_s": 840,
+        "contagens_focos_sinalizados": [
+          3,
+          5,
+          4,
+          2,
+          0
+        ],
+        "sinais_revisao_geometrica": 1,
+        "alternancias_refinamento": 0
+      }
+    ],
+    "amostras_sem_marcacao": [
+      416.0,
+      422.0,
+      424.0,
+      844.0
+    ],
+    "diagnostico_zeros": [
+      {
+        "alvo_s": 416.0,
+        "candidatos_espaciais": 7,
+        "maior_nucleo_espacial_px": 7572,
+        "minimo_nucleo_espacial_px": 4262.400000000001,
+        "candidatos_sem_confirmacao_temporal": 7
+      },
+      {
+        "alvo_s": 422.0,
+        "candidatos_espaciais": 0,
+        "maior_nucleo_espacial_px": 1111,
+        "minimo_nucleo_espacial_px": 4262.400000000001,
+        "candidatos_sem_confirmacao_temporal": 0
+      },
+      {
+        "alvo_s": 424.0,
+        "candidatos_espaciais": 0,
+        "maior_nucleo_espacial_px": 509,
+        "minimo_nucleo_espacial_px": 4262.400000000001,
+        "candidatos_sem_confirmacao_temporal": 0
+      },
+      {
+        "alvo_s": 844.0,
+        "candidatos_espaciais": 0,
+        "maior_nucleo_espacial_px": 2848,
+        "minimo_nucleo_espacial_px": 4262.400000000001,
+        "candidatos_sem_confirmacao_temporal": 0
+      }
+    ],
+    "qa_ancoras": [
+      {
+        "segundo": 120,
+        "regioes_identicas_as_aprovadas": true,
+        "contexto_temporal_identico": true
+      },
+      {
+        "segundo": 420,
+        "regioes_identicas_as_aprovadas": true,
+        "contexto_temporal_identico": true
+      },
+      {
+        "segundo": 840,
+        "regioes_identicas_as_aprovadas": true,
+        "contexto_temporal_identico": true
+      }
+    ],
+    "cache_120s_reproduzido_por_nova_inferencia": true,
+    "testes_tecnicos": 51,
+    "validacao_independente": false,
+    "escopo": "15 amostras em três janelas de oito segundos. O restante da gravação foi inspecionado apenas em oito imagens panorâmicas sem inferência.",
+    "interpretacao": "A saída apresentou oscilações. Os sinais indicam revisão de estabilidade, sem quantificar falsos positivos, falsos negativos, precisão ou recall.",
+    "arquivos": {
+      "relatorio": "outputs/avaliacao-temporal-cam7/avaliacao-temporal.json",
+      "diagnostico": "outputs/avaliacao-temporal-cam7/diagnostico-filtro-temporal.json",
+      "previas": [
+        "outputs/avaliacao-temporal-cam7/janela-120s.gif",
+        "outputs/avaliacao-temporal-cam7/janela-420s.gif",
+        "outputs/avaliacao-temporal-cam7/janela-840s.gif"
+      ]
+    },
+    "proximo_ajuste_recomendado": "Revisar a sensibilidade à fragmentação dos núcleos e a confirmação por atividade; depois comparar uma regra de persistência temporal com esta linha de base."
+  }
+}

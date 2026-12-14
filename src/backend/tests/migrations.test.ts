@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { migrate, transactionBody } from '../src/migrate.js';
+import { migrate, migrationFiles, transactionBody } from '../src/migrate.js';
 import { testDatabase } from './helpers.js';
 import { loadConfig } from '../src/config.js';
 import { analysis } from './helpers.js';
@@ -10,7 +10,7 @@ test('migra uma base nova, preserva dados na repeticao e verifica checksums', as
   const db = testDatabase();
   try {
     const applied = await migrate(db);
-    assert.equal(applied.length, 6);
+    assert.equal(applied.length, migrationFiles.length + 1);
     await db.query(`INSERT INTO public.raspberry (name, hostname, active) VALUES ('RPi', 'teste', false)`);
     assert.deepEqual(await migrate(db), []);
     assert.equal((await db.query('SELECT active FROM public.raspberry')).rows[0].active, false);
@@ -29,7 +29,7 @@ test('adota a integracao existente sem recriar tabelas ou apagar analises', asyn
     await db.query(transactionBody(await readFile(new URL('migrations/002_analises.sql', root), 'utf8')));
     const applied = await migrate(db);
     assert.ok(applied.includes('002_analises.sql (existente)'));
-    assert.equal(applied.length, 5);
+    assert.equal(applied.length, migrationFiles.length);
   } finally { await db.close(); }
 });
 
@@ -113,4 +113,33 @@ test('RPC administrativo nao herda EXECUTE publico dos default privileges do Sup
       has_function_privilege('service_role', 'public.assign_aviary_lot(integer,integer,timestamptz)', 'EXECUTE') AS service`);
     assert.deepEqual(rows[0], { anon: false, authenticated: false, service: true });
   } finally { await db.close(); }
+});
+
+test('hash de credencial do Raspberry não fica acessível aos papéis públicos', async () => {
+  const db=testDatabase();
+  try {
+    await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA backend_internal;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA backend_internal GRANT ALL ON TABLES TO anon, authenticated;`);
+    await migrate(db);
+    const {rows}=await db.query(`SELECT
+      has_table_privilege('anon','backend_internal.raspberry_registration_token','SELECT') AS anon,
+      has_table_privilege('authenticated','backend_internal.raspberry_registration_token','SELECT') AS authenticated`);
+    assert.deepEqual(rows[0],{anon:false,authenticated:false});
+  } finally {await db.close();}
+});
+
+test('histórico de atividade é restrito e a função de registro usa privilégios controlados', async () => {
+  const db=testDatabase();
+  try {
+    await db.query(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE SCHEMA backend_internal;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA backend_internal GRANT ALL ON TABLES TO anon, authenticated;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA backend_internal GRANT EXECUTE ON FUNCTIONS TO anon, authenticated;`);
+    await migrate(db);
+    const {rows}=await db.query(`SELECT
+      has_table_privilege('anon','backend_internal.camera_activation_period','SELECT') AS anon_select,
+      has_table_privilege('authenticated','backend_internal.camera_activation_period','SELECT') AS authenticated_select,
+      has_table_privilege('service_role','backend_internal.camera_activation_period','SELECT') AS service_select,
+      has_function_privilege('anon','backend_internal.record_camera_activation()','EXECUTE') AS anon_exec`);
+    assert.deepEqual(rows[0],{anon_select:false,authenticated_select:false,service_select:true,anon_exec:false});
+  } finally {await db.close();}
 });

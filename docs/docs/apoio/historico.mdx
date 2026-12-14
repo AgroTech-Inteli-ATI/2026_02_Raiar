@@ -1,0 +1,64 @@
+---
+title: "Histórico por sprint"
+description: "Índice das entregas por sprint, com links para os conteúdos consolidados."
+---
+
+# Histórico por sprint
+
+As entregas continuam listadas por sprint neste índice. Os links abrem as seções dos documentos consolidados. Para conhecer a solução, comece pelo [percurso principal](../index.mdx).
+
+Esta documentação reúne as definições e os artefatos do projeto desenvolvido pela AgroTech Inteli com a Raiar Orgânicos: o monitoramento da distribuição de aves visíveis nos níveis do Jump Start durante a recria.
+
+### Sprint 1 {#sprint-1}
+
+| Página | Conteúdo |
+| --- | --- |
+| [Proposta de solução](../index.mdx#proposta-de-solucao) | Problema, escopo do MVP, funcionalidades, hipóteses e critérios de validação. |
+| [Canvas de Proposta de Valor](canvas.mdx) | Perfil do cliente, mapa de valor e ajuste entre a necessidade da Raiar e a solução. |
+| [Personas](perfis.mdx#personas-acompanhamento-da-recria) | Perfis hipotéticos de quem acompanha a recria e suas histórias de usuário. |
+| [Requisitos](../tecnico/requisitos.mdx#requisitos-funcionais-e-nao-funcionais) | Requisitos funcionais e não funcionais, com critérios de aceitação e verificação. |
+| [Dicionário de dados e coleta inicial](../tecnico/dados.mdx#dicionario-de-dados-e-coleta-inicial) | Dados necessários, campos, regras de qualidade, amostragem e perguntas para a visita. |
+| [Pesquisa comparativa Brasil–Europa](bem-estar.mdx#bem-estar-e-monitoramento-de-poedeiras-nas-semanas-1-a-15) | Práticas e parâmetros de bem-estar nas semanas 1 a 15 e conexão com a solução. |
+| [Glossário em linguagem simples](glossario.mdx#glossario-em-linguagem-simples) | Explicação dos termos usados nas páginas, incluindo aviário e Jump Start. |
+| [Piloto com o vídeo da Raiar](../tecnico/yolo.mdx#piloto-com-o-video-da-raiar) | Extração de quadros e comparação da detecção automática por recortes. |
+
+### Sprint 2 {#sprint-2}
+
+| Página | Conteúdo |
+| --- | --- |
+| [Visão geral da Sprint 2](../resultados.mdx#modelos-de-deteccao-e-contagem-de-aves) | Os três modelos desenvolvidos e a documentação de cada um. |
+| [Modelo de visão computacional](../resultados.mdx#modelo-de-visao-computacional-construido-do-zero) | Visão geral do processo ponta a ponta do modelo construído do zero. |
+| [Níveis e regra de contagem](../funcionamento.mdx#niveis-do-jump-start-e-regra-de-contagem) | Divisória verde fixa, região azul móvel e medição direta de N0, N1 e N2. |
+| [Dados e anotação](../tecnico/raiarnet.mdx#dados-anotacao-e-particao-do-conjunto) | Vídeos, anotação assistida, caixas de referência e partição temporal. |
+| [Tratamento de imagens](../tecnico/raiarnet.mdx#tratamento-de-imagens-do-aviario) | Hipóteses ópticas, técnicas de realce e máscaras por nível. |
+| [Modelo do zero](../tecnico/raiarnet.mdx#modelo-de-identificacao-construido-do-zero) | Arquitetura da RaiarNet em PyTorch, perdas e treino. |
+| [Contagem e resultados](../tecnico/raiarnet.mdx#contagem-de-aves-por-nivel-e-resultados-do-modelo) | Contagem por nível, filtro de Kalman, resultados no teste e próximos passos. |
+| [Detecção de aves com YOLO](../tecnico/yolo.mdx#deteccao-de-aves-com-yolo) | Uso do detector, dados próprios, treinamento, avaliação e integração. |
+| [Detecção e contagem de galinhas](../tecnico/pio.mdx#deteccao-e-contagem-de-galinhas-em-imagens) | PIOFlow e YOLOPIO, base PIO e resultados na validação. |
+| [Arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-de-medicao-por-nivel) | Câmeras, acesso às imagens, modelos, zonas por nível e integração proposta. |
+
+### Sprint 3 {#sprint-3}
+
+| Página | Conteúdo |
+| --- | --- |
+| [Visão geral da Sprint 3](../tecnico/captura-operacao.mdx#no-de-borda-e-containers) | Nó de borda e material para containerizar os modelos. |
+| [Nó de borda no Raspberry Pi](../tecnico/dispositivo.mdx#provisionamento-do-no-de-borda-com-arch-linux-arm-no-raspberry-pi-4) | Arch Linux ARM `aarch64` ultra-leve no cartão SD, otimização de RAM, Docker e captura de câmera. |
+| [Containers no nó de borda](../tecnico/servicos.mdx#integracao-dos-containers-de-visao-computacional-no-no-de-borda) | Arquitetura, orçamento de recursos, entrega e validação dos containers dos modelos no Raspberry Pi. |
+| [Integração com o banco](../tecnico/backend.mdx#integracao-do-no-de-borda-com-o-banco-de-dados) | Contrato do envio, extensão do esquema, captura simulada e função de ingestão no Supabase. |
+| [DVR simulado e teste real](../tecnico/captura-operacao.mdx#dvr-simulado-e-teste-na-pratica) | Explicação didática da simulação do DVR e roteiro para testar com as câmeras reais. |
+| [Falhas e produção](../tecnico/captura-operacao.mdx#falhas-e-do-teste-para-a-producao) | Mapa de falhas com mensagens e correções e lista do que trocar do teste para a produção. |
+| [Exemplo de containers](docker.mdx#exemplo-de-containers-para-o-no-de-borda) | Guia de Docker, exercícios e exemplos executáveis para containerizar os modelos. |
+| [Banco de dados: primeira versão](../tecnico/backend.mdx#banco-de-dados-primeira-versao) | Esquema SQL inicial, relacionamentos, campos e limites das tabelas. |
+
+### Sprint 4 {#sprint-4}
+
+| Página | Conteúdo |
+| --- | --- |
+| [YanNet para identificação de amontoamentos](../tecnico/yannet.mdx) | Faixas da CAM 7, localização de grupos por ocupação visual e resultados do primeiro ensaio. |
+| [Visão geral do dashboard e distribuição](../painel/visao-geral.mdx) | Frontend próprio em `src/frontend`, aba de alertas, contrato esperado e proposta para o mapa do aviário. |
+| [Backend e integração com o banco](../tecnico/backend.mdx#backend-e-integracao-com-o-banco-de-dados) | Estrutura, dados, rotas, histórico de ocupação e execução do backend. |
+| [Alertas e dados esperados](../painel/integracao-com-backend.mdx) | Campos disponíveis, integração e contrato proposto para os alertas. |
+| [Proposta para o mapa de distribuição](../painel/mapa-do-aviario.mdx) | Cálculo provisório por câmera e decisões pendentes para o mapa. |
+| [Pós-processamento do YOLOPIO](../tecnico/pio.mdx#pos-processamento-do-yolopio-para-contagem-por-nivel) | Ajustes de contagem por nível, resultados e limites dos testes. |
+
+O frontend é independente do site de documentação. Para executá-lo localmente, rode `cd src/frontend`, `npm install` e `npm run dev`; o Vite informa o endereço local (normalmente `http://localhost:5173/`).

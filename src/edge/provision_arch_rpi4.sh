@@ -17,7 +17,7 @@
 #   TARBALL               Caminho de um tarball já baixado (pula o download).
 #   MIRROR                Origem do tarball (padrão: os.archlinuxarm.org/os).
 #
-# ATENÇÃO: apaga TODO o conteúdo do dispositivo informado. Nunca faz git push.
+# ATENÇÃO: apaga TODO o conteúdo do dispositivo informado.
 
 set -euo pipefail
 

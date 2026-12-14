@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { spatialObservation } from './spatialConfig.js';
 
 const text = z.string().trim().min(1).max(255);
 const id = z.number().int().positive().max(2147483647);
@@ -45,7 +46,7 @@ export const resources = [
     query: { archived: booleanQuery.optional() }, operatorWrite: false },
   { path: 'aviaries', table: 'aviary', schema: aviary,
     patch: aviary.partial().refine(notEmpty, 'Informe pelo menos um campo.'),
-    query: { current_lot_id: queryId.optional() }, operatorWrite: false },
+    query: { current_lot_id: queryId.optional(), map_hidden: booleanQuery.optional() }, operatorWrite: false },
   { path: 'cameras', table: 'camera', schema: camera,
     patch: camera.partial().refine(notEmpty, 'Informe pelo menos um campo.'),
     query: { active: booleanQuery.optional(), raspberry_id: queryId.optional(), aviary_id: queryId.optional() },
@@ -73,6 +74,7 @@ export const analysisFilter = z.strictObject({
 const nullableCount = z.number().int().nonnegative().max(2147483647).nullable();
 export const analysisItem = z.object({
   analise_id: z.uuid(),
+  espacial: spatialObservation.optional(),
   camera_id: z.union([id, z.string().regex(/^[1-9]\d*$/).refine((value) => Number(value) <= 2147483647)]),
   quadro_id: z.string().min(1).max(512),
   capturado_em: instant.nullable().optional(), processado_em: instant,
@@ -83,6 +85,10 @@ export const analysisItem = z.object({
   contagens_por_nivel: z.record(z.string().min(1).max(100), nullableCount),
   percentuais_por_nivel: z.record(z.string().min(1).max(100), z.number().min(0).max(100).nullable()),
 }).passthrough().superRefine((item, context) => {
+  if (item.espacial && (item.status !== 'valido' || !item.capturado_em
+      || item.espacial.pontos.length !== item.quantidade_aves_visiveis)) {
+    context.addIssue({code: 'custom', path: ['espacial'], message: 'A observação espacial exige captura válida, horário e uma posição por detecção.'});
+  }
   let valid = true;
   const counts = Object.values(item.contagens_por_nivel);
   const percentages = Object.values(item.percentuais_por_nivel);

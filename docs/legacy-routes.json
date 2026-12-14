@@ -1,0 +1,737 @@
+[
+  {
+    "source": "sprint-1/proposta-de-solucao.md",
+    "from": "/sprint-1/proposta-de-solucao",
+    "to": "/",
+    "anchor": "proposta-de-solucao",
+    "hashes": {
+      "proposta-de-solução": "proposta-de-solucao",
+      "público-e-valor-esperado": "publico-e-valor-esperado",
+      "alternativas-consideradas": "alternativas-consideradas",
+      "escopo-do-mvp": "escopo-do-mvp",
+      "funcionalidades-incluídas": "funcionalidades-incluidas",
+      "fora-do-mvp-inicial": "fora-do-mvp-inicial",
+      "módulos-e-fluxo-proposto": "modulos-e-fluxo-proposto",
+      "hipóteses-critérios-e-métricas": "hipoteses-criterios-e-metricas",
+      "viabilidade-riscos-e-condições-de-revisão": "viabilidade-riscos-e-condicoes-de-revisao",
+      "próximas-validações": "proximas-validacoes",
+      "referencias": "referencias-1"
+    }
+  },
+  {
+    "source": "sprint-2/proposta-solucao-cobertura.md",
+    "from": "/sprint-2/proposta-solucao-cobertura",
+    "to": "/",
+    "anchor": "proposta-de-solucao-e-cobertura-do-aviario",
+    "hashes": {
+      "proposta-de-solução-e-cobertura-do-aviário": "proposta-de-solucao-e-cobertura-do-aviario",
+      "1-problema-e-objetivo": "problema-e-objetivo",
+      "2-contexto-dos-aviários": "contexto-dos-aviarios",
+      "recria": "recria",
+      "situações-registradas-na-visita": "situacoes-registradas-na-visita",
+      "produção": "producao",
+      "lote-e-boxes": "lote-e-boxes",
+      "imagens-e-câmeras-existentes": "imagens-e-cameras-existentes",
+      "3-proposta-de-solução": "proposta-de-solucao-2",
+      "caminho-da-imagem-até-o-resultado": "caminho-da-imagem-ate-o-resultado",
+      "posicionamento-e-cobertura": "posicionamento-e-cobertura",
+      "piloto-em-um-box": "piloto-em-um-box",
+      "modelo-e-contagem": "modelo-e-contagem",
+      "apresentação-dos-resultados": "apresentacao-dos-resultados"
+    }
+  },
+  {
+    "source": "sprint-2/arquitetura-preliminar.md",
+    "from": "/sprint-2/arquitetura-preliminar",
+    "to": "/funcionamento",
+    "anchor": "arquitetura-preliminar-de-medicao-por-nivel",
+    "hashes": {
+      "arquitetura-preliminar-de-medição-por-nível": "arquitetura-preliminar-de-medicao-por-nivel",
+      "conexão-com-as-câmeras": "conexao-com-as-cameras",
+      "separação-dos-níveis": "separacao-dos-niveis",
+      "estado-dos-componentes": "estado-dos-componentes",
+      "próxima-sprint-verificações-em-duas-semanas": "proxima-sprint-verificacoes-em-duas-semanas"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/niveis-e-regra-de-contagem.md",
+    "from": "/sprint-2/visao-computacional/niveis-e-regra-de-contagem",
+    "to": "/funcionamento",
+    "anchor": "niveis-do-jump-start-e-regra-de-contagem",
+    "hashes": {
+      "níveis-do-jump-start-e-regra-de-contagem": "niveis-do-jump-start-e-regra-de-contagem",
+      "geometria-observada-pela-câmera-c1": "geometria-observada-pela-camera-c1",
+      "divisória-verde-fixa-e-região-azul-móvel": "divisoria-verde-fixa-e-regiao-azul-movel",
+      "por-que-descartamos-n1--total-da-seção--n0--n2": "por-que-descartamos-n1-total-da-secao-n0-n2",
+      "regra-adotada-no-mvp": "regra-adotada-no-mvp",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-2/index.md",
+    "from": "/sprint-2",
+    "to": "/resultados",
+    "anchor": "modelos-de-deteccao-e-contagem-de-aves",
+    "hashes": {
+      "modelos-de-detecção-e-contagem-de-aves": "modelos-de-deteccao-e-contagem-de-aves"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/index.mdx",
+    "from": "/sprint-2/visao-computacional",
+    "to": "/resultados",
+    "anchor": "modelo-de-visao-computacional-construido-do-zero",
+    "hashes": {
+      "modelo-de-visão-computacional-construído-do-zero": "modelo-de-visao-computacional-construido-do-zero"
+    }
+  },
+  {
+    "source": "sprint-4/dashboard.md",
+    "from": "/sprint-4/dashboard",
+    "to": "/painel/visao-geral",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-4/alertas-e-dados-esperados.md",
+    "from": "/sprint-4/alertas-e-dados-esperados",
+    "to": "/painel/integracao-com-backend",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-4/proposta-mapa-de-distribuicao.md",
+    "from": "/sprint-4/proposta-mapa-de-distribuicao",
+    "to": "/painel/mapa-do-aviario",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-3/provisionamento-raspberry-pi.md",
+    "from": "/sprint-3/provisionamento-raspberry-pi",
+    "to": "/tecnico/dispositivo",
+    "anchor": "provisionamento-do-no-de-borda-com-arch-linux-arm-no-raspberry-pi-4",
+    "hashes": {
+      "provisionamento-do-nó-de-borda-com-arch-linux-arm-no-raspberry-pi-4": "provisionamento-do-no-de-borda-com-arch-linux-arm-no-raspberry-pi-4",
+      "em-linguagem-simples": "provisionamento-raspberry-pi-em-linguagem-simples",
+      "motivação": "motivacao",
+      "escolhas": "escolhas",
+      "layout-do-armazenamento": "layout-do-armazenamento",
+      "boot-pelo-cartão-sd": "boot-pelo-cartao-sd",
+      "otimização-de-memória": "otimizacao-de-memoria",
+      "desgaste-do-cartão-sd": "desgaste-do-cartao-sd",
+      "wi-fi-e-acesso-remoto": "wi-fi-e-acesso-remoto",
+      "primeiro-boot-docker-e-câmera": "primeiro-boot-docker-e-camera",
+      "enxugamento-do-sistema": "enxugamento-do-sistema",
+      "reprodução-com-o-script-do-repositório": "reproducao-com-o-script-do-repositorio",
+      "roteiro-completo": "roteiro-completo",
+      "caminho-alternativo-notebook-sem-leitor-de-cartão": "caminho-alternativo-notebook-sem-leitor-de-cartao",
+      "acesso-ao-nó": "acesso-ao-no",
+      "problemas-encontrados": "problemas-encontrados",
+      "situação-atual-e-limites": "situacao-atual-e-limites",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-3/index.md",
+    "from": "/sprint-3",
+    "to": "/tecnico/captura-operacao",
+    "anchor": "no-de-borda-e-containers",
+    "hashes": {
+      "nó-de-borda-e-containers": "no-de-borda-e-containers"
+    }
+  },
+  {
+    "source": "sprint-3/dvr-simulado-e-teste-na-pratica.md",
+    "from": "/sprint-3/dvr-simulado-e-teste-na-pratica",
+    "to": "/tecnico/captura-operacao",
+    "anchor": "dvr-simulado-e-teste-na-pratica",
+    "hashes": {
+      "dvr-simulado-e-teste-na-prática": "dvr-simulado-e-teste-na-pratica",
+      "em-linguagem-simples": "dvr-simulado-e-teste-na-pratica-em-linguagem-simples",
+      "o-que-a-simulação-provou-e-o-que-não-provou": "o-que-a-simulacao-provou-e-o-que-nao-provou",
+      "como-repetir-a-simulação": "como-repetir-a-simulacao",
+      "como-testar-na-prática-com-o-dvr-de-verdade": "como-testar-na-pratica-com-o-dvr-de-verdade",
+      "escolher-quais-câmeras-o-raspberry-pi-usa": "escolher-quais-cameras-o-raspberry-pi-usa"
+    }
+  },
+  {
+    "source": "sprint-3/falhas-e-do-teste-para-producao.md",
+    "from": "/sprint-3/falhas-e-do-teste-para-producao",
+    "to": "/tecnico/captura-operacao",
+    "anchor": "falhas-e-do-teste-para-a-producao",
+    "hashes": {
+      "falhas-e-do-teste-para-a-produção": "falhas-e-do-teste-para-a-producao",
+      "do-clone-à-primeira-análise": "do-clone-a-primeira-analise",
+      "como-ver-o-que-está-acontecendo": "como-ver-o-que-esta-acontecendo",
+      "mapa-de-falhas": "mapa-de-falhas",
+      "do-teste-para-a-produção": "do-teste-para-a-producao",
+      "limites-conhecidos": "limites-conhecidos"
+    }
+  },
+  {
+    "source": "sprint-3/integracao-containers-no-no-de-borda.md",
+    "from": "/sprint-3/integracao-containers-no-no-de-borda",
+    "to": "/tecnico/servicos",
+    "anchor": "integracao-dos-containers-de-visao-computacional-no-no-de-borda",
+    "hashes": {
+      "integração-dos-containers-de-visão-computacional-no-nó-de-borda": "integracao-dos-containers-de-visao-computacional-no-no-de-borda",
+      "em-linguagem-simples": "integracao-containers-no-no-de-borda-em-linguagem-simples",
+      "papel-do-nó-e-fluxo-de-dados": "papel-do-no-e-fluxo-de-dados",
+      "orçamento-de-recursos": "orcamento-de-recursos",
+      "arquitetura-proposta": "arquitetura-proposta",
+      "decisões-e-alternativas": "decisoes-e-alternativas",
+      "imagem-do-container": "imagem-do-container",
+      "composição-dos-serviços": "composicao-dos-servicos",
+      "alternativas-se-o-dvr-não-puder-ser-usado": "alternativas-se-o-dvr-nao-puder-ser-usado",
+      "entrega-e-atualização": "entrega-e-atualizacao",
+      "o-que-é-preciso-do-nó-e-dos-containers": "o-que-e-preciso-do-no-e-dos-containers",
+      "pontos-que-ainda-dependem-de-código-ou-de-hardware": "pontos-que-ainda-dependem-de-codigo-ou-de-hardware",
+      "validacao-no-no": "integracao-containers-no-no-de-borda-validacao-no-no",
+      "problemas-encontrados-na-validação": "problemas-encontrados-na-validacao",
+      "ainda-não-validado": "ainda-nao-validado",
+      "captura-simulada": "integracao-containers-no-no-de-borda-captura-simulada",
+      "limitações-do-raiarnet": "limitacoes-do-raiarnet",
+      "validação-antes-de-homologar": "validacao-antes-de-homologar",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-4/backend.md",
+    "from": "/sprint-4/backend",
+    "to": "/tecnico/backend",
+    "anchor": "backend-e-integracao-com-o-banco-de-dados",
+    "hashes": {
+      "backend-e-integração-com-o-banco-de-dados": "backend-e-integracao-com-o-banco-de-dados",
+      "funcionamento-e-estrutura": "funcionamento-e-estrutura",
+      "dados-armazenados": "dados-armazenados",
+      "lote-no-momento-da-captura": "lote-no-momento-da-captura",
+      "rotas-e-acesso": "rotas-e-acesso",
+      "execução-local": "execucao-local",
+      "validação-e-limites": "validacao-e-limites"
+    }
+  },
+  {
+    "source": "sprint-3/integracao-no-banco.md",
+    "from": "/sprint-3/integracao-no-banco",
+    "to": "/tecnico/backend",
+    "anchor": "integracao-do-no-de-borda-com-o-banco-de-dados",
+    "hashes": {
+      "integração-do-nó-de-borda-com-o-banco-de-dados": "integracao-do-no-de-borda-com-o-banco-de-dados",
+      "caminho-dos-dados": "caminho-dos-dados",
+      "contrato-do-envio": "contrato-do-envio",
+      "extensão-do-esquema": "extensao-do-esquema",
+      "como-colocar-no-ar": "como-colocar-no-ar",
+      "o-que-foi-validado": "o-que-foi-validado"
+    }
+  },
+  {
+    "source": "sprint-3/banco-de-dados.md",
+    "from": "/sprint-3/banco-de-dados",
+    "to": "/tecnico/backend",
+    "anchor": "banco-de-dados-primeira-versao",
+    "hashes": {
+      "banco-de-dados-primeira-versão": "banco-de-dados-primeira-versao",
+      "entidades-e-relacionamentos": "entidades-e-relacionamentos",
+      "campos-e-regras": "campos-e-regras",
+      "lote-lot": "lote-lot",
+      "aviário-aviary": "aviario-aviary",
+      "raspberry-pi-raspberry": "raspberry-pi-raspberry",
+      "câmera-camera": "camera-camera",
+      "alerta-alerts": "alerta-alerts",
+      "criação-do-esquema": "criacao-do-esquema",
+      "como-consultar-as-relações": "como-consultar-as-relacoes"
+    }
+  },
+  {
+    "source": "sprint-1/dicionario-de-dados.md",
+    "from": "/sprint-1/dicionario-de-dados",
+    "to": "/tecnico/dados",
+    "anchor": "dicionario-de-dados-e-coleta-inicial",
+    "hashes": {
+      "dicionário-de-dados-e-coleta-inicial": "dicionario-de-dados-e-coleta-inicial",
+      "resumo-executivo": "dicionario-de-dados-resumo-executivo",
+      "dados-iniciais-a-solicitar": "dados-iniciais-a-solicitar",
+      "plano-inicial-de-amostragem-e-envio": "plano-inicial-de-amostragem-e-envio",
+      "inspeção-antes-da-coleta-maior": "inspecao-antes-da-coleta-maior",
+      "pacote-piloto-para-exploração-e-anotação": "pacote-piloto-para-exploracao-e-anotacao",
+      "cronograma-a-pactuar": "cronograma-a-pactuar",
+      "convenções-do-dicionário": "convencoes-do-dicionario",
+      "cadastros-e-configuração": "cadastros-e-configuracao",
+      "aviário-e-lote": "aviario-e-lote",
+      "instalação-coleta-e-zonas": "instalacao-coleta-e-zonas",
+      "imagens-e-anotações": "imagens-e-anotacoes",
+      "quadro-e-manifesto-de-recebimento": "quadro-e-manifesto-de-recebimento",
+      "anotação-de-referência": "anotacao-de-referencia",
+      "resultados-produzidos-pelo-sistema": "resultados-produzidos-pelo-sistema",
+      "contagem-por-quadro-e-nível": "contagem-por-quadro-e-nivel",
+      "fórmulas-e-agregação": "formulas-e-agregacao",
+      "métricas-para-validar-a-medição": "metricas-para-validar-a-medicao",
+      "dados-complementares-e-operação": "dados-complementares-e-operacao",
+      "telemetria-e-eventos-de-contexto": "telemetria-e-eventos-de-contexto",
+      "falhas-acesso-e-retenção": "falhas-acesso-e-retencao",
+      "perguntas-para-a-visita": "perguntas-para-a-visita",
+      "critérios-de-aceite-desta-definição": "criterios-de-aceite-desta-definicao"
+    }
+  },
+  {
+    "source": "sprint-1/requisitos.md",
+    "from": "/sprint-1/requisitos",
+    "to": "/tecnico/requisitos",
+    "anchor": "requisitos-funcionais-e-nao-funcionais",
+    "hashes": {
+      "requisitos-funcionais-e-não-funcionais": "requisitos-funcionais-e-nao-funcionais",
+      "requisitos-funcionais": "requisitos-funcionais",
+      "requisitos-não-funcionais-e-forma-de-verificação": "requisitos-nao-funcionais-e-forma-de-verificacao",
+      "conclusão": "validacao-dos-requisitos"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/dados-e-anotacao.md",
+    "from": "/sprint-2/visao-computacional/dados-e-anotacao",
+    "to": "/tecnico/raiarnet",
+    "anchor": "dados-anotacao-e-particao-do-conjunto",
+    "hashes": {
+      "dados-anotação-e-partição-do-conjunto": "dados-anotacao-e-particao-do-conjunto",
+      "vídeos-recebidos-e-escopo": "videos-recebidos-e-escopo",
+      "anotação-assistida-por-pontos": "anotacao-assistida-por-pontos",
+      "caixas-de-referência": "caixas-de-referencia",
+      "partição-temporal": "particao-temporal",
+      "referencias": "referencias-1"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/tratamento-de-imagens.md",
+    "from": "/sprint-2/visao-computacional/tratamento-de-imagens",
+    "to": "/tecnico/raiarnet",
+    "anchor": "tratamento-de-imagens-do-aviario",
+    "hashes": {
+      "tratamento-de-imagens-do-aviário": "tratamento-de-imagens-do-aviario",
+      "hipóteses-sobre-os-problemas-ópticos": "hipoteses-sobre-os-problemas-opticos",
+      "técnicas-implementadas": "tecnicas-implementadas",
+      "medidas-sem-modelo": "medidas-sem-modelo",
+      "próximo-passo-ablação-com-o-modelo": "proximo-passo-ablacao-com-o-modelo",
+      "referencias": "referencias-2"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/modelo-identificacao-do-zero.md",
+    "from": "/sprint-2/visao-computacional/modelo-identificacao-do-zero",
+    "to": "/tecnico/raiarnet",
+    "anchor": "modelo-de-identificacao-construido-do-zero",
+    "hashes": {
+      "modelo-de-identificação-construído-do-zero": "modelo-de-identificacao-construido-do-zero",
+      "decisão-de-paradigma": "decisao-de-paradigma",
+      "arquitetura-da-raiarnet": "arquitetura-da-raiarnet",
+      "backbone": "backbone",
+      "pescoço": "pescoco",
+      "cabeças": "cabecas",
+      "funções-de-perda": "funcoes-de-perda",
+      "treino": "treino",
+      "evolução-do-treino": "evolucao-do-treino",
+      "referencias": "referencias-3"
+    }
+  },
+  {
+    "source": "sprint-2/visao-computacional/contagem-por-nivel.md",
+    "from": "/sprint-2/visao-computacional/contagem-por-nivel",
+    "to": "/tecnico/raiarnet",
+    "anchor": "contagem-de-aves-por-nivel-e-resultados-do-modelo",
+    "hashes": {
+      "contagem-de-aves-por-nível-e-resultados-do-modelo": "contagem-de-aves-por-nivel-e-resultados-do-modelo",
+      "do-detector-à-contagem-por-nível": "do-detector-a-contagem-por-nivel",
+      "estabilização-temporal-no-vídeo": "estabilizacao-temporal-no-video",
+      "resultados-no-teste": "resultados-no-teste",
+      "identificação": "identificacao",
+      "contagem-por-nível": "contagem-por-nivel",
+      "leitura-dos-resultados": "leitura-dos-resultados",
+      "limitações-e-próximos-passos": "limitacoes-e-proximos-passos",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-1/piloto-video-raiar.md",
+    "from": "/sprint-1/piloto-video-raiar",
+    "to": "/tecnico/yolo",
+    "anchor": "piloto-com-o-video-da-raiar",
+    "hashes": {
+      "piloto-com-o-vídeo-da-raiar": "piloto-com-o-video-da-raiar",
+      "preparação-dos-quadros": "preparacao-dos-quadros",
+      "região-próxima-e-detecção-por-blocos": "regiao-proxima-e-deteccao-por-blocos",
+      "resultado-do-piloto": "resultado-do-piloto",
+      "execução-automática-e-consulta-dos-resultados": "execucao-automatica-e-consulta-dos-resultados",
+      "condições-para-treinamento-e-avaliação": "condicoes-para-treinamento-e-avaliacao",
+      "referencias": "referencias-1"
+    }
+  },
+  {
+    "source": "sprint-2/deteccao-de-aves.md",
+    "from": "/sprint-2/deteccao-de-aves",
+    "to": "/tecnico/yolo",
+    "anchor": "deteccao-de-aves-com-yolo",
+    "hashes": {
+      "detecção-de-aves-com-yolo": "deteccao-de-aves-com-yolo",
+      "modelos-e-ambiente": "modelos-e-ambiente",
+      "organização-do-código-e-dos-arquivos": "organizacao-do-codigo-e-dos-arquivos",
+      "inferência-em-imagens-e-vídeos": "inferencia-em-imagens-e-videos",
+      "visualização-com-notebook": "visualizacao-com-notebook",
+      "exemplo-no-segundo-vídeo-da-raiar": "exemplo-no-segundo-video-da-raiar",
+      "zonas-do-jump-start": "zonas-do-jump-start",
+      "preparação-opcional-de-dados-para-treinamento": "preparacao-opcional-de-dados-para-treinamento",
+      "treinamento-próprio-e-comparação": "treinamento-proprio-e-comparacao",
+      "capacidade-e-exportação": "capacidade-e-exportacao",
+      "contrato-de-sincronização-e-integração": "contrato-de-sincronizacao-e-integracao",
+      "verificação-e-situação-atual": "verificacao-e-situacao-atual",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-2/deteccao-e-contagem-de-galinhas.md",
+    "from": "/sprint-2/deteccao-e-contagem-de-galinhas",
+    "to": "/tecnico/pio",
+    "anchor": "deteccao-e-contagem-de-galinhas-em-imagens",
+    "hashes": {
+      "detecção-e-contagem-de-galinhas-em-imagens": "deteccao-e-contagem-de-galinhas-em-imagens",
+      "dados-e-preparação-das-imagens": "dados-e-preparacao-das-imagens",
+      "base-pio": "base-pio",
+      "vídeos-da-raiar": "videos-da-raiar",
+      "organização-dos-experimentos": "organizacao-dos-experimentos",
+      "modelos-desenvolvidos": "modelos-desenvolvidos",
+      "pioflow-implementação-experimental-em-tensorflowkeras": "pioflow-implementacao-experimental-em-tensorflow-keras",
+      "yolopio-ajuste-do-yolo11n-pré-treinado": "yolopio-ajuste-do-yolo11n-pre-treinado",
+      "avaliação-na-base-pio": "avaliacao-na-base-pio",
+      "inspeção-dos-vídeos-da-raiar": "inspecao-dos-videos-da-raiar",
+      "estado-atual-e-validações-pendentes": "estado-atual-e-validacoes-pendentes",
+      "referencias": "referencias-1"
+    }
+  },
+  {
+    "source": "sprint-4/pos-processamento-yolopio.md",
+    "from": "/sprint-4/pos-processamento-yolopio",
+    "to": "/tecnico/pio",
+    "anchor": "pos-processamento-do-yolopio-para-contagem-por-nivel",
+    "hashes": {
+      "pós-processamento-do-yolopio-para-contagem-por-nível": "pos-processamento-do-yolopio-para-contagem-por-nivel",
+      "relação-com-a-documentação-do-yolopio-sprint-2": "relacao-com-a-documentacao-do-yolopio-sprint-2",
+      "resumo-para-quem-tem-pouco-tempo": "pos-processamento-yolopio-resumo-para-quem-tem-pouco-tempo",
+      "contexto-o-que-a-raiarnet-faz-depois-de-detectar": "contexto-o-que-a-raiarnet-faz-depois-de-detectar",
+      "reprodução-do-yolopio": "reproducao-do-yolopio",
+      "por-que-o-yolopio-original-falha-na-câmera-c1": "por-que-o-yolopio-original-falha-na-camera-c1",
+      "iterações": "iteracoes",
+      "iteração-1--como-alimentar-o-modelo-sem-mudar-os-pesos": "iteracao-1-como-alimentar-o-modelo-sem-mudar-os-pesos",
+      "iteração-2--roi-e-níveis": "iteracao-2-roi-e-niveis",
+      "iteração-3--limiar-por-nível": "iteracao-3-limiar-por-nivel",
+      "iteração-4--técnicas-testadas-e-descartadas": "iteracao-4-tecnicas-testadas-e-descartadas",
+      "iteração-5--teste-na-série-inteira-do-vídeo-e-escolha-da-grade": "iteracao-5-teste-na-serie-inteira-do-video-e-escolha-da-grade",
+      "configuração-final": "configuracao-final",
+      "resultados-no-vídeo-diurno": "resultados-no-video-diurno",
+      "erro-por-quadro-e-por-nível": "erro-por-quadro-e-por-nivel",
+      "antes-e-depois-em-um-quadro": "antes-e-depois-em-um-quadro",
+      "série-ao-longo-do-vídeo": "serie-ao-longo-do-video",
+      "teste-noturno-fora-da-distribuição": "teste-noturno-fora-da-distribuicao",
+      "teste-em-um-segundo-vídeo-cam-7-galpão-de-cria": "teste-em-um-segundo-video-cam-7-galpao-de-cria",
+      "limites-e-riscos": "limites-e-riscos",
+      "como-reproduzir": "como-reproduzir",
+      "próximos-passos": "proximos-passos",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-4/yannet.md",
+    "from": "/sprint-4/yannet",
+    "to": "/tecnico/yannet",
+    "anchor": "",
+    "hashes": {
+      "dados-e-área-de-análise": "dados-e-area-de-analise",
+      "segmentação-e-formação-das-caixas": "segmentacao-e-formacao-das-caixas",
+      "resultado-do-ensaio-na-foto": "resultado-do-ensaio-na-foto",
+      "como-reproduzir-o-ensaio": "como-reproduzir-o-ensaio"
+    }
+  },
+  {
+    "source": "sprint-1/personas/index.mdx",
+    "from": "/sprint-1/personas",
+    "to": "/apoio/perfis",
+    "anchor": "personas-acompanhamento-da-recria",
+    "hashes": {
+      "personas-acompanhamento-da-recria": "personas-acompanhamento-da-recria",
+      "foco-atualizado": "foco-atualizado",
+      "perfis": "perfis",
+      "necessidades-comuns": "necessidades-comuns",
+      "pontos-a-validar-com-a-raiar": "pontos-a-validar-com-a-raiar"
+    }
+  },
+  {
+    "source": "sprint-1/personas/operadora-de-campo.mdx",
+    "from": "/sprint-1/personas/operadora-de-campo",
+    "to": "/apoio/perfis",
+    "anchor": "operadora-de-campo-joana--operadora-da-recria",
+    "hashes": {
+      "joana--operadora-da-recria": "operadora-de-campo-joana--operadora-da-recria",
+      "contexto": "contexto",
+      "objetivos": "objetivos",
+      "dificuldades": "dificuldades",
+      "necessidades-para-o-sistema": "necessidades-para-o-sistema",
+      "jornada-de-acompanhamento-a-validar": "jornada-de-acompanhamento-a-validar",
+      "história-de-usuário": "historia-de-usuario",
+      "critérios-de-experiência": "criterios-de-experiencia",
+      "perguntas-para-validação": "perguntas-para-validacao"
+    }
+  },
+  {
+    "source": "sprint-1/personas/profissional-de-producao.mdx",
+    "from": "/sprint-1/personas/profissional-de-producao",
+    "to": "/apoio/perfis",
+    "anchor": "marina-profissional-de-producao-e-bem-estar",
+    "hashes": {
+      "marina--profissional-de-produção-e-bem-estar": "marina-profissional-de-producao-e-bem-estar",
+      "contexto": "contexto-2",
+      "objetivos": "objetivos-2",
+      "dificuldades": "dificuldades-2",
+      "necessidades-para-o-sistema": "necessidades-para-o-sistema-2",
+      "jornada-de-acompanhamento-a-validar": "jornada-de-acompanhamento-a-validar-2",
+      "história-de-usuário": "historia-de-usuario-2",
+      "critérios-de-experiência": "criterios-de-experiencia-2",
+      "perguntas-para-validação": "perguntas-para-validacao-2"
+    }
+  },
+  {
+    "source": "sprint-1/personas/gestor-qualidade.mdx",
+    "from": "/sprint-1/personas/gestor-qualidade",
+    "to": "/apoio/perfis",
+    "anchor": "rafael-gestor-de-qualidade-e-operacao",
+    "hashes": {
+      "rafael--gestor-de-qualidade-e-operação": "rafael-gestor-de-qualidade-e-operacao",
+      "contexto": "contexto-3",
+      "objetivos": "objetivos-3",
+      "dificuldades": "dificuldades-3",
+      "necessidades-para-o-sistema": "necessidades-para-o-sistema-3",
+      "jornada-de-acompanhamento-a-validar": "jornada-de-acompanhamento-a-validar-3",
+      "história-de-usuário": "historia-de-usuario-3",
+      "critérios-de-experiência": "criterios-de-experiencia-3",
+      "perguntas-para-validação": "perguntas-para-validacao-3"
+    }
+  },
+  {
+    "source": "sprint-1/canvas-proposta-de-valor.md",
+    "from": "/sprint-1/canvas-proposta-de-valor",
+    "to": "/apoio/canvas",
+    "anchor": "",
+    "hashes": {
+      "explicação-detalhada-do-canvas": "explicacao-detalhada-do-canvas",
+      "perfil-do-cliente": "perfil-do-cliente",
+      "mapa-de-valor": "mapa-de-valor",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-1/pesquisa-comparativa-brasil-europa.md",
+    "from": "/sprint-1/pesquisa-comparativa-brasil-europa",
+    "to": "/apoio/bem-estar",
+    "anchor": "bem-estar-e-monitoramento-de-poedeiras-nas-semanas-1-a-15",
+    "hashes": {
+      "bem-estar-e-monitoramento-de-poedeiras-nas-semanas-1-a-15": "bem-estar-e-monitoramento-de-poedeiras-nas-semanas-1-a-15",
+      "síntese": "sintese",
+      "recorte-de-idade-e-comparação-correta": "recorte-de-idade-e-comparacao-correta",
+      "o-ponto-de-partida-da-raiar": "o-ponto-de-partida-da-raiar",
+      "parâmetros-de-referência-para-as-semanas-1-a-15": "parametros-de-referencia-para-as-semanas-1-a-15",
+      "o-que-a-pesquisa-europeia-mostra-sobre-a-recria": "o-que-a-pesquisa-europeia-mostra-sobre-a-recria",
+      "o-que-já-existe-fora-do-brasil": "o-que-ja-existe-fora-do-brasil",
+      "como-a-solução-se-conecta-às-semanas-1-a-15": "como-a-solucao-se-conecta-as-semanas-1-a-15",
+      "proposta-de-indicadores-para-um-piloto": "proposta-de-indicadores-para-um-piloto",
+      "caminho-de-validação-da-solução": "caminho-de-validacao-da-solucao",
+      "decisões-que-dependem-de-informações-da-raiar": "decisoes-que-dependem-de-informacoes-da-raiar",
+      "conclusão": "aplicacao-ao-projeto",
+      "referencias": "referencias"
+    }
+  },
+  {
+    "source": "sprint-3/Analise Financeira/analise-financeira.md",
+    "from": "/sprint-3/Analise Financeira/analise-financeira",
+    "to": "/apoio/financeiro",
+    "anchor": "",
+    "hashes": {
+      "como-usar-a-planilha": "como-usar-a-planilha",
+      "objetivo-e-construção-da-análise": "objetivo-e-construcao-da-analise",
+      "premissas-dos-cenários": "premissas-dos-cenarios",
+      "principais-resultados": "principais-resultados",
+      "desembolso-e-custo-integral": "desembolso-e-custo-integral",
+      "capex-e-investimento-inicial": "capex-e-investimento-inicial",
+      "poc-materiais-para-validação": "poc-materiais-para-validacao",
+      "implementação-materiais-para-operação-em-campo": "implementacao-materiais-para-operacao-em-campo",
+      "desenvolvimento-e-adoção-da-solução": "desenvolvimento-e-adocao-da-solucao",
+      "opex-custos-de-operação": "opex-custos-de-operacao",
+      "benefício-escolhido-evitar-perdas-de-ovos-orgânicos": "beneficio-escolhido-evitar-perdas-de-ovos-organicos",
+      "preço-de-mercado-usado-como-referência": "preco-de-mercado-usado-como-referencia",
+      "hipóteses-ilustrativas-do-retorno": "hipoteses-ilustrativas-do-retorno",
+      "como-substituir-a-simulação-pelos-dados-da-raiar": "como-substituir-a-simulacao-pelos-dados-da-raiar",
+      "lógica-dos-cálculos": "logica-dos-calculos",
+      "resultado-inicial-da-implementação": "resultado-inicial-da-implementacao",
+      "benefício-mínimo-para-recuperar-o-investimento": "beneficio-minimo-para-recuperar-o-investimento",
+      "limites-e-validação": "limites-e-validacao"
+    }
+  },
+  {
+    "source": "sprint-3/exemplo-containers/index.md",
+    "from": "/sprint-3/exemplo-containers",
+    "to": "/apoio/docker",
+    "anchor": "exemplo-de-containers-para-o-no-de-borda",
+    "hashes": {
+      "exemplo-de-containers-para-o-nó-de-borda": "exemplo-de-containers-para-o-no-de-borda"
+    }
+  },
+  {
+    "source": "sprint-3/exemplo-containers/guia-docker-para-iniciantes.md",
+    "from": "/sprint-3/exemplo-containers/guia-docker-para-iniciantes",
+    "to": "/apoio/docker",
+    "anchor": "guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar",
+    "hashes": {
+      "guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar": "guia-de-docker-para-quem-nunca-usou-containerizando-os-modelos-da-raiar",
+      "como-usar-este-guia": "como-usar-este-guia",
+      "parte-1-a-ideia-em-cinco-minutos": "parte-1-a-ideia-em-cinco-minutos",
+      "o-problema": "o-problema",
+      "a-solução-o-container": "a-solucao-o-container",
+      "container-não-é-máquina-virtual": "container-nao-e-maquina-virtual",
+      "parte-2-o-vocabulário": "parte-2-o-vocabulario",
+      "parte-3-instalação-e-os-primeiros-comandos": "parte-3-instalacao-e-os-primeiros-comandos",
+      "instalar": "instalar",
+      "exercício-1-o-primeiro-container": "exercicio-1-o-primeiro-container",
+      "exercício-2-olhar-o-que-existe": "exercicio-2-olhar-o-que-existe",
+      "exercício-3-entrar-num-container": "exercicio-3-entrar-num-container",
+      "exercício-4-o-ciclo-de-vida": "exercicio-4-o-ciclo-de-vida",
+      "parte-4-construindo-a-sua-própria-imagem": "parte-4-construindo-a-sua-propria-imagem",
+      "o-dockerfile-linha-por-linha": "o-dockerfile-linha-por-linha",
+      "exercício-5-construir-e-rodar": "exercicio-5-construir-e-rodar",
+      "as-camadas-e-o-cache": "as-camadas-e-o-cache",
+      "o-dockerignore": "o-dockerignore",
+      "parte-5-dados-que-sobrevivem": "parte-5-dados-que-sobrevivem",
+      "o-que-acontece-sem-volume": "o-que-acontece-sem-volume",
+      "exercício-6-volume-nomeado": "exercicio-6-volume-nomeado",
+      "três-formas-de-ligar-pastas": "tres-formas-de-ligar-pastas",
+      "parte-6-a-armadilha-das-permissões": "parte-6-a-armadilha-das-permissoes",
+      "a-correção": "a-correcao",
+      "com-bind-mount-de-uma-pasta-do-computador": "com-bind-mount-de-uma-pasta-do-computador",
+      "parte-7-o-docker-compose": "parte-7-o-docker-compose",
+      "exercício-7-dois-containers-conversando-por-um-volume": "exercicio-7-dois-containers-conversando-por-um-volume",
+      "os-dados-sobrevivem-a-recriar-os-containers": "os-dados-sobrevivem-a-recriar-os-containers",
+      "parte-8-limites-de-recurso-e-o-que-acontece-ao-estourar": "parte-8-limites-de-recurso-e-o-que-acontece-ao-estourar",
+      "exercício-8-ver-o-oom-acontecer": "exercicio-8-ver-o-oom-acontecer",
+      "reinício-automático": "reinicio-automatico",
+      "parte-9-arquiteturas-de-processador": "parte-9-arquiteturas-de-processador",
+      "construir-para-o-pi-no-seu-notebook": "construir-para-o-pi-no-seu-notebook",
+      "levar-a-imagem-até-o-pi": "levar-a-imagem-ate-o-pi",
+      "parte-10-conhecendo-o-projeto": "parte-10-conhecendo-o-projeto",
+      "o-que-a-raiar-precisa": "o-que-a-raiar-precisa",
+      "o-fluxo-de-dados": "o-fluxo-de-dados",
+      "quem-faz-o-quê": "quem-faz-o-que",
+      "o-código": "o-codigo",
+      "parte-11-containerizando-o-projeto-passo-a-passo": "parte-11-containerizando-o-projeto-passo-a-passo",
+      "passo-1-preparar-a-pasta": "passo-1-preparar-a-pasta",
+      "passo-2-as-três-descobertas-que-mudam-o-dockerfile": "passo-2-as-tres-descobertas-que-mudam-o-dockerfile",
+      "passo-3-o-dockerfile-linha-por-linha": "passo-3-o-dockerfile-linha-por-linha",
+      "passo-4-construir": "passo-4-construir",
+      "passo-5-rodar-a-detecção": "passo-5-rodar-a-deteccao",
+      "passo-6-entender-o-que-foi-gravado": "passo-6-entender-o-que-foi-gravado",
+      "passo-7-enviar-ao-backend-com-um-backend-de-mentira": "passo-7-enviar-ao-backend-com-um-backend-de-mentira",
+      "passo-8-o-compose-do-projeto": "passo-8-o-compose-do-projeto",
+      "passo-9-medir": "passo-9-medir",
+      "parte-12-indo-para-o-raspberry-pi": "parte-12-indo-para-o-raspberry-pi",
+      "o-que-o-responsável-pelo-nó-entrega": "o-que-o-responsavel-pelo-no-entrega",
+      "o-que-você-precisa-pedir-ao-responsável-pelo-nó": "o-que-voce-precisa-pedir-ao-responsavel-pelo-no",
+      "entregar-e-subir": "entregar-e-subir",
+      "a-câmera": "a-camera",
+      "alternativa-câmera-usb": "alternativa-camera-usb",
+      "o-que-ainda-falta-construir": "o-que-ainda-falta-construir",
+      "parte-13-reduzir-o-tamanho-da-imagem": "parte-13-reduzir-o-tamanho-da-imagem",
+      "parte-14-solução-de-problemas": "parte-14-solucao-de-problemas",
+      "parte-15-consulta-rápida": "parte-15-consulta-rapida",
+      "parte-16-boas-práticas-em-uma-página": "parte-16-boas-praticas-em-uma-pagina",
+      "parte-17-teste-o-que-aprendeu": "parte-17-teste-o-que-aprendeu",
+      "parte-18-o-que-ainda-está-em-aberto": "parte-18-o-que-ainda-esta-em-aberto",
+      "referências": "referencias-1"
+    }
+  },
+  {
+    "source": "sprint-3/exemplo-containers/exemplos-de-codigo.md",
+    "from": "/sprint-3/exemplo-containers/exemplos-de-codigo",
+    "to": "/apoio/docker",
+    "anchor": "exemplos-de-codigo-dos-containers",
+    "hashes": {
+      "exemplos-de-código-dos-containers": "exemplos-de-codigo-dos-containers",
+      "exemplo-01-contador": "exemplo-01-contador",
+      "01-contadorappcontadorpy": "01-contador-app-contador-py",
+      "01-contadordockerfile": "01-contador-dockerfile",
+      "01-contadorcomposeyaml": "01-contador-compose-yaml",
+      "exemplo-02-imagem-do-nó-de-borda-raiar-vision": "exemplo-02-imagem-do-no-de-borda-raiar-vision",
+      "02-raiar-visiondockerfile": "02-raiar-vision-dockerfile",
+      "02-raiar-visioncomposeyaml": "02-raiar-vision-compose-yaml",
+      "02-raiar-visioncomposeusbyaml": "02-raiar-vision-compose-usb-yaml",
+      "02-raiar-visiondockerignore": "02-raiar-vision-dockerignore",
+      "02-raiar-visionbackend_falsopy": "exemplos-de-codigo-02-raiar-visionbackend_falsopy"
+    }
+  },
+  {
+    "source": "sprint-1/glossario.md",
+    "from": "/sprint-1/glossario",
+    "to": "/apoio/glossario",
+    "anchor": "glossario-em-linguagem-simples",
+    "hashes": {
+      "glossário-em-linguagem-simples": "glossario-em-linguagem-simples",
+      "aviário-e-criação": "aviario-e-criacao",
+      "imagens-e-contagens": "imagens-e-contagens",
+      "dados-e-medidas": "dados-e-medidas",
+      "software-identificação-e-validação": "software-identificacao-e-validacao",
+      "detecção-e-treinamento-de-aves": "deteccao-e-treinamento-de-aves",
+      "modelo-de-visão-computacional-construído-do-zero": "modelo-de-visao-computacional-construido-do-zero",
+      "nó-de-borda-e-raspberry-pi": "no-de-borda-e-raspberry-pi",
+      "backend-e-banco-de-dados": "backend-e-banco-de-dados"
+    }
+  },
+  {
+    "source": "historico.mdx",
+    "from": "/historico",
+    "to": "/apoio/historico",
+    "anchor": "",
+    "hashes": {
+      "sprint-1": "sprint-1",
+      "sprint-2": "sprint-2",
+      "sprint-3": "sprint-3",
+      "sprint-4": "sprint-4"
+    }
+  },
+  {
+    "source": "painel.mdx",
+    "from": "/painel",
+    "to": "/painel/visao-geral",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-5/manual_instalacao.md",
+    "from": "/sprint-5/manual_instalacao",
+    "to": "/instalacao",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-5/proximos_passos.md",
+    "from": "/sprint-5/proximos_passos",
+    "to": "/proximos-passos",
+    "anchor": "",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-5/reestruturacao-analise-financeira.md",
+    "from": "/sprint-5/reestruturacao-analise-financeira",
+    "to": "/apoio/financeiro",
+    "anchor": "investimento-restante-sprint-5",
+    "hashes": {}
+  },
+  {
+    "source": "sprint-5/yannet.md",
+    "from": "/sprint-5/yannet",
+    "to": "/tecnico/yannet",
+    "anchor": "ajustes-yannet2",
+    "hashes": {}
+  }
+]

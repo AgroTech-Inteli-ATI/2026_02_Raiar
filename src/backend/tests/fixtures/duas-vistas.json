@@ -1,0 +1,12 @@
+{
+  "aviaries": [{
+    "aviary_id": 1, "length_m": 24, "width_m": 13.5,
+    "columns": 48, "rows": 27, "window_seconds": 15,
+    "cameras": [
+      {"camera_id": 1, "calibracao_id": "duas-vistas-v1", "largura_px": 1280, "altura_px": 1080,
+       "image": [[0,0],[1280,0],[1280,1080],[0,1080]], "plane": [[0,13.5],[16,13.5],[16,0],[0,0]]},
+      {"camera_id": 2, "calibracao_id": "duas-vistas-v1", "largura_px": 1280, "altura_px": 1080,
+       "image": [[0,0],[1280,0],[1280,1080],[0,1080]], "plane": [[8,13.5],[24,13.5],[24,0],[8,0]]}
+    ]
+  }]
+}

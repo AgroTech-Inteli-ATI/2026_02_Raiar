@@ -1,0 +1,12 @@
+{
+  "aviaries": [{
+    "aviary_id": 1, "length_m": 24, "width_m": 12,
+    "columns": 24, "rows": 12, "window_seconds": 15,
+    "cameras": [
+      {"camera_id": 1, "calibracao_id": "bancada-v1", "largura_px": 640, "altura_px": 480,
+       "image": [[0,0],[640,0],[640,480],[0,480]], "plane": [[0,12],[16,12],[16,0],[0,0]]},
+      {"camera_id": 2, "calibracao_id": "bancada-v1", "largura_px": 640, "altura_px": 480,
+       "image": [[0,0],[640,0],[640,480],[0,480]], "plane": [[8,12],[24,12],[24,0],[8,0]]}
+    ]
+  }]
+}

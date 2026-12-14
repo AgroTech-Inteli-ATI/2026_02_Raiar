@@ -1,5 +1,6 @@
 """Resultados por quadro sem extrapolar aves ocultas ou atribuições ambíguas."""
 
+import math
 import time
 import uuid
 from dataclasses import asdict
@@ -10,11 +11,40 @@ from .quality import assess_quality
 from .zones import ZoneConfig
 
 
+def attach_spatial_observations(result: dict, calibration_id: str, width: int, height: int):
+    """Âncoras na imagem original, após o detector desfazer os offsets de ROI e fatias."""
+    if result.get("capturado_em") is None:
+        result["motivo_sem_espacial"] = "horario_captura_ausente"
+        return
+    if len(result["detections"]) > 10_000:
+        result["motivo_sem_espacial"] = "limite_pontos_excedido"
+        return
+    points = []
+    for detection in result["detections"]:
+        x1, y1, x2, y2 = detection["bbox_px"]
+        if not all(math.isfinite(value) for value in (x1, y1, x2, y2)):
+            raise ValueError("Coordenadas de detecção não finitas.")
+        if not (0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height):
+            result["motivo_sem_espacial"] = "caixa_fora_da_imagem"
+            return
+        points.append([(x1 + x2) / 2, y2])
+    result["espacial"] = {
+        "calibracao_id": calibration_id,
+        "largura_px": width,
+        "altura_px": height,
+        "pontos": points,
+    }
+
+
 class Pipeline:
-    def __init__(self, config: InferenceConfig, detector, zones: ZoneConfig | None = None):
+    def __init__(
+        self, config: InferenceConfig, detector, zones: ZoneConfig | None = None,
+        *, calibration_id: str | None = None,
+    ):
         self.config = config
         self.detector = detector
         self.zones = zones
+        self.calibration_id = calibration_id
 
     def process(
         self,
@@ -54,7 +84,8 @@ class Pipeline:
         result["quality_metrics"] = metrics
         if reason is None and self.zones:
             height, width = frame.image.shape[:2]
-            reason = self.zones.check_frame(width, height, frame.metadata.get("camera_id"))
+            local_camera_id = frame.extra.get("local_camera_id", frame.metadata.get("camera_id"))
+            reason = self.zones.check_frame(width, height, local_camera_id)
         if reason:
             result.update(status="imagem_inadequada", motivo_status=reason)
         else:
@@ -82,6 +113,8 @@ class Pipeline:
                     result["detections"].append(
                         {**asdict(detection), "nivel_id": level, "motivo_indeterminado": why}
                     )
+                if self.calibration_id is not None:
+                    attach_spatial_observations(result, self.calibration_id, width, height)
                 total = sum(counts.values())
                 result.update(
                     quantidade_aves_visiveis=len(result["detections"]),
@@ -93,6 +126,7 @@ class Pipeline:
                     },
                 )
             except Exception as exc:
+                result.pop("espacial", None)
                 result.update(status="falha_processamento", motivo_status=str(exc), detections=[])
         result["processado_em"] = utc_now()
         result["processing_ms"] = (time.perf_counter() - start) * 1000

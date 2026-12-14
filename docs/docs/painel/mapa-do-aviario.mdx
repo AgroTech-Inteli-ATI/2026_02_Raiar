@@ -1,0 +1,50 @@
+---
+title: Aba Mapa do aviário
+description: Planta do aviário com a distribuição das aves, cartões por câmera e calibração das posições.
+---
+
+# Aba Mapa do aviário
+
+A aba tem duas partes. A primeira é a planta do aviário, que reúne os aviários e suas câmeras em um quadro interativo com as camadas de distribuição, cobertura e imagem. A segunda organiza cartões por câmera com uma faixa de concentração, a quantidade de análises válidas e o horário mais recente. O [guia do mapa e das câmeras](../mapa-cameras.mdx) apresenta os controles da planta e o fluxo de organização das câmeras.
+
+## Planta do aviário
+
+A distribuição depende das análises disponíveis e do alinhamento das imagens. O posicionamento e a leitura das cores ainda precisam ser conferidos com referências do aviário.
+
+### Como as posições chegam ao painel
+
+O Raspberry registra a base de cada caixa detectada na imagem, o horário da leitura do quadro no nó e a versão da calibração. A fila local guarda a análise até receber a confirmação do backend. A API usa quatro correspondências entre a imagem e o piso para converter pixels em metros. A consulta `GET /aviaries/:id/spatial-map` seleciona até uma análise por câmera dentro da janela da captura.
+
+Em uma célula compartilhada, a câmera válida de menor ID fornece as detecções usadas no cálculo. Assim, duas câmeras que veem o mesmo ponto não dobram sua intensidade. A posição da célula mais intensa é uma pista para inspeção. A precisão espacial e o desempenho do detector ainda precisam de referência em campo.
+
+### Instalar, calibrar e aceitar no aviário
+
+1. **Medir a área.** Escolha com a equipe o piso de um box para o piloto. Meça comprimento e largura, fixe uma origem reconhecível e registre os sentidos dos eixos. Mantenha as áreas ocultas, plataformas e regiões fora do recorte de inferência fora dos quadriláteros de cobertura.
+2. **Calibrar cada câmera.** Em um quadro na resolução do detector, marque quatro pontos do piso, em ordem ao redor do contorno. Registre os mesmos quatro pontos em metros. A identificação da câmera e a versão da calibração precisam coincidir no Raspberry e no arquivo `RAIAR_MAP_CONFIG` do backend. O README de `src/backend` contém o formato. Após mover a câmera, alterar o recorte ou mudar a resolução, crie outra versão e preserve a anterior para rever capturas antigas.
+3. **Conferir a posição.** Marque referências adicionais dentro de cada área e na sobreposição. Combine com a operação o erro máximo em metros aceitável para localizar um trecho. O comando `npm run map:verify` compara os pontos projetados com as medidas e retorna o erro de cada referência. Verifique também a distorção perto das bordas.
+4. **Conferir o tempo e a cobertura.** Sincronize os relógios e observe um evento comum às câmeras. Meça a defasagem do DVR e do nó antes de escolher a janela de captura. Interrompa uma fonte durante um teste autorizado. A área exclusiva deve ficar sem observação e a área compartilhada deve continuar visível quando a outra câmera tiver uma captura válida. Ao restabelecer a conexão, confira a recuperação das capturas pelo horário original.
+5. **Validar com quem faz a ronda.** Separe capturas simultâneas com aves agrupadas e dispersas. Marque manualmente as regiões ocupadas, compare o trecho de maior concentração e registre divergências, especialmente nas bordas. Peça a alguém da equipe que localize o trecho na planta e no box e identifique uma área sem cobertura. Registre medidas, versões, resultados e decisão de uso. Uma contagem individual exigiria validação própria.
+
+A bancada local reproduz o transporte, a projeção e a perda de cobertura com dados sintéticos. A validação no aviário exige o DVR, as medidas do piso e as capturas de referência. Na instalação permanente, a equipe também precisa configurar o acesso autenticado ao painel e o proxy HTTPS da rede de destino.
+
+## Cartões por câmera
+
+Abaixo da planta, a aba organiza cartões por câmera em uma grade. Cada cartão pode exibir o aviário, uma faixa de concentração, a quantidade de análises válidas e o horário mais recente. Essa grade não é uma planta física e não representa a posição real das câmeras.
+
+**Figura 1: Cartões por câmera com níveis de exemplo**
+
+![Captura da aba Mapa do aviário, com cartões esquemáticos por câmera, níveis de exemplo e legenda.](/img/painel/tela-mapa-do-aviario.png)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+A captura identifica os níveis como valores de exemplo e esclarece que a distribuição não representa a planta física.
+
+### Origem e interpretação
+
+Quando a API não está configurada ou `GET /distribution/cameras` retorna 404, a interface distribui níveis locais de exemplo entre as câmeras. O aviso “Níveis de exemplo” acompanha essa situação. Se a rota responder com dados no formato esperado, a tela marca que os níveis foram calculados pelo serviço com limites provisórios.
+
+O backend contém um plugin isolado em `src/backend/src/distributionMap.ts`. Ele calcula a média de aves visíveis por câmera usando análises válidas. O plugin define uma rota com caminho `/cameras`, destinada a ser montada com o prefixo `/distribution`, mas ainda não foi registrado em `src/backend/src/app.ts`. Portanto, os cartões continuam com níveis de exemplo no serviço integrado.
+
+O cálculo não considera área visível, distância ou campo de visão da câmera. Os níveis são um resumo técnico preliminar, não uma medida validada de densidade, bem-estar ou condição do aviário.
+
+O contrato completo e o status das rotas estão em [Integração com o backend](./integracao-com-backend.mdx). Os valores de configuração encontram-se em [Faixas e limites provisórios](./faixas-e-limites.mdx).

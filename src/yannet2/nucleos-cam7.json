@@ -1,0 +1,30 @@
+{
+  "versao": "nucleos-temporais-v1",
+  "estado": "reprovado_na_revisao_humana_de_localizacao; nao_promover_para_fluxo_principal",
+  "limiar_semantico": 0.5,
+  "distancia_relativa_minima": 0.15,
+  "variacao_minima": 8,
+  "fechamento_px_em_1920": 5,
+  "area_minima_fracao_quadro": 0.0025,
+  "politica_niveis": "medio_provisorio",
+  "hipotese_rejeitada": {
+    "criterio": "alto_se_solidez_maior_ou_igual_a_0.85",
+    "motivo": "O grupo C aos 840 segundos tem solidez de aproximadamente 0.94 e foi classificado como médio pelo usuário."
+  },
+  "contexto": {
+    "duracao_s": 12,
+    "amostras": 41,
+    "alinhamento": "centralizado_offline"
+  },
+  "referencias": "referencias-concentracao-cam7.json",
+  "limites": [
+    "Usa contexto de vídeo; não equivale à classificação de uma foto isolada.",
+    "O contexto centralizado usa seis segundos posteriores ao instante analisado.",
+    "Grupos parados podem ser omitidos pelo filtro de variação.",
+    "Iluminação e movimento da câmera podem afetar a variação.",
+    "O corte de área pode omitir grupos pequenos ou distantes.",
+    "Solidez não distingue os níveis médio e alto nas referências revisadas.",
+    "Os núcleos recebem médio provisório; esta opção não tem uma regra válida para alto.",
+    "As caixas de A e C foram reprovadas: o núcleo com movimento não delimita todo o grupo."
+  ]
+}

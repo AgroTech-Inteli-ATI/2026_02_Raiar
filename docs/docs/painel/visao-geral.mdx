@@ -1,0 +1,49 @@
+---
+title: Visão geral do painel
+description: Objetivo, áreas, tecnologias e identidade visual do painel Raiar.
+---
+
+# Visão geral do painel
+
+O painel web reúne informações de monitoramento do aviário em uma interface única. A tela abre na área de alertas e também oferece consulta de configuração e uma visualização esquemática de distribuição por câmera.
+
+Quem fizer a integração deve consultar também os contratos e a autenticação em [Integração com o backend](./integracao-com-backend.mdx). O guia [Mapa e câmeras](../mapa-cameras.mdx) mostra como organizar as imagens e acompanhar a comunicação das fontes. Para instalar o painel com a API, siga o [manual de instalação](../instalacao.md).
+
+A Figura 1 mostra a interface executada localmente com registros de exemplo. O aviso de demonstração faz parte da própria tela.
+
+**Figura 1: Painel executado localmente com alertas demonstrativos**
+
+![Captura do painel com abas, filtros de câmera e data, três avisos fictícios e uma ilustração de exemplo. Os avisos de demonstração e ausência de API estão visíveis.](/img/painel/alertas-demonstrativos.png)
+
+<p className="figure-source">Fonte: produzido pela equipe, 2026</p>
+
+A captura foi feita com o frontend executado localmente em 17 de novembro de 2026. Os dados são fictícios; a imagem não demonstra geração real de alertas.
+
+## Áreas da interface
+
+| Área | Conteúdo |
+| --- | --- |
+| Alertas | Registros de aviso, filtros por câmera e data, horário e imagem ou ilustração associada. |
+| Configuração | Câmeras cadastradas, seleção visual guardada no navegador e indicadores do equipamento e do modelo. |
+| Mapa do aviário | Planta do aviário com as camadas de distribuição, cobertura e imagem das câmeras calibradas, seguida de cartões por câmera com faixas de concentração. |
+
+Os registros, níveis e métricas de demonstração são identificados na tela. A integração com dados reais depende das rotas correspondentes estarem disponíveis no serviço. Os detalhes estão em [Integração com o backend](./integracao-com-backend.mdx).
+
+## Tecnologias
+
+O frontend usa React 19, TypeScript e Vite. O Vite atende a aplicação durante o desenvolvimento e produz um conjunto de arquivos estáticos para publicação. Vitest, Testing Library e jsdom dão suporte aos testes automatizados.
+
+## Identidade visual
+
+A interface usa o logotipo Raiar em SVG, a família tipográfica `Trebuchet MS` com alternativas do sistema, cartões arredondados e fundo creme. As cores estão centralizadas em `src/frontend/src/styles/dashboard-tokens.css`.
+
+| Token | Valor | Uso principal |
+| --- | --- | --- |
+| `--dashboard-brand-blue` | `#254d69` | Cabeçalho, títulos e texto principal. |
+| `--dashboard-brand-yellow` | `#ffd043` | Destaques e sinalização de atenção. |
+| `--dashboard-brand-sky` | `#7cc8e0` | Elementos de apoio e níveis baixos. |
+| `--dashboard-brand-peach` | `#f4a585` | Sinalização de níveis altos. |
+| `--dashboard-brand-cream` | `#fffcf5` | Fundo da página. |
+| `--dashboard-white` | `#ffffff` | Superfície de cartões e controles. |
+
+Os tons de estado usam transparências derivadas dessas cores. Consulte [Testes e qualidade](./testes-e-qualidade.mdx) para os pares de contraste calculados e os limites dessa verificação.
