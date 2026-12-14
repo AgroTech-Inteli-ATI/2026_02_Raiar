@@ -15,7 +15,6 @@
 #   - vim (o nano continua), netctl, dialog, dhcpcd e wireless_tools (a rede usa
 #     systemd-networkd e wpa_supplicant);
 #   - manuais, documentação e traduções (fica pt_BR), hoje e em futuras instalações.
-# Nunca faz git push.
 
 set -euo pipefail
 

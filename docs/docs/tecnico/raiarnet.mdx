@@ -7,11 +7,11 @@ description: "Dados, arquitetura, treinamento e avaliação da contagem por nív
 
 O experimento da RaiarNet está organizado na ordem em que foi executado: dados e anotações, tratamento das imagens, arquitetura e avaliação. A separação dos níveis está em [Como funciona](../funcionamento.mdx).
 
-## Dados, anotação e partição do conjunto {#dados-e-anotacao-dados-anotação-e-partição-do-conjunto}
+## Dados, anotação e partição do conjunto {#dados-anotacao-e-particao-do-conjunto}
 
-Esta página descreve como transformamos os vídeos `.mp4` recebidos da Raiar em um conjunto rotulado para treinar e avaliar os modelos. Como não havia nenhuma imagem anotada no início, a anotação foi a primeira etapa de engenharia do projeto. A regra de níveis aplicada aos rótulos está em [níveis e regra de contagem](../funcionamento.mdx#niveis-e-regra-de-contagem-níveis-do-jump-start-e-regra-de-contagem).
+Esta página descreve como transformamos os vídeos `.mp4` recebidos da Raiar em um conjunto rotulado para treinar e avaliar os modelos. Como não havia nenhuma imagem anotada no início, a anotação foi a primeira etapa de engenharia do projeto. A regra de níveis aplicada aos rótulos está em [níveis e regra de contagem](../funcionamento.mdx#niveis-do-jump-start-e-regra-de-contagem).
 
-### Vídeos recebidos e escopo {#dados-e-anotacao-vídeos-recebidos-e-escopo}
+### Vídeos recebidos e escopo {#videos-recebidos-e-escopo}
 
 Inspecionamos os quatro vídeos disponíveis, todos com 1024 × 576 pixels e cerca de 15 quadros por segundo.
 
@@ -22,9 +22,9 @@ Inspecionamos os quatro vídeos disponíveis, todos com 1024 × 576 pixels e cer
 | v1 (28/09, 19h56) | 11,0 s | Câmera CAM16 externa, vegetação, sem aves | Fora do escopo |
 | v4 (07/10, 16h29) | 599,1 s | Câmera CAM16 em galpão de cria, pintinhos sem estrutura de níveis | Fora do escopo |
 
-Os vídeos v2 e v3 mostram exatamente o mesmo enquadramento da C1, um de dia e outro à noite, e por isso compartilham os mesmos polígonos de nível. O vídeo v4 é o mesmo usado no [piloto com o detector pré-treinado](yolo.mdx#piloto-video-raiar-piloto-com-o-vídeo-da-raiar): ele mostra pintinhos de poucos dias, com cerca de 5 pixels cada, espalhados por um galpão de cria sem plataformas. Como o objetivo é medir a ocupação de N0, N1 e N2 no Jump Start durante a recria, deixamos v1 e v4 fora do conjunto.
+Os vídeos v2 e v3 mostram exatamente o mesmo enquadramento da C1, um de dia e outro à noite, e por isso compartilham os mesmos polígonos de nível. O vídeo v4 é o mesmo usado no [piloto com o detector pré-treinado](yolo.mdx#piloto-com-o-video-da-raiar): ele mostra pintinhos de poucos dias, com cerca de 5 pixels cada, espalhados por um galpão de cria sem plataformas. Como o objetivo é medir a ocupação de N0, N1 e N2 no Jump Start durante a recria, deixamos v1 e v4 fora do conjunto.
 
-### Anotação assistida por pontos {#dados-e-anotacao-anotação-assistida-por-pontos}
+### Anotação assistida por pontos {#anotacao-assistida-por-pontos}
 
 Anotamos cada ave visível como um ponto no centro do corpo. Escolhemos pontos, e não caixas, porque as aves se sobrepõem com frequência e o ponto é o rótulo mais rápido e menos ambíguo em aglomerações [1]. Desenvolvemos uma ferramenta própria em `src/raiarnet/labeling/annotate.py` com três recursos:
 
@@ -40,7 +40,7 @@ Anotamos cada ave visível como um ponto no centro do corpo. Escolhemos pontos, 
 
 Testamos também um detector de vocabulário aberto (OWLv2) para propor caixas automaticamente. No quadro diurno, ele gerou centenas de caixas sobre grade, maravalha e grupos de aves, sem separar indivíduos, e por isso o descartamos como fonte de rótulos.
 
-### Caixas de referência {#dados-e-anotacao-caixas-de-referência}
+### Caixas de referência {#caixas-de-referencia}
 
 As métricas de detecção (mAP, precisão e revocação) e o treino do baseline exigem caixas. Convertemos cada ponto em uma caixa em duas etapas, implementadas em `src/raiarnet/labeling/boxes.py`:
 
@@ -57,7 +57,7 @@ O SAM foi usado apenas como ferramenta de rotulagem; ele não faz parte de nenhu
 
 Como parte das caixas vem de um prior de tamanho, o mAP@50:95 mede também o quanto cada modelo reproduz esse prior. Por isso, damos mais peso ao mAP@50, ao F1 e às métricas de contagem, que dependem da localização da ave, e não do ajuste fino da caixa.
 
-### Partição temporal {#dados-e-anotacao-partição-temporal}
+### Partição temporal {#particao-temporal}
 
 Separamos os quadros por instante, e não aleatoriamente, para que o teste não contenha quadros quase idênticos aos de treino. A validação fica entre treino e teste e é usada apenas para escolher o limiar de confiança e o melhor checkpoint.
 
@@ -71,7 +71,7 @@ As partições estão em `src/raiarnet/configs/dataset-splits.json`. Os quadros 
 
 Reconhecemos o principal limite deste conjunto: ele vem de uma única câmera, em dois horários de um mesmo dia, e o teste cobre poucos segundos de vídeo. Os resultados medem o desempenho neste enquadramento e devem ser confirmados com gravações de outros dias e idades do lote antes de qualquer uso operacional.
 
-### Referências {#dados-e-anotacao-referencias}
+### Referências {#referencias-1}
 
 [1] LEMPITSKY, V.; ZISSERMAN, A. Learning to count objects in images. In: ADVANCES IN NEURAL INFORMATION PROCESSING SYSTEMS, 23., 2010, Vancouver. **Proceedings** [...]. Red Hook: Curran Associates, 2010. p. 1324-1332.
 
@@ -79,11 +79,11 @@ Reconhecemos o principal limite deste conjunto: ele vem de uma única câmera, e
 
 [3] KIRILLOV, A. *et al*. Segment anything. In: IEEE/CVF INTERNATIONAL CONFERENCE ON COMPUTER VISION, 2023, Paris. **Proceedings** [...]. Piscataway: IEEE, 2023. p. 4015-4026.
 
-## Tratamento de imagens do aviário {#tratamento-de-imagens-tratamento-de-imagens-do-aviário}
+## Tratamento de imagens do aviário {#tratamento-de-imagens-do-aviario}
 
-Desenvolvemos o pipeline de tratamento de imagens em `src/raiarnet/preprocessing/` a partir dos quadros reais da câmera C1. Esta página registra as hipóteses que formulamos sobre os problemas ópticos do aviário, as técnicas que implementamos para cada uma, as medidas sem modelo e a decisão sobre o pipeline usado pela [RaiarNet](raiarnet.mdx#modelo-identificacao-do-zero-modelo-de-identificação-construído-do-zero).
+Desenvolvemos o pipeline de tratamento de imagens em `src/raiarnet/preprocessing/` a partir dos quadros reais da câmera C1. Esta página registra as hipóteses que formulamos sobre os problemas ópticos do aviário, as técnicas que implementamos para cada uma, as medidas sem modelo e a decisão sobre o pipeline usado pela [RaiarNet](raiarnet.mdx#modelo-de-identificacao-construido-do-zero).
 
-### Hipóteses sobre os problemas ópticos {#tratamento-de-imagens-hipóteses-sobre-os-problemas-ópticos}
+### Hipóteses sobre os problemas ópticos {#hipoteses-sobre-os-problemas-opticos}
 
 Ao inspecionar os quadros diurnos e noturnos, levantamos cinco hipóteses de degradação, cada uma ligada a um nível:
 
@@ -95,7 +95,7 @@ Ao inspecionar os quadros diurnos e noturnos, levantamos cinco hipóteses de deg
 | Iluminação lateral estourada | Fundo do corredor | Perda de detalhe nas áreas claras | CLAHE com limite de recorte e gama maior que 1 nas áreas claras |
 | Motion blur e compressão do vídeo | Todos | Aves em movimento sem contorno nítido | Nitidez leve e augmentation de borrão |
 
-### Técnicas implementadas {#tratamento-de-imagens-técnicas-implementadas}
+### Técnicas implementadas {#tecnicas-implementadas}
 
 Implementamos cada técnica como uma função independente em `src/raiarnet/preprocessing/enhance.py`, e as combinações ficam nomeadas em `src/raiarnet/preprocessing/pipeline.py`, o que permite reproduzir qualquer configuração do estudo:
 
@@ -104,7 +104,7 @@ Implementamos cada técnica como uma função independente em `src/raiarnet/prep
 - **correção gama adaptativa** [6]: o expoente varia com a luminância local, e fica menor que 1 nas sombras de N1 e maior que 1 nas áreas estouradas;
 - **filtro bilateral** [7] e **filtro guiado** [8], que suavizam a textura da maravalha e o ruído de compressão sem apagar o contorno das aves;
 - **destaque cromático**: aumenta a saturação apenas nas matizes marrom-avermelhadas da plumagem, já que a grade galvanizada e a maravalha são pouco saturadas;
-- **mascaramento por ROI**: tudo o que está fora dos polígonos de N0, N1 e N2, dilatados em 16 pixels, é preenchido com cinza neutro, como descrito em [níveis e regra de contagem](../funcionamento.mdx#niveis-e-regra-de-contagem-níveis-do-jump-start-e-regra-de-contagem).
+- **mascaramento por ROI**: tudo o que está fora dos polígonos de N0, N1 e N2, dilatados em 16 pixels, é preenchido com cinza neutro, como descrito em [níveis e regra de contagem](../funcionamento.mdx#niveis-do-jump-start-e-regra-de-contagem).
 
 A Figura 3 compara o quadro original com os principais realces em recortes de cada nível no período diurno, e a Figura 4 faz o mesmo para o período noturno.
 
@@ -120,7 +120,7 @@ A Figura 3 compara o quadro original com os principais realces em recortes de ca
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-### Medidas sem modelo {#tratamento-de-imagens-medidas-sem-modelo}
+### Medidas sem modelo {#medidas-sem-modelo}
 
 Antes de treinar, medimos o efeito de cada técnica com indicadores que não dependem do detector. Para cada ave anotada, comparamos o interior da caixa (metade central) com um anel de fundo ao redor, sem outras aves, dentro do mesmo nível. Calculamos o d de Cohen na luminância L\* (diferença das médias dividida pelo desvio padrão combinado) e a distância média no plano cromático a\*b\*. Usamos as 1.077 aves dos quadros de treino e validação (840 em N0, 167 em N1 e 70 em N2).
 
@@ -139,7 +139,7 @@ Antes de treinar, medimos o efeito de cada técnica com indicadores que não dep
 
 A tabela mostra as diferenças entre os níveis. Primeiro, N0 é o nível mais difícil: a separabilidade da ave em relação à maravalha (d = 0,44) é três vezes menor que em N1 e N2, resultado compatível com a hipótese de baixo contraste no piso. Segundo, o MSRCR, apesar de clarear as sombras visualmente, reduziu a separabilidade em todos os níveis, porque equaliza também o fundo e desbota a cor da plumagem. Terceiro, o filtro guiado tem o maior d, mas parte do ganho vem da redução da variância (a nitidez cai para menos da metade), e uma rede convolucional pode perder textura útil com isso. Como essas medidas não garantem ganho no detector, adotamos no modelo final os quadros originais com a máscara de ROI, que preservam a textura da plumagem, e deixamos os realces como etapas configuráveis do pipeline.
 
-### Próximo passo: ablação com o modelo {#tratamento-de-imagens-próximo-passo-ablação-com-o-modelo}
+### Próximo passo: ablação com o modelo {#proximo-passo-ablacao-com-o-modelo}
 
 O estudo de ablação com o detector, em que a RaiarNet é treinada com cada pipeline nas mesmas condições, ficou preparado, mas não foi executado nesta entrega por falta de tempo de processamento (cada treino leva de 15 a 75 minutos em CPU). Os pipelines candidatos são o original, CLAHE em LAB, MSRCR, gama adaptativa, filtro guiado, destaque cromático e a combinação de gama, CLAHE, filtro guiado e destaque cromático, com uma segunda semente do original para estimar a variação entre treinos. O comando de treino aceita o pipeline como parâmetro:
 
@@ -148,7 +148,7 @@ cd src/raiarnet
 python -m training.train_raiarnet --name abl-clahe --pipeline clahe-lab --iters 600
 ```
 
-### Referências {#tratamento-de-imagens-referencias}
+### Referências {#referencias-2}
 
 [4] ZUIDERVELD, K. Contrast limited adaptive histogram equalization. In: HECKBERT, P. S. (ed.). **Graphics gems IV**. San Diego: Academic Press, 1994. p. 474-485.
 
@@ -160,11 +160,11 @@ python -m training.train_raiarnet --name abl-clahe --pipeline clahe-lab --iters 
 
 [8] HE, K.; SUN, J.; TANG, X. Guided image filtering. **IEEE Transactions on Pattern Analysis and Machine Intelligence**, v. 35, n. 6, p. 1397-1409, 2013.
 
-## Modelo de identificação construído do zero {#modelo-identificacao-do-zero-modelo-de-identificação-construído-do-zero}
+## Modelo de identificação construído do zero {#modelo-de-identificacao-construido-do-zero}
 
-Construímos o modelo de identificação de aves inteiramente em PyTorch, sem bibliotecas de detecção prontas e sem pesos pré-treinados. Chamamos esse modelo de RaiarNet. O código está em `src/raiarnet/models/`: blocos em `blocks.py`, rede em `raiarnet.py`, alvos e perdas em `losses.py` e decodificação em `decode.py`. A adaptação para contagem por nível e os resultados no teste estão em [contagem e resultados](raiarnet.mdx#contagem-por-nivel-contagem-de-aves-por-nível-e-resultados-do-modelo).
+Construímos o modelo de identificação de aves inteiramente em PyTorch, sem bibliotecas de detecção prontas e sem pesos pré-treinados. Chamamos esse modelo de RaiarNet. O código está em `src/raiarnet/models/`: blocos em `blocks.py`, rede em `raiarnet.py`, alvos e perdas em `losses.py` e decodificação em `decode.py`. A adaptação para contagem por nível e os resultados no teste estão em [contagem e resultados](raiarnet.mdx#contagem-de-aves-por-nivel-e-resultados-do-modelo).
 
-### Decisão de paradigma {#modelo-identificacao-do-zero-decisão-de-paradigma}
+### Decisão de paradigma {#decisao-de-paradigma}
 
 Avaliamos três paradigmas que poderíamos escrever do zero:
 
@@ -176,7 +176,7 @@ Avaliamos três paradigmas que poderíamos escrever do zero:
 
 Formulamos a hipótese de que um detector híbrido de duas cabeças combinaria o melhor dos dois últimos: o heatmap identifica cada ave, e a densidade recupera as aves parcialmente ocultas que não formam um pico nítido. Também consideramos que a anotação por pontos já fornece exatamente o alvo do heatmap. Por isso, escolhemos esse caminho. O estilo YOLO continua como referência externa: a reimplementação do Chicken-YOLO ficou pronta para a comparação da próxima etapa.
 
-### Arquitetura da RaiarNet {#modelo-identificacao-do-zero-arquitetura-da-raiarnet}
+### Arquitetura da RaiarNet {#arquitetura-da-raiarnet}
 
 A Figura 5 resume a arquitetura. A entrada é o quadro completo da C1 (1024 × 576 pixels), já realçado e mascarado fora da ROI.
 
@@ -186,23 +186,23 @@ A Figura 5 resume a arquitetura. A entrada é o quadro completo da C1 (1024 × 5
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-#### Backbone {#modelo-identificacao-do-zero-backbone}
+#### Backbone {#backbone}
 
 O backbone tem quatro estágios. Em cada um, a redução de resolução usa SPD-Conv [9]: o bloco reorganiza cada vizinhança 2 × 2 em canais e aplica uma convolução sem passo, em vez de descartar três de cada quatro pixels como faz a convolução com stride 2. Adotamos esse bloco porque as aves do fundo do corredor têm de 10 a 15 pixels, e qualquer perda espacial precoce apaga essas aves. Depois de cada redução, um bloco CSP (Cross Stage Partial) processa metade dos canais por gargalos residuais e concatena o resultado com a outra metade, o que mantém o custo baixo.
 
 Nos estágios de stride 4, 8 e 16, incluímos atenção por coordenadas [10]. Ela codifica separadamente as direções horizontal e vertical; como as barras da grade das mesas têm orientação dominante, esperávamos que a atenção ajudasse a destacar aves atrás da grade em N1. Implementamos também o CBAM [11] como alternativa. O último estágio tem um SPPF (pooling espacial em pirâmide) para ampliar o campo receptivo.
 
-#### Pescoço {#modelo-identificacao-do-zero-pescoço}
+#### Pescoço {#pescoco}
 
 O pescoço é um BiFPN [12] com três níveis (strides 4, 8 e 16), repetido duas vezes. Cada fusão soma as entradas com pesos aprendidos e normalizados e aplica uma convolução separável em profundidade. O caminho descendente leva contexto semântico para a resolução alta, e o ascendente devolve detalhe aos níveis profundos. A saída de stride 4 (256 × 144 células) alimenta as cabeças: com ela, duas aves só se confundem se os centros estiverem a menos de 4 pixels.
 
-#### Cabeças {#modelo-identificacao-do-zero-cabeças}
+#### Cabeças {#cabecas}
 
 A cabeça de detecção prevê, em cada célula, a probabilidade de existir um centro de ave (heatmap), o tamanho da caixa em escala logarítmica e o deslocamento subcélula do centro, seguindo a formulação de detecção por pontos [13]. Na inferência, cada máximo local 3 × 3 acima do limiar é uma ave. Não aplicamos NMS entre caixas, o que evita suprimir aves aglomeradas. O Soft-NMS [14] ficou implementado como opção de pós-processamento.
 
-A cabeça de densidade prevê um mapa não negativo cuja soma estima o número de aves [15][16]. Ela é usada na [adaptação para contagem](raiarnet.mdx#contagem-por-nivel-contagem-de-aves-por-nível-e-resultados-do-modelo).
+A cabeça de densidade prevê um mapa não negativo cuja soma estima o número de aves [15][16]. Ela é usada na [adaptação para contagem](raiarnet.mdx#contagem-de-aves-por-nivel-e-resultados-do-modelo).
 
-#### Funções de perda {#modelo-identificacao-do-zero-funções-de-perda}
+#### Funções de perda {#funcoes-de-perda}
 
 Implementamos todas as perdas em `src/raiarnet/models/losses.py`:
 
@@ -211,11 +211,11 @@ Implementamos todas as perdas em `src/raiarnet/models/losses.py`:
 - **Wise-IoU** [18] entre a caixa decodificada e a caixa de referência, que pondera o erro pela distância normalizada entre os centros;
 - **erro quadrático** entre o mapa de densidade previsto e o alvo (uma gaussiana de massa 1 por ave) e uma perda de **consistência de contagem** entre a soma do mapa e o número de aves do recorte.
 
-#### Treino {#modelo-identificacao-do-zero-treino}
+#### Treino {#treino}
 
 Treinamos em CPU (AMD Ryzen 5 5600G), sem GPU, com recortes aleatórios de 320 × 320 pixels dos quadros de treino, escala aleatória entre 0,7 e 1,4, lote de 8, otimizador AdamW e taxa de aprendizado com ciclo único (pico de 0,002). As augmentations simulam as condições do aviário: grade metálica sintética sobreposta em faixas do recorte (oclusão do Jump Start), motion blur direcional, variação de exposição, matiz e saturação, conversão para tons de cinza (como nos quadros infravermelhos) e espelhamento horizontal. A cada 300 iterações, avaliamos na validação e guardamos o checkpoint com maior soma de mAP@50 e F1.
 
-### Evolução do treino {#modelo-identificacao-do-zero-evolução-do-treino}
+### Evolução do treino {#evolucao-do-treino}
 
 Treinamos o modelo final por 3.000 iterações (cerca de 75 minutos em CPU). A Figura 6 mostra as perdas de treino e as métricas de validação ao longo das iterações. O melhor checkpoint, na iteração 2.700, foi salvo em `models/trained/raiarnet-r1.pt`.
 
@@ -234,7 +234,7 @@ Treinamos o modelo final por 3.000 iterações (cerca de 75 minutos em CPU). A F
 
 As métricas de validação crescem rapidamente até 1.200 iterações e depois se estabilizam, enquanto a perda de treino continua caindo. Esse comportamento indica que, a partir daí, o limite é a quantidade de dados anotados, e não o tempo de treino. O modelo final tem 1,16 milhão de parâmetros.
 
-### Referências {#modelo-identificacao-do-zero-referencias}
+### Referências {#referencias-3}
 
 [9] SUNKARA, R.; LUO, T. No more strided convolutions or pooling: a new CNN building block for low-resolution images and small objects. In: EUROPEAN CONFERENCE ON MACHINE LEARNING AND PRINCIPLES AND PRACTICE OF KNOWLEDGE DISCOVERY IN DATABASES, 2022, Grenoble. **Proceedings** [...]. Cham: Springer, 2023. p. 443-459.
 
@@ -256,11 +256,11 @@ As métricas de validação crescem rapidamente até 1.200 iterações e depois 
 
 [18] TONG, Z. *et al*. **Wise-IoU**: bounding box regression loss with dynamic focusing mechanism. arXiv:2301.10051, 2023. Disponível em: [https://arxiv.org/abs/2301.10051](https://arxiv.org/abs/2301.10051). Acesso em: 14 out. 2026.
 
-## Contagem de aves por nível e resultados do modelo {#contagem-por-nivel-contagem-de-aves-por-nível-e-resultados-do-modelo}
+## Contagem de aves por nível e resultados do modelo {#contagem-de-aves-por-nivel-e-resultados-do-modelo}
 
-Nesta etapa, adaptamos o modelo de identificação construído do zero, a [RaiarNet](raiarnet.mdx#modelo-identificacao-do-zero-modelo-de-identificação-construído-do-zero), para entregar o que o projeto precisa: a contagem direta de aves em N0, N1 e N2 a cada instante, a partir de uma imagem ou de um vídeo `.mp4`. A regra de contagem segue a decisão registrada em [níveis e regra de contagem](../funcionamento.mdx#niveis-e-regra-de-contagem-níveis-do-jump-start-e-regra-de-contagem).
+Nesta etapa, adaptamos o modelo de identificação construído do zero, a [RaiarNet](raiarnet.mdx#modelo-de-identificacao-construido-do-zero), para entregar o que o projeto precisa: a contagem direta de aves em N0, N1 e N2 a cada instante, a partir de uma imagem ou de um vídeo `.mp4`. A regra de contagem segue a decisão registrada em [níveis e regra de contagem](../funcionamento.mdx#niveis-do-jump-start-e-regra-de-contagem).
 
-### Do detector à contagem por nível {#contagem-por-nivel-do-detector-à-contagem-por-nível}
+### Do detector à contagem por nível {#do-detector-a-contagem-por-nivel}
 
 Implementamos a adaptação em `src/raiarnet/models/counter.py`. Para cada quadro, a RaiarNet produz duas estimativas por nível:
 
@@ -275,7 +275,7 @@ Escolhemos o tamanho da janela e a tolerância na validação, entre 18 combina�
 
 Em nenhum momento calculamos N1 como total menos N0 e N2: cada nível é medido no próprio polígono, e as câmeras não são somadas.
 
-### Estabilização temporal no vídeo {#contagem-por-nivel-estabilização-temporal-no-vídeo}
+### Estabilização temporal no vídeo {#estabilizacao-temporal-no-video}
 
 Em vídeo, a contagem de um quadro oscila quando aves se cruzam ou ficam momentaneamente ocultas. Aplicamos um filtro de Kalman unidimensional por nível [19], com modelo de nível constante: a variância do processo (0,5) representa aves entrando e saindo entre quadros, e a da medição (4,0), o ruído do detector. Uma média móvel exponencial também está disponível como alternativa.
 
@@ -296,7 +296,7 @@ A Figura 7 mostra a série de contagem ao longo do vídeo diurno, comparada com 
 
 O filtro reduziu a variação média entre quadros processados consecutivos de 2,78 para 0,75 ave em N0 e de 0,94 para 0,26 ave em N1; a maior oscilação de N0 caiu de 10,9 para 2,5 aves. Em N0, a série acompanha a anotação no período de treino, mas fica abaixo dela no período de teste, o que discutimos a seguir.
 
-### Resultados no teste {#contagem-por-nivel-resultados-no-teste}
+### Resultados no teste {#resultados-no-teste}
 
 Avaliamos o modelo final nos 7 quadros de teste (6 diurnos e 1 noturno), que o modelo não viu no treino. O limiar de confiança (0,30) foi escolhido na validação. A Figura 8 mostra as predições em um quadro de teste diurno e no noturno.
 
@@ -306,7 +306,7 @@ Avaliamos o modelo final nos 7 quadros de teste (6 diurnos e 1 noturno), que o m
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-#### Identificação {#contagem-por-nivel-identificação}
+#### Identificação {#identificacao}
 
 | Métrica | Validação | Teste |
 | --- | ---: | ---: |
@@ -316,7 +316,7 @@ Avaliamos o modelo final nos 7 quadros de teste (6 diurnos e 1 noturno), que o m
 | Revocação | 0,680 | 0,504 |
 | F1 | 0,696 | 0,536 |
 
-#### Contagem por nível {#contagem-por-nivel-contagem-por-nível}
+#### Contagem por nível {#contagem-por-nivel}
 
 | Nível | MAE | RMSE | MAPE | Viés médio |
 | --- | ---: | ---: | ---: | ---: |
@@ -325,11 +325,11 @@ Avaliamos o modelo final nos 7 quadros de teste (6 diurnos e 1 noturno), que o m
 | N2 · plataforma | 1,00 | 1,25 | 50,0% | +1,0 |
 | Total da ROI | 11,88 | 13,15 | 8,7% | −11,9 |
 
-A fusão sensível à oclusão reduziu o erro de N0 em relação às duas estimativas isoladas (MAE de 16,14 só com detecção e de 18,73 só com densidade) e o erro total de 14,57 para 11,88 aves. O modelo tem 1,16 milhão de parâmetros e processa 3,5 quadros por segundo na CPU usada nos testes, incluindo pré-processamento, rede e decodificação. Esse desempenho atende a uma amostragem de um quadro a cada poucos segundos, mas ainda precisa ser medido na Raspberry Pi prevista nos [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais).
+A fusão sensível à oclusão reduziu o erro de N0 em relação às duas estimativas isoladas (MAE de 16,14 só com detecção e de 18,73 só com densidade) e o erro total de 14,57 para 11,88 aves. O modelo tem 1,16 milhão de parâmetros e processa 3,5 quadros por segundo na CPU usada nos testes, incluindo pré-processamento, rede e decodificação. Esse desempenho atende a uma amostragem de um quadro a cada poucos segundos, mas ainda precisa ser medido na Raspberry Pi prevista nos [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais).
 
 Também testamos a inferência com espelhamento horizontal (TTA). Ela aumentou o mAP@50 para 0,441, mas piorou a contagem de N0 (MAE de 28,2), porque deslocou a calibração do limiar escolhido na validação. Por isso, o modelo final não usa TTA.
 
-#### Leitura dos resultados {#contagem-por-nivel-leitura-dos-resultados}
+#### Leitura dos resultados {#leitura-dos-resultados}
 
 - Em N1, no nível parcialmente oculto, que motivou a proibição da conta por diferença, o erro médio ficou abaixo de 1 ave (2,9%). Nesse teste, a medição direta evitou atribuir a N1 os erros de contagem dos outros níveis.
 - **O quadro noturno foi contado sem erro** em N0, N1 e N2.
@@ -337,17 +337,17 @@ Também testamos a inferência com espelhamento horizontal (TTA). Ela aumentou o
 - **N2 tem MAPE alto por ter poucas aves**: com 0 a 2 aves no nível durante o dia, 1 ave a mais representa 50%.
 - A queda entre validação e teste mostra que **9 quadros de treino são pouco**. A contagem manual de N0 também cresceu de 101 para 116 aves ao longo do vídeo, e parte desse crescimento pode refletir a anotação mais minuciosa dos últimos quadros.
 
-### Limitações e próximos passos {#contagem-por-nivel-limitações-e-próximos-passos}
+### Limitações e próximos passos {#limitacoes-e-proximos-passos}
 
 Concluímos nesta entrega o modelo de identificação construído do zero e a sua adaptação para contagem por nível. Registramos o que ainda não foi feito, para orientar a próxima etapa:
 
 1. **Comparação com o Chicken-YOLO** [20]: deixamos pronta a reimplementação do baseline em `src/raiarnet/baseline/` (YOLO11n com MSEIExtractor, CGDown e DHMSEAM, com 5,43 milhões de parâmetros e 8,5 GFLOPs, próximos dos 5,5 milhões e 9,0 GFLOPs do artigo) e o protocolo de benchmark em `src/raiarnet/evaluation/benchmark.py`, com mesmos quadros, ROI e escolha de limiar na validação. A comparação será feita em conjunto com o colega responsável pelo Chicken-YOLO. Um ponto de atenção: o baseline precisa receber número de passos de otimização equivalente ao da RaiarNet (cerca de 3.000), pois 250 épocas sobre 9 imagens correspondem a apenas 750 passos.
-2. **Ablação do pré-processamento com o modelo**: o modelo final usa os quadros originais com a máscara de ROI. As medidas sem modelo estão em [tratamento de imagens](raiarnet.mdx#tratamento-de-imagens-tratamento-de-imagens-do-aviário); falta treinar a RaiarNet com cada pipeline de realce.
+2. **Ablação do pré-processamento com o modelo**: o modelo final usa os quadros originais com a máscara de ROI. As medidas sem modelo estão em [tratamento de imagens](raiarnet.mdx#tratamento-de-imagens-do-aviario); falta treinar a RaiarNet com cada pipeline de realce.
 3. **Mais dados de treino**: densificar os rótulos por fluxo óptico (já implementado em `src/raiarnet/labeling/densify.py`, com 22 quadros extras) e anotar gravações de outros dias e idades do lote.
 4. **Regressão de tamanho e recall no fundo de N0**: aumentar o peso das perdas de caixa e a resolução efetiva no fundo do corredor.
 5. **Vista complementar C2**: testar se a vista reduz a oclusão de N1 com polígonos próprios e resultados separados. A cobertura de N2 à noite permanece uma lacuna; verificar com a Raiar se é possível resolvê-la com o enquadramento e os dados disponíveis antes de propor outra câmera.
 
-### Referências {#contagem-por-nivel-referencias}
+### Referências {#referencias}
 
 [19] KALMAN, R. E. A new approach to linear filtering and prediction problems. **Journal of Basic Engineering**, v. 82, n. 1, p. 35-45, 1960.
 

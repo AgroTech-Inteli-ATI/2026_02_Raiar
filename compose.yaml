@@ -4,7 +4,7 @@ services:
     image: raiar/vision:${RAIAR_TAG:-0.1.0}
     build:
       context: .
-      dockerfile: sprint-3/docker/chicken-yolo/Dockerfile
+      dockerfile: docker/chicken-yolo/Dockerfile
       args:
         MODELO: ${MODELO:-coco}
     user: "1000:1000"

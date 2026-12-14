@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.12" },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "map:verify": "tsx scripts/verify-map-calibration.ts",

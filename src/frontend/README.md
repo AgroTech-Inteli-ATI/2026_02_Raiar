@@ -4,8 +4,7 @@ Aplicação web em React, TypeScript e Vite para acompanhar alertas, câmeras, m
 
 ## Requisitos
 
-- Node.js 20.19 ou superior para o frontend.
-- Node.js 22 ou superior para o backend.
+- Node.js 22.12 ou superior (a mesma versão atende ao frontend e ao backend).
 - npm.
 - Docker Desktop com Docker Compose para iniciar o banco local.
 
@@ -17,7 +16,7 @@ No PowerShell, entre na pasta do frontend e crie o arquivo de configuração loc
 
 ```powershell
 cd src/frontend
-if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (-not (Test-Path .env.local)) { Copy-Item .env.exemplo .env.local }
 notepad .env.local
 ```
 
@@ -56,7 +55,7 @@ Em outro terminal, configure e inicie o frontend:
 
 ```powershell
 cd src/frontend
-if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (-not (Test-Path .env.local)) { Copy-Item .env.exemplo .env.local }
 notepad .env.local
 npm install
 npm run dev
@@ -146,7 +145,7 @@ As abas aceitam as setas esquerda e direita, Home e End. O foco do teclado perma
 
 ## Variáveis locais
 
-O arquivo `.env.example` contém os nomes das variáveis usadas pelo Vite:
+O arquivo `.env.exemplo` contém os nomes das variáveis usadas pelo Vite:
 
 - `VITE_API_BASE_URL` define o caminho da API usado pelo navegador. Deixe vazio para o modo demonstrativo.
 - `RAIAR_BACKEND_URL` define o endereço local do backend lido pelo processo Node do Vite.

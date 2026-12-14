@@ -7,13 +7,13 @@ description: "API, autenticação, histórico de lotes e evolução do banco de 
 
 Comece pela implementação atual do backend. As seções seguintes registram a integração do nó e o esquema inicial do banco, para explicar sua evolução. Na operação, use as migrações e o README do backend: o esquema inicial não contém todas as tabelas e regras atuais.
 
-## Backend e integração com o banco de dados {#backend-backend-e-integração-com-o-banco-de-dados}
+## Backend e integração com o banco de dados {#backend-e-integracao-com-o-banco-de-dados}
 
-Na Sprint 4, foi implementado o backend para cadastrar dispositivos, câmeras, aviários e lotes, receber os resultados da visão computacional e consultar o histórico. O código fica em `src/backend/`, com Node.js 22 ou superior, TypeScript e Fastify. O banco é PostgreSQL, executado localmente ou no Supabase. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Na Sprint 4, foi implementado o backend para cadastrar dispositivos, câmeras, aviários e lotes, receber os resultados da visão computacional e consultar o histórico. O código fica em `src/backend/`, com Node.js 22 ou superior, TypeScript e Fastify. O banco é PostgreSQL, executado localmente ou no Supabase. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
-### Funcionamento e estrutura {#backend-funcionamento-e-estrutura}
+### Funcionamento e estrutura {#funcionamento-e-estrutura}
 
-O processamento das imagens permanece na Raspberry Pi. Cada análise é guardada no SQLite local e enviada pelo sincronizador à API. O backend valida os dados, grava os registros no PostgreSQL e disponibiliza consultas para a aplicação, conforme a Figura 1. Esse fluxo dá continuidade à [integração da Sprint 3](backend.mdx#integracao-no-banco-integração-do-nó-de-borda-com-o-banco-de-dados).
+O processamento das imagens permanece na Raspberry Pi. Cada análise é guardada no SQLite local e enviada pelo sincronizador à API. O backend valida os dados, grava os registros no PostgreSQL e disponibiliza consultas para a aplicação, conforme a Figura 1. Esse fluxo dá continuidade à [integração da Sprint 3](backend.mdx#integracao-do-no-de-borda-com-o-banco-de-dados).
 
 **Figura 1 – Fluxo dos resultados até o banco de dados**
 
@@ -35,7 +35,7 @@ flowchart LR
 | `src/backend/tests/` | Testes da API, conexão, segurança e histórico de lotes |
 | `src/database/` | Esquema SQL e migrações compartilhados com a integração existente |
 
-### Dados armazenados {#backend-dados-armazenados}
+### Dados armazenados {#dados-armazenados}
 
 O esquema inicial foi complementado com os campos aprovados pela equipe e com o histórico de ocupação dos aviários.
 
@@ -51,7 +51,7 @@ O esquema inicial foi complementado com os campos aprovados pela equipe e com o 
 
 Dispositivos e câmeras podem ser desativados sem excluir os registros. Nos lotes, idade, data de referência e origem da informação devem estar preenchidas juntas ou permanecer nulas. Uma análise inválida mantém contagens nulas; um quadro válido sem aves pode ter contagem zero.
 
-#### Lote no momento da captura {#backend-lote-no-momento-da-captura}
+#### Lote no momento da captura {#lote-no-momento-da-captura}
 
 A análise é associada ao lote que ocupava o aviário em `capturado_em`. Assim, uma imagem capturada no lote 1 e enviada depois da entrada do lote 2 continua vinculada ao lote 1. Os intervalos de ocupação incluem o início e excluem o fim; uma captura no instante exato da troca pertence ao lote novo. O banco impede ocupações sobrepostas.
 
@@ -75,7 +75,7 @@ O exemplo se baseia na regra de histórico de ocupação do backend.  Horários 
 
 </div>
 
-### Rotas e acesso {#backend-rotas-e-acesso}
+### Rotas e acesso {#rotas-e-acesso}
 
 | Rota | Operações e finalidade |
 | --- | --- |
@@ -91,9 +91,9 @@ As listas de cadastros e análises têm paginação por `limit` e `offset`, com 
 
 As requisições protegidas usam `Authorization: Bearer TOKEN`. `RAIAR_API_TOKEN` é uma credencial de serviço para integrações entre servidores; `RAIAR_SYNC_TOKEN` é exclusivo da ingestão. Para usuários, a integração opcional com Supabase Auth valida o JWT e lê o perfil de `app_metadata.role`: gestor mantém os quatro cadastros e as ocupações; operador consulta os dados e mantém dispositivos e câmeras. O token de serviço não deve ser incluído no frontend.
 
-### Execução local {#backend-execução-local}
+### Execução local {#execucao-local}
 
-Na raiz do repositório, com Node.js 22 ou superior instalado, execute no PowerShell:
+Na raiz do repositório, com Node.js 22.12 ou superior instalado, execute no PowerShell:
 
 ```powershell
 cd src/backend
@@ -122,11 +122,11 @@ npm run migrate
 npm run dev
 ```
 
-A API responde em `http://127.0.0.1:3000`. As migrações `002` a `005` são aplicadas em ordem e controladas para evitar reaplicação ou alteração silenciosa de scripts já executados. A conexão reutiliza um pool e usa transações para operações relacionadas. Com `DATABASE_SSL=true`, TLS e verificação de certificado prevalecem sobre parâmetros da URL, incluindo `ssl=0` e `ssl=no-verify`.
+A API responde em `http://127.0.0.1:3000`. Em um banco vazio, `schema.sql` é aplicado primeiro, como migração inicial; depois, as migrações `002` a `014` são aplicadas em ordem e controladas para evitar reaplicação ou alteração silenciosa de scripts já executados. A conexão reutiliza um pool e usa transações para operações relacionadas. Com `DATABASE_SSL=true`, TLS e verificação de certificado prevalecem sobre parâmetros da URL, incluindo `ssl=0` e `ssl=no-verify`.
 
 Para conectar o nó, configure `RAIAR_SYNC_URL=https://SEU_BACKEND/ingest-analyses`, o mesmo `RAIAR_SYNC_TOKEN` e o ID numérico da câmera cadastrada. O HTTPS é exigido fora de localhost. O uso de Supabase requer uma conexão PostgreSQL, não a URL HTTP da API de dados. As opções completas estão em `src/backend/README.md`.
 
-### Validação e limites {#backend-validação-e-limites}
+### Validação e limites {#validacao-e-limites}
 
 Os comandos de verificação, executados em `src/backend/`, são:
 
@@ -140,11 +140,11 @@ A validação local da entrega registrou 35 testes aprovados e um teste com Post
 
 A publicação e a aplicação das migrações no ambiente da equipe dependem da configuração desse ambiente. O token de sincronização ainda é compartilhado entre os nós. Configuração remota da coleta, agregação histórica, telemetria, geração de alertas e retenção de imagens permanecem fora desta implementação.
 
-## Integração do nó de borda com o banco de dados {#integracao-no-banco-integração-do-nó-de-borda-com-o-banco-de-dados}
+## Integração do nó de borda com o banco de dados {#integracao-do-no-de-borda-com-o-banco-de-dados}
 
-Esta seção registra a integração inicial entre a captura no Raspberry Pi e o banco de dados, além das alterações no esquema inicial (`src/database/schema.sql`, descrito em [Banco de dados: primeira versão](backend.mdx#banco-de-dados-banco-de-dados-primeira-versão)) para recebê-la. O nó guarda cada análise primeiro em um histórico local e só depois a envia, de modo que uma queda de rede não perde resultados, como pede o RNF04. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Esta seção registra a integração inicial entre a captura no Raspberry Pi e o banco de dados, além das alterações no esquema inicial (`src/database/schema.sql`, descrito em [Banco de dados: primeira versão](backend.mdx#banco-de-dados-primeira-versao)) para recebê-la. O nó guarda cada análise primeiro em um histórico local e só depois a envia, de modo que uma queda de rede não perde resultados, como pede o RNF04. Os termos técnicos estão no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
-### Caminho dos dados {#integracao-no-banco-caminho-dos-dados}
+### Caminho dos dados {#caminho-dos-dados}
 
 **Figura 3 – Do quadro da câmera ao registro no banco**
 
@@ -162,7 +162,7 @@ flowchart LR
 
 O `vision` captura um quadro por câmera a cada intervalo e grava a análise no histórico local. O `sync` consulta o histórico a cada cinco minutos, envia as análises ainda não confirmadas e só marca como entregues os identificadores que o servidor devolve em `accepted_analysis_ids`. A Edge Function confere o token e entrega o lote à função SQL `ingest_analyses`, que grava as análises e informa quais aceitou.
 
-### Contrato do envio {#integracao-no-banco-contrato-do-envio}
+### Contrato do envio {#contrato-do-envio}
 
 O `sync` faz um `POST` com o cabeçalho `Authorization: Bearer TOKEN` e o corpo abaixo. O token é o valor de `RAIAR_SYNC_TOKEN` no `.env` do nó.
 
@@ -186,7 +186,7 @@ O `sync` faz um `POST` com o cabeçalho `Authorization: Bearer TOKEN` e o corpo 
 }
 ```
 
-A resposta de sucesso é `200` com `{"accepted_analysis_ids": [...], "rejected": [{"id": "...", "reason": "..."}]}`. O nó só dá por entregues os identificadores aceitos; os rejeitados continuam na fila e são reenviados no ciclo seguinte. O `sync` mostra no seu resultado o total de recusas (`rejected_count`) e o motivo das dez primeiras (`rejected`), e a [lista de mensagens e correções](captura-operacao.mdx#falhas-e-do-teste-para-producao-mapa-de-falhas) diz o que fazer com cada motivo.
+A resposta de sucesso é `200` com `{"accepted_analysis_ids": [...], "rejected": [{"id": "...", "reason": "..."}]}`. O nó só dá por entregues os identificadores aceitos; os rejeitados continuam na fila e são reenviados no ciclo seguinte. O `sync` mostra no seu resultado o total de recusas (`rejected_count`) e o motivo das dez primeiras (`rejected`), e a [lista de mensagens e correções](captura-operacao.mdx#mapa-de-falhas) diz o que fazer com cada motivo.
 
 **Tabela 1 – Respostas da Edge Function**
 
@@ -202,7 +202,7 @@ A resposta de sucesso é `200` com `{"accepted_analysis_ids": [...], "rejected":
 
 A elaboração se baseou em `supabase/functions/ingest-analyses/handler.ts`.
 
-### Extensão do esquema {#integracao-no-banco-extensão-do-esquema}
+### Extensão do esquema {#extensao-do-esquema}
 
 O esquema inicial não tem onde guardar as análises, apenas os alertas. A proposta está em `src/database/migrations/002_analises.sql` e precisa de revisão do responsável pelo banco antes de ir para produção. Ela acrescenta duas tabelas e a função de ingestão.
 
@@ -226,7 +226,7 @@ Decisões da integração inicial:
 - **Sem alertas.** Esta versão grava as análises, mas não gera linhas em `alerts`; a regra de quando uma contagem vira alerta ainda não foi definida.
 - **Acesso fechado.** As duas tabelas têm RLS ligado (a segurança por linha do PostgreSQL) e nenhuma política, então só a chave de serviço do Supabase, usada pela Edge Function, as acessa. Essa chave nunca vai para o Raspberry Pi.
 
-### Como colocar no ar {#integracao-no-banco-como-colocar-no-ar}
+### Como colocar no ar {#como-colocar-no-ar}
 
 Estes passos ainda não foram executados no Supabase da equipe.
 
@@ -236,7 +236,7 @@ Estes passos ainda não foram executados no Supabase da equipe.
 4. Publicar com `supabase functions deploy ingest-analyses --no-verify-jwt`. A verificação padrão de JWT é desligada porque o nó se autentica pelo próprio token.
 5. No `.env` do nó, definir `RAIAR_SYNC_URL=https://PROJECT_REF.supabase.co/functions/v1/ingest-analyses`, o mesmo `RAIAR_SYNC_TOKEN` e `RAIAR_CAMERA_ID` com o `camera.id`.
 
-### O que foi validado {#integracao-no-banco-o-que-foi-validado}
+### O que foi validado {#o-que-foi-validado}
 
 **Tabela 3 – Situação das partes da integração**
 
@@ -250,15 +250,15 @@ Estes passos ainda não foram executados no Supabase da equipe.
 
 <p className="figure-source">Fonte: produzido pela equipe, 2026</p>
 
-## Banco de dados: primeira versão {#banco-de-dados-banco-de-dados-primeira-versão}
+## Banco de dados: primeira versão {#banco-de-dados-primeira-versao}
 
-Esta seção registra o esquema inicial de lotes, aviários, Raspberry Pis, câmeras e alertas. O aviário é o espaço físico; o lote é o grupo de aves que o ocupa. Na Raiar, cada lote ocupa um aviário, mas a identificação do espaço precisa continuar estável quando o lote muda. A separação atende à distinção proposta no [dicionário de dados](dados.mdx#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial) e ao cadastro previsto no requisito RF02 dos [requisitos](requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais).
+Esta seção registra o esquema inicial de lotes, aviários, Raspberry Pis, câmeras e alertas. O aviário é o espaço físico; o lote é o grupo de aves que o ocupa. Na Raiar, cada lote ocupa um aviário, mas a identificação do espaço precisa continuar estável quando o lote muda. A separação atende à distinção proposta no [dicionário de dados](dados.mdx#dicionario-de-dados-e-coleta-inicial) e ao cadastro previsto no requisito RF02 dos [requisitos](requisitos.mdx#requisitos-funcionais-e-nao-funcionais).
 
-Cada aviário pode ser dividido em boxes, que são divisões internas do espaço. Seus identificadores ficam na coluna `aviary.box_identifiers`, como uma lista de nomes ou códigos. O termo também está definido no [glossário](../apoio/glossario.mdx#glossario-glossário-em-linguagem-simples).
+Cada aviário pode ser dividido em boxes, que são divisões internas do espaço. Seus identificadores ficam na coluna `aviary.box_identifiers`, como uma lista de nomes ou códigos. O termo também está definido no [glossário](../apoio/glossario.mdx#glossario-em-linguagem-simples).
 
 O código desta versão está em `src/database/schema.sql`. O script cria todas as tabelas em um banco PostgreSQL que ainda não as contenha. A presença do arquivo no repositório não comprova que ele já foi executado em um banco em operação.
 
-### Entidades e relacionamentos {#banco-de-dados-entidades-e-relacionamentos}
+### Entidades e relacionamentos {#entidades-e-relacionamentos}
 
 Cada tabela tem um identificador próprio. As chaves estrangeiras ligam um registro ao identificador de outra tabela; por exemplo, `camera.aviary_id` aponta para `aviary.id`. A Figura 4 mostra esses vínculos. O texto sobre cada seta é o campo que guarda a referência.
 
@@ -286,20 +286,20 @@ A elaboração se baseou em `src/database/schema.sql`.
 
 **Exemplo fictício:** o lote `31` ocupa atualmente o aviário `7`; a câmera `12` pertence a esse aviário e está associada ao Raspberry Pi `4`. Um alerta com `camera_id = 12` e `aviary_id = 7` respeita as relações. Se o mesmo alerta trouxer `aviary_id = 8`, o banco o rejeita, mesmo que o aviário `8` exista, porque essa não é a associação da câmera `12`.
 
-### Campos e regras {#banco-de-dados-campos-e-regras}
+### Campos e regras {#campos-e-regras}
 
 As tabelas a seguir apresentam os nomes e tipos do PostgreSQL. Obrigatório significa `NOT NULL`; uma chave estrangeira só aceita valores que existam na tabela referenciada. Os campos `id` declarados como `GENERATED ALWAYS AS IDENTITY` são gerados pelo banco. Os exemplos desta página são fictícios.
 
-#### Lote (`lot`) {#banco-de-dados-lote-lot}
+#### Lote (`lot`) {#lote-lot}
 
 | Campo | Tipo | Obrigatório | Significado e regra |
 | --- | --- | --- | --- |
 | `id` | `integer` | Sim | Chave primária gerada automaticamente. É a referência estável do grupo de aves, inclusive quando o nome usado pela equipe mudar. |
 | `name` | `character varying` | Sim | Nome ou código operacional do lote. O banco exige um valor, mas não impede que dois lotes tenham o mesmo nome; para distingui-los, usa-se `id`. |
 
-O lote não guarda o identificador de um aviário: a associação ativa fica em `aviary.current_lot_id`. Assim, o mesmo aviário pode receber um novo lote sem trocar seu próprio `id`. O cadastro inicial do lote ainda não contém idade, data de alojamento ou quantidade de aves. Esses dados são descritos como necessários ou desejáveis no [dicionário de dados](dados.mdx#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial), mas não fazem parte deste esquema.
+O lote não guarda o identificador de um aviário: a associação ativa fica em `aviary.current_lot_id`. Assim, o mesmo aviário pode receber um novo lote sem trocar seu próprio `id`. O cadastro inicial do lote ainda não contém idade, data de alojamento ou quantidade de aves. Esses dados são descritos como necessários ou desejáveis no [dicionário de dados](dados.mdx#dicionario-de-dados-e-coleta-inicial), mas não fazem parte deste esquema.
 
-#### Aviário (`aviary`) {#banco-de-dados-aviário-aviary}
+#### Aviário (`aviary`) {#aviario-aviary}
 
 | Campo | Tipo | Obrigatório | Significado e regra |
 | --- | --- | --- | --- |
@@ -317,7 +317,7 @@ O lote não guarda o identificador de um aviário: a associação ativa fica em 
 
 Câmeras e alertas mantêm o vínculo com `aviary.id`. A lista de boxes é uma informação do cadastro do aviário e ainda não cria uma associação de câmera ou alerta com uma divisão específica.
 
-#### Raspberry Pi (`raspberry`) {#banco-de-dados-raspberry-pi-raspberry}
+#### Raspberry Pi (`raspberry`) {#raspberry-pi-raspberry}
 
 | Campo | Tipo | Obrigatório | Significado e regra |
 | --- | --- | --- | --- |
@@ -328,7 +328,7 @@ Câmeras e alertas mantêm o vínculo com `aviary.id`. A lista de boxes é uma i
 
 `name` serve à identificação humana, enquanto `hostname` identifica o cadastro pelo nome de rede. O banco não limita quantas câmeras podem apontar para o mesmo `raspberry.id`.
 
-#### Câmera (`camera`) {#banco-de-dados-câmera-camera}
+#### Câmera (`camera`) {#camera-camera}
 
 | Campo | Tipo | Obrigatório | Significado e regra |
 | --- | --- | --- | --- |
@@ -337,9 +337,9 @@ Câmeras e alertas mantêm o vínculo com `aviary.id`. A lista de boxes é uma i
 | `model` | `character varying` | Não | Modelo da câmera, se conhecido. É independente de `raspberry.model` e pode ficar vazio. |
 | `aviary_id` | `integer` | Sim | Chave estrangeira para `aviary.id`; indica o aviário ao qual a câmera está vinculada. Um ID inexistente é rejeitado. |
 
-A câmera precisa ter simultaneamente um Raspberry Pi e um aviário cadastrados. A restrição `UNIQUE (id, aviary_id)` permite que o alerta referencie o par câmera–aviário e confira se ambos correspondem. O vínculo com o Raspberry Pi é um cadastro lógico; a forma de obter o vídeo pelo servidor de câmeras ainda depende das verificações descritas na [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-arquitetura-preliminar-de-medição-por-nível).
+A câmera precisa ter simultaneamente um Raspberry Pi e um aviário cadastrados. A restrição `UNIQUE (id, aviary_id)` permite que o alerta referencie o par câmera–aviário e confira se ambos correspondem. O vínculo com o Raspberry Pi é um cadastro lógico; a forma de obter o vídeo pelo servidor de câmeras ainda depende das verificações descritas na [arquitetura preliminar](../funcionamento.mdx#arquitetura-preliminar-de-medicao-por-nivel).
 
-#### Alerta (`alerts`) {#banco-de-dados-alerta-alerts}
+#### Alerta (`alerts`) {#alerta-alerts}
 
 | Campo | Tipo | Obrigatório | Significado e regra |
 | --- | --- | --- | --- |
@@ -351,7 +351,7 @@ A câmera precisa ter simultaneamente um Raspberry Pi e um aviário cadastrados.
 
 A restrição composta `alerts_camera_aviary_fkey` exige que `(camera_id, aviary_id)` corresponda a `(id, aviary_id)` na tabela `camera`. A chave estrangeira `alerts_aviary_id_fkey` também confirma que o aviário existe. O alerta guarda `aviary_id` explicitamente para identificar o local no próprio registro; o par de IDs impede que ele seja diferente do aviário da câmera. `datetime` não distingue, por si só, o horário em que a situação ocorreu do horário em que o registro foi inserido: essa convenção ainda precisa ser definida.
 
-### Criação do esquema {#banco-de-dados-criação-do-esquema}
+### Criação do esquema {#criacao-do-esquema}
 
 O script cria `raspberry` e `lot` primeiro, depois `aviary`, `camera` e `alerts`, respeitando a ordem das chaves estrangeiras. A criação ocorre em uma transação: se algum comando falhar, nenhuma das tabelas criadas nessa execução é confirmada. O arquivo destina-se à criação inicial das tabelas e não altera registros de um esquema anterior.
 
@@ -365,7 +365,7 @@ SET box_identifiers = ARRAY['B1', 'B2', 'B3']::text[]
 WHERE id = 7;
 ```
 
-### Como consultar as relações {#banco-de-dados-como-consultar-as-relações}
+### Como consultar as relações {#como-consultar-as-relacoes}
 
 Para localizar a câmera e o aviário de um alerta, `alerts.camera_id` aponta para `camera.id` e `alerts.aviary_id` aponta para `aviary.id`. A partir do aviário, `current_lot_id` permite consultar o lote atual. A consulta abaixo mostra esses vínculos para um alerta específico:
 

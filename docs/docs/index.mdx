@@ -6,14 +6,17 @@ description: "Problema, escopo do projeto e proposta de cobertura das câmeras n
 
 # A solução e seu escopo
 
-O projeto usa imagens para acompanhar a distribuição das aves visíveis nos níveis do Jump Start durante a recria. As quatro páginas principais explicam a proposta, o funcionamento, os resultados e o painel. Os procedimentos de instalação e reprodução dos testes estão na referência técnica.
+O projeto usa imagens para acompanhar a distribuição das aves visíveis nos níveis do Jump Start durante a recria. As páginas do percurso principal explicam a proposta, o funcionamento, os resultados, o painel, a instalação e os próximos passos. Os procedimentos detalhados e a reprodução dos testes estão na referência técnica.
 
 | Percurso principal | O que você encontra |
 | --- | --- |
 | **A solução e seu escopo** | Problema, contexto do aviário e proposta de cobertura, nesta página. |
 | [Como funciona](funcionamento.mdx) | Caminho das imagens e regra de leitura dos níveis. |
 | [Resultados e validação](resultados.mdx) | O que foi avaliado, em quais condições e com quais limites. |
-| [Como acompanhar pelo painel](painel.mdx) | Interface disponível, demonstração e dados que dependem de integração. |
+| [Painel](painel/visao-geral.mdx) | Interface disponível, demonstração e dados que dependem de integração. |
+| [Mapa e câmeras](mapa-cameras.mdx) | Como organizar as câmeras, consultar o mapa e acompanhar a comunicação das fontes. |
+| [Instalação e configuração](instalacao.md) | Passo a passo para instalar a API, o painel e o detector e verificar uma análise de ponta a ponta. |
+| [Próximos passos](proximos-passos.md) | Plano para validar a solução em campo e avaliar a expansão. |
 
 Os termos usados no projeto estão no [glossário](apoio/glossario.mdx). Os [perfis de uso](apoio/perfis.mdx), os [requisitos](tecnico/requisitos.mdx) e o [histórico](apoio/historico.mdx) complementam este percurso.
 
@@ -25,27 +28,27 @@ A proposta é acompanhar a distribuição das aves visíveis entre piso, faixa i
 
 O piloto deve conectar captura, processamento, armazenamento e consulta em um cenário delimitado. O desempenho dos modelos, o acesso às câmeras e a apresentação dos resultados precisam ser verificados em conjunto. As definições completas de escopo e cobertura estão nas seções seguintes.
 
-## Proposta de solução {#proposta-de-solucao-proposta-de-solução}
+## Proposta de solução {#proposta-de-solucao}
 
 Propomos analisar imagens para acompanhar a distribuição das aves visíveis entre os níveis do Jump Start durante uma parte definida da recria. Jump Start é o nome de um sistema de recria da Vencomatic. Ele tem linhas para oferecer ração e água e plataformas ajustáveis. Durante o crescimento, as aves aprendem a se deslocar entre os níveis e a usar os poleiros. Aviário é o galpão onde ficam as aves; Jump Start é o sistema instalado dentro dele. A descrição do sistema baseia-se na [página do fabricante](https://www.vencomaticgroup.com/layers/jump-start).
 
-A análise de imagens por computador é chamada visão computacional. Neste projeto, ela serve para identificar e contar aves que aparecem nas imagens, não para enxergar o aviário inteiro. O [glossário](apoio/glossario.mdx#glossario-glossário-em-linguagem-simples) explica essa e outras expressões usadas nas páginas. A solução deverá guardar as contagens e os percentuais por nível para que a equipe técnica possa consultar a evolução por câmera, horário e idade do lote.
+A análise de imagens por computador é chamada visão computacional. Neste projeto, ela serve para identificar e contar aves que aparecem nas imagens, não para enxergar o aviário inteiro. O [glossário](apoio/glossario.mdx#glossario-em-linguagem-simples) explica essa e outras expressões usadas nas páginas. A solução deverá guardar as contagens e os percentuais por nível para que a equipe técnica possa consultar a evolução por câmera, horário e idade do lote.
 
 O primeiro protótipo funcional, ou produto mínimo viável (MVP), deve testar se essa medição é possível e útil com imagens reais da Raiar. A decisão sobre o manejo continuará com a equipe responsável. Antes de desenvolver a contagem, o grupo precisa confirmar a idade das aves, quais níveis serão observados e se as imagens permitem distingui-los.
 
-### Público e valor esperado {#proposta-de-solucao-público-e-valor-esperado}
+### Público e valor esperado {#publico-e-valor-esperado}
 
 A equipe zootécnica e a gestão poderão consultar a distribuição das aves visíveis por nível, câmera e período para acompanhar a evolução do lote. O operador técnico deverá configurar a coleta e verificar a qualidade das imagens e eventuais falhas. O valor esperado é um histórico que permita comparar períodos; sua utilidade para decisões de manejo será avaliada com os usuários.
 
-### Alternativas consideradas {#proposta-de-solucao-alternativas-consideradas}
+### Alternativas consideradas {#alternativas-consideradas}
 
 A ocupação dos níveis pode continuar a ser observada diretamente ou registrada por contagem manual de uma amostra de imagens. A contagem manual servirá de referência para avaliar a medição automática. A automação poderá produzir um histórico por nível e horário se as imagens permitirem distinguir as aves e os níveis; caso contrário, será necessário ajustar o enquadramento da câmera ou reduzir a área analisada.
 
-### Escopo do MVP {#proposta-de-solucao-escopo-do-mvp}
+### Escopo do MVP {#escopo-do-mvp}
 
-O recorte inicial proposto é um lote, um aviário e um campo de visão fixo, com os níveis observáveis e a janela de idade definidos com a Raiar. A quantidade de dispositivos prevista nos [requisitos](tecnico/requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais) é uma meta de capacidade a testar separadamente, não evidência de cobertura de três aviários.
+O recorte inicial proposto é um lote, um aviário e um campo de visão fixo, com os níveis observáveis e a janela de idade definidos com a Raiar. A quantidade de dispositivos prevista nos [requisitos](tecnico/requisitos.mdx#requisitos-funcionais-e-nao-funcionais) é uma meta de capacidade a testar separadamente, não evidência de cobertura de três aviários.
 
-#### Funcionalidades incluídas {#proposta-de-solucao-funcionalidades-incluídas}
+#### Funcionalidades incluídas {#funcionalidades-incluidas}
 
 1. Identificar lote, aviário, câmera e instalação utilizada; configurar as zonas correspondentes aos níveis visíveis.
 2. Receber imagens reais ou amostrar quadros em janelas definidas, preservando origem, horário e configuração.
@@ -55,13 +58,13 @@ O recorte inicial proposto é um lote, um aviário e um campo de visão fixo, co
 6. Associar telemetria ambiental ao período quando disponível e validada. A comparação temporal não demonstrará causalidade.
 7. Controlar acesso e aplicar a retenção acordada para cada categoria de dado.
 
-#### Fora do MVP inicial {#proposta-de-solucao-fora-do-mvp-inicial}
+#### Fora do MVP inicial {#fora-do-mvp-inicial}
 
 Identificação individual de aves; contagem do lote inteiro a partir de uma câmera; soma de câmeras com sobreposição; rastreamento de saltos e trajetórias; classificação automática de comportamento adequado; diagnóstico sanitário; recomendações de manejo; alertas de amontoamento; predição de desempenho; detecção de ovos de cama; integração com sistemas corporativos; instalação permanente em campo.
 
 Comparação entre lotes, padrões esperados por idade e relação entre recria e produção são evoluções possíveis, descritas na [proposta da Raiar](https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/blob/4136a4ee882fc6b6619af90a4ee4cc7294403b6f/Arquivos/Proposta%20para%20avalia%C3%A7%C3%A3o%20de%20poss%C3%ADvel%20redirecionamento%20do%20projeto%20%282%29.docx). Exigem outro desenho de dados e validação. O MVP não emitirá conclusão sobre certificação ou bem-estar a partir da distribuição observada.
 
-### Módulos e fluxo proposto {#proposta-de-solucao-módulos-e-fluxo-proposto}
+### Módulos e fluxo proposto {#modulos-e-fluxo-proposto}
 
 ```mermaid
 flowchart LR
@@ -76,11 +79,11 @@ flowchart LR
 
 O módulo de captura associa cada quadro à instalação e ao lote corretos. O processamento proposto ocorre no dispositivo local, conforme RF05 da versão inicial dos requisitos, com armazenamento temporário e sincronização posterior. A escolha definitiva do hardware e da frequência dependerá dos ensaios de capacidade. A plataforma concentra consulta, histórico e exportação.
 
-O [dicionário de dados](tecnico/dados.mdx#dicionario-de-dados-dicionário-de-dados-e-coleta-inicial) define o significado de cada registro. Sua unidade básica de medição é um quadro, uma câmera, uma versão de zonas e um nível. Percentuais descrevem a distribuição das detecções com nível atribuível; aves sem atribuição aparecem separadamente. Não representam o percentual de todas as aves alojadas.
+O [dicionário de dados](tecnico/dados.mdx#dicionario-de-dados-e-coleta-inicial) define o significado de cada registro. Sua unidade básica de medição é um quadro, uma câmera, uma versão de zonas e um nível. Percentuais descrevem a distribuição das detecções com nível atribuível; aves sem atribuição aparecem separadamente. Não representam o percentual de todas as aves alojadas.
 
-### Hipóteses, critérios e métricas {#proposta-de-solucao-hipóteses-critérios-e-métricas}
+### Hipóteses, critérios e métricas {#hipoteses-criterios-e-metricas}
 
-Os IDs da tabela relacionam cada hipótese aos dados e ao teste necessário para avaliá-la. As referências RF/RNF apontam para os [requisitos](tecnico/requisitos.mdx#requisitos-requisitos-funcionais-e-não-funcionais), cuja versão inicial foi consultada no commit `0aa9a71` [2], e precisarão ser revistas caso essa documentação mude.
+Os IDs da tabela relacionam cada hipótese aos dados e ao teste necessário para avaliá-la. As referências RF/RNF apontam para os [requisitos](tecnico/requisitos.mdx#requisitos-funcionais-e-nao-funcionais), cuja versão inicial foi consultada no commit `0aa9a71` [2], e precisarão ser revistas caso essa documentação mude.
 
 | Hipótese e oportunidade | Decisão e requisito relacionado | Dados necessários | Critério de aceite proposto e métrica |
 | --- | --- | --- | --- |
@@ -93,7 +96,7 @@ Para medir H1, será necessário um conjunto de teste anotado e separado do trei
 
 O comparador inicial será a contagem manual, com uma amostra revisada por dois anotadores. O tempo atual de análise e a existência de registros operacionais serão levantados na visita para estabelecer uma linha de base. Benefício operacional será avaliado com usuários; desempenho do modelo será avaliado com rótulos, sem confundir as duas medidas.
 
-### Viabilidade, riscos e condições de revisão {#proposta-de-solucao-viabilidade-riscos-e-condições-de-revisão}
+### Viabilidade, riscos e condições de revisão {#viabilidade-riscos-e-condicoes-de-revisao}
 
 | Risco | Efeito | Resposta e condição para avançar |
 | --- | --- | --- |
@@ -105,12 +108,12 @@ O comparador inicial será a contagem manual, com uma amostra revisada por dois 
 
 Não há orçamento aprovado nem inventário confirmado nesta versão. O dimensionamento do protótipo requer levantar quantidade de dispositivos disponíveis, armazenamento, conectividade e horas de anotação, desenvolvimento e manutenção. O custo deverá reunir equipamentos, instalação, armazenamento, operação e horas de trabalho, distinguindo recursos já disponíveis de novas aquisições. Sem essas entradas, não há total financeiro ou economia defensável. A análise financeira detalhada permanece na etapa prevista pelo [roteiro de artefatos](https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/blob/4136a4ee882fc6b6619af90a4ee4cc7294403b6f/Arquivos/artefatos%20raiar1.pdf).
 
-### Próximas validações {#proposta-de-solucao-próximas-validações}
+### Próximas validações {#proximas-validacoes}
 
 | Frente | Próximo resultado a verificar |
 | --- | --- |
 | Proposta e pedido de dados | Escopo e pacote inicial revisados |
-| [Canvas de Proposta de Valor](apoio/canvas.mdx#canvas-proposta-de-valor-canvas-de-proposta-de-valor) | Vínculo entre necessidades confirmadas e proposta |
+| [Canvas de Proposta de Valor](apoio/canvas.mdx) | Vínculo entre necessidades confirmadas e proposta |
 | Personas e jornada | Evidência de quem configura, consulta e decide |
 | Requisitos e metas de qualidade | Critérios coerentes com os dados disponíveis |
 | Pesquisa sobre aviários europeus | Fontes e limites de transferência para a Raiar |
@@ -119,7 +122,7 @@ Não há orçamento aprovado nem inventário confirmado nesta versão. O dimensi
 
 A proposta deverá ser revista após a visita e a inspeção do primeiro pacote de imagens, antes do treinamento do modelo. Caso o Canvas ou a jornada indiquem outra necessidade prioritária, o recorte do MVP e o pedido de dados deverão ser reavaliados.
 
-### Referências {#proposta-de-solucao-referencias}
+### Referências {#referencias-1}
 
 [1] RAIAR ORGÂNICOS. **Proposta para avaliação de possível redirecionamento do projeto**. 2026. Documento interno, seções 3 a 10. Disponível em: https://github.com/AgroTech-Inteli-ATI/2026_02_Raiar/blob/4136a4ee882fc6b6619af90a4ee4cc7294403b6f/Arquivos/Proposta%20para%20avalia%C3%A7%C3%A3o%20de%20poss%C3%ADvel%20redirecionamento%20do%20projeto%20%282%29.docx. Acesso em: 24 set. 2026.
 
@@ -131,9 +134,9 @@ A proposta deverá ser revista após a visita e a inspeção do primeiro pacote 
 
 Os documentos internos estão preservados no repositório privado do projeto.
 
-## Proposta de solução e cobertura do aviário {#proposta-solucao-cobertura-proposta-de-solução-e-cobertura-do-aviário}
+## Proposta de solução e cobertura do aviário {#proposta-de-solucao-e-cobertura-do-aviario}
 
-### Problema e objetivo {#proposta-solucao-cobertura-1-problema-e-objetivo}
+### Problema e objetivo {#problema-e-objetivo}
 
 Queremos testar a contagem de aves nas imagens disponíveis na Raiar. Isso exige acesso às gravações, detalhe suficiente nas regiões de interesse e um modelo capaz de trabalhar com essas imagens.
 
@@ -143,9 +146,9 @@ Na produção, o ambiente e a disposição das aves também precisam ser avaliad
 
 O objetivo é testar o caminho entre a câmera e a contagem e identificar onde as imagens atuais bastam. Onde faltar detalhe ou cobertura, será preciso avaliar outro posicionamento ou outra forma de captura.
 
-### Contexto dos aviários {#proposta-solucao-cobertura-2-contexto-dos-aviários}
+### Contexto dos aviários {#contexto-dos-aviarios}
 
-#### Recria {#proposta-solucao-cobertura-recria}
+#### Recria {#recria}
 
 Na recria, as pintainhas crescem e passam a ocupar diferentes regiões da estrutura. A imagem abaixo ilustra a separação de níveis utilizada nos testes existentes: N0 no piso, N1 na faixa intermediária e N2 na plataforma.
 
@@ -159,7 +162,7 @@ A ilustração foi produzida a partir dos quadros das câmeras CAM 3 e CAM 16.  
 
 A disposição das estruturas pode mudar durante a recria. As regiões de contagem serão ajustadas conforme o posicionamento das estruturas e o enquadramento das câmeras.
 
-#### Situações registradas na visita {#proposta-solucao-cobertura-situações-registradas-na-visita}
+#### Situações registradas na visita {#situacoes-registradas-na-visita}
 
 Durante a visita, gravamos dois vídeos com um iPhone 15 Pro Max próximo às aves: um de cerca de 21 segundos, com pintainhas mais dispersas, e outro de cerca de 34 segundos, com uma concentração maior. Nos quadros examinados, o primeiro mostra aves separadas no piso e outras próximas à estrutura; no segundo, há forte agrupamento e sobreposição entre pintainhas.
 
@@ -178,25 +181,25 @@ Essas imagens serão usadas para verificar em quais condições conseguimos cont
 
 As gravações foram feitas próximas às aves. Para uma câmera instalada no alto do aviário, precisamos verificar no local a distância, a altura, o enquadramento e o tamanho das pintainhas na imagem. O teste pode considerar uma distância de 3 a 5 metros entre a câmera e as pintainhas. Uma lente com campo de visão adequado ou zoom óptico pode aproximar uma região, mas é necessário comparar o detalhe obtido com a área que deixa de aparecer. Ampliar digitalmente um recorte não recupera detalhes que a câmera não capturou.
 
-#### Produção {#proposta-solucao-cobertura-produção}
+#### Produção {#producao}
 
 O aviário de produção tem suas próprias estruturas, circulação de aves e câmeras. Vamos examinar as imagens da produção para definir as regiões de interesse e a forma de contagem adequada ao aviário.
 
-#### Lote e boxes {#proposta-solucao-cobertura-lote-e-boxes}
+#### Lote e boxes {#lote-e-boxes}
 
 O lote ocupa o aviário, e a equipe da Raiar pode organizar esse espaço em boxes por meio dos portões. Com os portões abertos, o lote pode ocupar um único box, incluindo a área ao redor das estruturas ou apenas a área interna, conforme a configuração adotada. O mesmo espaço também pode ser dividido em dois ou mais boxes.
 
 Para visualizar a proposta, consideramos a área interna das aves com cerca de 64 m × 12 m, além de aproximadamente 2 m ao redor. Uma divisão transversal em dois boxes corresponde a cerca de 32 m × 12 m por box. Uma divisão adicional poderia formar quatro áreas de aproximadamente 32 m × 6 m, mas a proposta prioriza o cenário de dois boxes e o aviário completo.
 
-#### Imagens e câmeras existentes {#proposta-solucao-cobertura-imagens-e-câmeras-existentes}
+#### Imagens e câmeras existentes {#imagens-e-cameras-existentes}
 
 As câmeras existentes apresentam enquadramentos e zoom que não permitem obter imagens adequadas à contagem das pintainhas. A documentação dos testes identifica a vista C1 como CAM 3 e também registra testes com a CAM 16.
 
 A ficha fotografada na visita indica área de piso de 3.240 m² para o aviário 19. A identificação e as dimensões do espaço a monitorar serão conferidas com a planta.
 
-### Proposta de solução {#proposta-solucao-cobertura-3-proposta-de-solução}
+### Proposta de solução {#proposta-de-solucao-2}
 
-#### Caminho da imagem até o resultado {#proposta-solucao-cobertura-caminho-da-imagem-até-o-resultado}
+#### Caminho da imagem até o resultado {#caminho-da-imagem-ate-o-resultado}
 
 ```mermaid
 flowchart LR
@@ -209,13 +212,13 @@ flowchart LR
 
 As câmeras atuais não cobrem uma área suficiente para contar as pintainhas e fornecer imagens adequadas ao modelo. A solução inclui definir o posicionamento e o enquadramento de câmeras que ampliem essa cobertura. O acesso às imagens e o local de processamento serão definidos nos testes de implementação.
 
-#### Posicionamento e cobertura {#proposta-solucao-cobertura-posicionamento-e-cobertura}
+#### Posicionamento e cobertura {#posicionamento-e-cobertura}
 
 A análise das câmeras existentes identificou que a cobertura atual é insuficiente para a contagem das pintainhas. A proposta é posicionar câmeras adicionais para ampliar a área observada e obter imagens adequadas ao modelo.
 
 Propomos como estimativa inicial quatro câmeras superiores ao longo da linha central da área das aves, voltadas para baixo e distribuídas para observar trechos consecutivos. A quantidade e o espaçamento serão confirmados pelos testes de cobertura e qualidade das imagens.
 
-#### Piloto em um box {#proposta-solucao-cobertura-piloto-em-um-box}
+#### Piloto em um box {#piloto-em-um-box}
 
 Para testar o MVP em condições reais, propomos usar um dos dois boxes, com aproximadamente 32 m × 12 m, em vez de começar pelo aviário inteiro. Nesse trecho, a estimativa inicial é de duas câmeras superiores, distribuídas ao longo da linha central. Assim, podemos testar a obtenção das imagens, a cobertura e a contagem das pintainhas em uma área delimitada.
 
@@ -252,7 +255,7 @@ Para dimensionar a instalação, medir em uma imagem de teste o comprimento e a 
 
 Áreas vistas por mais de uma câmera devem ser identificadas. Uma mesma ave pode aparecer em duas imagens, por isso as contagens dessas áreas não podem ser simplesmente somadas. Primeiro será necessário definir a responsabilidade de cada vista ou testar uma forma de reconciliar as contagens.
 
-#### Modelo e contagem {#proposta-solucao-cobertura-modelo-e-contagem}
+#### Modelo e contagem {#modelo-e-contagem}
 
 Usar os modelos já desenvolvidos como ponto de partida e avaliá-los com imagens reais de cada situação. A RaiarNet já foi testada em quadros da CAM 3 com contagem por nível; o teste registrado utilizou sete quadros. Em um piloto anterior da CAM 16, o detector pré-treinado avaliado não produziu contagem útil. Esses resultados orientam a escolha das próximas imagens e configurações a testar.
 
@@ -260,6 +263,6 @@ Na recria, comparar imagens de pintainhas pequenas e de aves em fases posteriore
 
 Na produção, repetir a avaliação com imagens representativas desse aviário. A contagem será apresentada por região visível e, quando fizer sentido e houver definição validada, por nível. Uma contagem de aves visíveis em uma região não representa automaticamente o total do aviário.
 
-#### Apresentação dos resultados {#proposta-solucao-cobertura-apresentação-dos-resultados}
+#### Apresentação dos resultados {#apresentacao-dos-resultados}
 
 Para cada resultado, apresentar a câmera, a data ou o instante disponível, o aviário, a região observada, o modelo utilizado e a contagem. Indicar quando a visibilidade for parcial ou a contagem ainda não tiver sido validada. O formato da consulta ou painel será definido conforme a utilidade para a Raiar e os recursos disponíveis.

@@ -7,26 +7,25 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Perfis de uso
 
-
-## Personas: acompanhamento da recria {#index-personas-acompanhamento-da-recria}
+## Personas: acompanhamento da recria {#personas-acompanhamento-da-recria}
 
 Usamos três perfis hipotéticos para discutir quem registra, consulta e interpreta os dados da recria. Os nomes e retratos são ilustrativos; não representam colaboradores da Raiar.
 
-### Foco atualizado {#index-foco-atualizado}
+### Foco atualizado {#foco-atualizado}
 
 As personas partem do foco informado para o projeto: acompanhar os lotes durante a recria, registrar e consultar informações ao longo do ciclo e apoiar decisões da equipe. O fluxo descrito é de acompanhamento periódico; não considera alertas de campo em tempo real.
 
 O material disponível ainda não define quais indicadores serão registrados, com que frequência, nem quais faixas ou metas serão usadas. Por isso, as histórias de usuário permanecem centradas em organizar, consultar e comparar registros, sem presumir métricas ou capacidades específicas.
 
-### Perfis {#index-perfis}
+### Perfis {#perfis}
 
 | Persona | Relação com o acompanhamento | Principal necessidade |
 | --- | --- | --- |
 | [Joana: operadora da recria](perfis.mdx#operadora-de-campo-joana--operadora-da-recria) | Registra observações da rotina e consulta o histórico dos lotes acompanhados. | Manter informações do lote organizadas e fáceis de consultar. |
-| [Marina: profissional de produção e bem-estar](perfis.mdx#profissional-de-producao-marina--profissional-de-produção-e-bem-estar) | Analisa registros por lote e fase da recria para apoiar a avaliação zootécnica. | Identificar variações ao longo do ciclo com contexto suficiente. |
-| [Rafael: gestor de qualidade e operação](perfis.mdx#gestor-qualidade-rafael--gestor-de-qualidade-e-operação) | Acompanha uma visão consolidada dos lotes e do andamento dos ciclos. | Usar informações consistentes para organizar decisões de rotina. |
+| [Marina: profissional de produção e bem-estar](perfis.mdx#marina-profissional-de-producao-e-bem-estar) | Analisa registros por lote e fase da recria para apoiar a avaliação zootécnica. | Identificar variações ao longo do ciclo com contexto suficiente. |
+| [Rafael: gestor de qualidade e operação](perfis.mdx#rafael-gestor-de-qualidade-e-operacao) | Acompanha uma visão consolidada dos lotes e do andamento dos ciclos. | Usar informações consistentes para organizar decisões de rotina. |
 
-### Necessidades comuns {#index-necessidades-comuns}
+### Necessidades comuns {#necessidades-comuns}
 
 - Consultar informações associadas ao lote e ao período da recria.
 - Entender quando e em qual contexto um registro foi feito.
@@ -34,7 +33,7 @@ O material disponível ainda não define quais indicadores serão registrados, c
 - Distinguir registros observados de interpretações ou conclusões técnicas.
 - Usar o sistema em um fluxo de consulta e registro periódico, sem depender de alertas em tempo real.
 
-### Pontos a validar com a Raiar {#index-pontos-a-validar-com-a-raiar}
+### Pontos a validar com a Raiar {#pontos-a-validar-com-a-raiar}
 
 - Quais dados e observações fazem parte do acompanhamento da recria.
 - Como identificar lotes, instalações e fases ou idades do ciclo.
@@ -58,31 +57,31 @@ As rotinas e necessidades desses perfis ainda precisam ser confirmadas com a equ
   </div>
 </div>
 
-### Contexto {#operadora-de-campo-contexto}
+### Contexto {#contexto}
 
 Joana acompanha o dia a dia dos lotes na recria e pode registrar observações ou medições definidas pela equipe técnica. Ela precisa consultar o que já foi anotado para manter a continuidade entre as rotinas e compartilhar informações com outras pessoas da operação.
 
-### Objetivos {#operadora-de-campo-objetivos}
+### Objetivos {#objetivos}
 
 - Registrar informações da rotina ligadas ao lote e ao período correspondente.
 - Consultar registros anteriores sem depender de anotações dispersas.
 - Comunicar à equipe técnica o que observou durante o acompanhamento.
 - Manter um histórico organizado ao longo do ciclo de recria.
 
-### Dificuldades {#operadora-de-campo-dificuldades}
+### Dificuldades {#dificuldades}
 
 - Registros distribuídos em diferentes meios podem dificultar a consulta posterior.
 - Informações sem data ou identificação do lote perdem contexto.
 - Rotinas diferentes entre equipes podem tornar os registros difíceis de comparar.
 
-### Necessidades para o sistema {#operadora-de-campo-necessidades-para-o-sistema}
+### Necessidades para o sistema {#necessidades-para-o-sistema}
 
 - Um fluxo simples para registrar e consultar informações periódicas.
 - Identificação clara do lote e do período a que cada registro se refere.
 - Campos e instruções alinhados ao procedimento definido pela Raiar.
 - Histórico legível que ajude a compartilhar observações com a equipe técnica.
 
-### Jornada de acompanhamento a validar {#operadora-de-campo-jornada-de-acompanhamento-a-validar}
+### Jornada de acompanhamento a validar {#jornada-de-acompanhamento-a-validar}
 
 1. Joana seleciona o lote e o período da recria que está acompanhando.
 2. Registra as observações ou medições previstas na rotina acordada.
@@ -91,17 +90,17 @@ Joana acompanha o dia a dia dos lotes na recria e pode registrar observações o
 
 Esta jornada não depende de notificações ou alertas em tempo real. Os dados e a frequência de registro ainda precisam ser definidos com a Raiar.
 
-### História de usuário {#operadora-de-campo-história-de-usuário}
+### História de usuário {#historia-de-usuario}
 
 > **Como** operadora da recria, **eu quero** registrar e consultar observações periódicas por lote e período, **para** acompanhar o ciclo e compartilhar um histórico organizado com a equipe técnica.
 
-### Critérios de experiência {#operadora-de-campo-critérios-de-experiência}
+### Critérios de experiência {#criterios-de-experiencia}
 
 - O registro mantém associação explícita com lote e data ou período.
 - Joana consegue localizar o histórico sem precisar interpretar métricas ainda não definidas.
 - A interface diferencia dado registrado de comentário ou interpretação.
 
-### Perguntas para validação {#operadora-de-campo-perguntas-para-validação}
+### Perguntas para validação {#perguntas-para-validacao}
 
 - Quais observações e medições fazem parte da rotina da operação?
 - Como a equipe identifica cada lote e suas fases durante a recria?
@@ -109,7 +108,7 @@ Esta jornada não depende de notificações ou alertas em tempo real. Os dados e
 - Quais informações Joana precisa compartilhar com a equipe técnica?
 
 
-## Marina: profissional de produção e bem-estar {#profissional-de-producao-marina--profissional-de-produção-e-bem-estar}
+## Marina: profissional de produção e bem-estar {#marina-profissional-de-producao-e-bem-estar}
 
 <div className="persona-hero">
   <figure className="persona-hero__figure">
@@ -123,31 +122,31 @@ Esta jornada não depende de notificações ou alertas em tempo real. Os dados e
   </div>
 </div>
 
-### Contexto {#profissional-de-producao-contexto}
+### Contexto {#contexto-2}
 
 Marina acompanha a evolução dos lotes durante a recria. Para avaliar o andamento do ciclo, precisa consultar informações organizadas por lote e período e interpretá-las com conhecimento técnico, sem tratar um registro isolado como diagnóstico.
 
-### Objetivos {#profissional-de-producao-objetivos}
+### Objetivos {#objetivos-2}
 
 - Acompanhar mudanças registradas ao longo do ciclo de recria.
 - Comparar informações entre períodos ou lotes quando os critérios forem equivalentes.
 - Identificar pontos que merecem investigação ou discussão com a equipe.
 - Relacionar os dados ao contexto e aos parâmetros definidos pela Raiar.
 
-### Dificuldades {#profissional-de-producao-dificuldades}
+### Dificuldades {#dificuldades-2}
 
 - Registros sem contexto temporal ou identificação consistente do lote dificultam a análise.
 - Comparações podem ser enganosas se os períodos ou critérios forem diferentes.
 - Uma variação observada não explica, sozinha, sua causa ou consequência.
 
-### Necessidades para o sistema {#profissional-de-producao-necessidades-para-o-sistema}
+### Necessidades para o sistema {#necessidades-para-o-sistema-2}
 
 - Histórico consultável por lote e período da recria.
 - Comparação clara entre registros compatíveis, com origem e data visíveis.
 - Apresentação dos indicadores e parâmetros somente após definição com a equipe técnica.
 - Separação visual entre informações registradas e interpretações profissionais.
 
-### Jornada de acompanhamento a validar {#profissional-de-producao-jornada-de-acompanhamento-a-validar}
+### Jornada de acompanhamento a validar {#jornada-de-acompanhamento-a-validar-2}
 
 1. Marina seleciona um lote e o período que deseja analisar.
 2. Consulta a evolução dos registros disponíveis ao longo do ciclo.
@@ -156,17 +155,17 @@ Marina acompanha a evolução dos lotes durante a recria. Para avaliar o andamen
 
 O fluxo é de consulta e análise periódica; não pressupõe alertas em tempo real nem conclusões automáticas.
 
-### História de usuário {#profissional-de-producao-história-de-usuário}
+### História de usuário {#historia-de-usuario-2}
 
 > **Como** profissional de produção e bem-estar, **eu quero** consultar e comparar registros da recria por lote e período, **para** identificar variações e orientar uma avaliação técnica contextualizada.
 
-### Critérios de experiência {#profissional-de-producao-critérios-de-experiência}
+### Critérios de experiência {#criterios-de-experiencia-2}
 
 - Cada dado exibe o lote e o período a que se refere.
 - Comparações não misturam períodos ou critérios diferentes sem deixar isso explícito.
 - O sistema não apresenta associação ou variação como causa comprovada.
 
-### Perguntas para validação {#profissional-de-producao-perguntas-para-validação}
+### Perguntas para validação {#perguntas-para-validacao-2}
 
 - Quais indicadores e parâmetros a equipe técnica usa durante a recria?
 - Quais fases e recortes temporais fazem sentido para a análise?
@@ -174,7 +173,7 @@ O fluxo é de consulta e análise periódica; não pressupõe alertas em tempo r
 - Quem deve interpretar uma variação antes de transformá-la em decisão de manejo?
 
 
-## Rafael: gestor de qualidade e operação {#gestor-qualidade-rafael--gestor-de-qualidade-e-operação}
+## Rafael: gestor de qualidade e operação {#rafael-gestor-de-qualidade-e-operacao}
 
 <div className="persona-hero">
   <figure className="persona-hero__figure">
@@ -188,31 +187,31 @@ O fluxo é de consulta e análise periódica; não pressupõe alertas em tempo r
   </div>
 </div>
 
-### Contexto {#gestor-qualidade-contexto}
+### Contexto {#contexto-3}
 
 Rafael precisa acompanhar o andamento dos lotes sem depender apenas de relatos pontuais. Uma visão consolidada pode ajudá-lo a entender o histórico, preparar conversas com a equipe técnica e organizar decisões de rotina.
 
-### Objetivos {#gestor-qualidade-objetivos}
+### Objetivos {#objetivos-3}
 
 - Ter uma visão geral do andamento dos lotes durante a recria.
 - Consultar o histórico de cada lote quando precisar entender uma situação.
 - Identificar períodos ou lotes que precisam de acompanhamento adicional, de acordo com os critérios da Raiar.
 - Usar informações consistentes para planejar decisões operacionais.
 
-### Dificuldades {#gestor-qualidade-dificuldades}
+### Dificuldades {#dificuldades-3}
 
 - Informações dispersas dificultam obter uma visão consolidada dos ciclos.
 - Resumos sem acesso ao histórico podem esconder contexto importante.
 - Indicadores sem definição comum podem levar a interpretações inconsistentes.
 
-### Necessidades para o sistema {#gestor-qualidade-necessidades-para-o-sistema}
+### Necessidades para o sistema {#necessidades-para-o-sistema-3}
 
 - Uma visão resumida por lote e período da recria.
 - Acesso ao histórico e à origem dos dados apresentados.
 - Recortes ou comparações alinhados aos critérios definidos pela equipe técnica.
 - Linguagem clara que diferencie registro, resumo e interpretação.
 
-### Jornada de acompanhamento a validar {#gestor-qualidade-jornada-de-acompanhamento-a-validar}
+### Jornada de acompanhamento a validar {#jornada-de-acompanhamento-a-validar-3}
 
 1. Rafael consulta uma visão periódica dos lotes em recria.
 2. Seleciona um lote para entender o histórico e o período correspondente.
@@ -221,17 +220,17 @@ Rafael precisa acompanhar o andamento dos lotes sem depender apenas de relatos p
 
 Esta jornada se baseia em consultas ao histórico, não em notificações instantâneas. Os resumos e critérios que a gestão precisa ainda devem ser definidos com a Raiar.
 
-### História de usuário {#gestor-qualidade-história-de-usuário}
+### História de usuário {#historia-de-usuario-3}
 
 > **Como** gestor de qualidade e operação, **eu quero** consultar um resumo do andamento dos lotes e acessar seu histórico de recria, **para** organizar decisões de rotina com base em informações consistentes.
 
-### Critérios de experiência {#gestor-qualidade-critérios-de-experiência}
+### Critérios de experiência {#criterios-de-experiencia-3}
 
 - A visão geral permite identificar o lote e o período sem ambiguidade.
 - Rafael consegue abrir os registros que dão contexto ao resumo.
 - O sistema não sugere uma decisão automática nem envia alertas em tempo real.
 
-### Perguntas para validação {#gestor-qualidade-perguntas-para-validação}
+### Perguntas para validação {#perguntas-para-validacao-3}
 
 - Quais decisões da gestão devem ser apoiadas pelo acompanhamento da recria?
 - Que resumos ajudam a comparar o andamento dos ciclos?

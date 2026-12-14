@@ -5,5 +5,5 @@ data
 outputs
 docs
 src/raiarnet
-src/modelos_PIO
+src/pio
 **/*.ipynb

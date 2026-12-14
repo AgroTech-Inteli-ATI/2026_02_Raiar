@@ -9,7 +9,7 @@ O arquivo `src/frontend/README.md` é o guia rápido. Esta página explica as du
 
 ## Requisitos
 
-O frontend requer Node.js 20.19 ou superior e npm. Para iniciar o backend, são necessários Node.js 22 ou superior, npm e Docker Desktop com Docker Compose para o banco local. Use as dependências já instaladas na pasta correspondente ou instale-as antes de executar os comandos indicados nesta página.
+O frontend e o backend requerem Node.js 22.12 ou superior e npm. Para iniciar o backend, também é necessário o Docker Desktop com Docker Compose para o banco local. Use as dependências já instaladas na pasta correspondente ou instale-as antes de executar os comandos indicados nesta página.
 
 ## Demonstração sem backend
 
@@ -17,7 +17,7 @@ No PowerShell, a partir da raiz do repositório:
 
 ```powershell
 Set-Location src/frontend
-if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (-not (Test-Path .env.local)) { Copy-Item .env.exemplo .env.local }
 ```
 
 Em `.env.local`, deixe `VITE_API_BASE_URL` vazia. Deixe também sem valor as variáveis `RAIAR_BACKEND_URL` e `RAIAR_DEV_API_TOKEN` para que o Vite não crie um proxy. Inicie o servidor:
@@ -50,7 +50,7 @@ Em outro terminal, configure o frontend:
 
 ```powershell
 Set-Location src/frontend
-if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (-not (Test-Path .env.local)) { Copy-Item .env.exemplo .env.local }
 ```
 
 Configure os nomes abaixo em `.env.local`, sem incluir os valores nesta documentação:
